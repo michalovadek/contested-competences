@@ -1,0 +1,264 @@
+# Reservoir Power {#sec-reservoir}
+
+```{r initialreservoir}
+source(here::here("code/globals.R"))
+
+load(here::here("data/acts_data_rich.RData"))
+load(here::here("data/text/title/celex_titles.RData"))
+
+source(here::here("code/treaties-arts-textsim.R"))
+
+lbs_lisbon_rows <- acts_data_rich |>
+  separate_rows(lbs_lisbon, sep = "~~~")
+
+panel_year_lbs_lisb <- lbs_lisbon_rows |>
+  mutate(lb = case_when(str_detect(lbs_lisbon, "E352") ~ "352",
+                        str_detect(lbs_lisbon, "E043") ~ "043",
+                        str_detect(lbs_lisbon, "E207") ~ "207",
+                        str_detect(lbs_lisbon, "E108") ~ "108",
+                        str_detect(lbs_lisbon, "E031") ~ "031",
+                        str_detect(lbs_lisbon, "E121") ~ "121",
+                        str_detect(lbs_lisbon, "E217") ~ "217",
+                        str_detect(lbs_lisbon, "E042") ~ "042",
+                        str_detect(lbs_lisbon, "E100") ~ "100",
+                        str_detect(lbs_lisbon, "E053") ~ "053",
+                        str_detect(lbs_lisbon, "E052") ~ "052",
+                        str_detect(lbs_lisbon, "E050") ~ "050",
+                        str_detect(lbs_lisbon, "E113") ~ "113",
+                        str_detect(lbs_lisbon, "E046") ~ "046",
+                        str_detect(lbs_lisbon, "E192") ~ "192",
+                        str_detect(lbs_lisbon, "E114") ~ "114",
+                        str_detect(lbs_lisbon, "E115") ~ "115",
+                        T ~ "Other")) |> 
+  count(lb, doc_year) |>
+  arrange(doc_year, lb)
+
+panel_year_lbs_lisb <- panel_year_lbs_lisb |>
+  right_join(expand(panel_year_lbs_lisb, doc_year, lb)) |>
+  replace_na(list(n = 0)) |>
+  arrange(doc_year, lb)
+
+load(here::here("data/proposals.RData"))
+
+proposals_lbs_n_year <- proposals |>
+  separate_rows(lbs_lisbon, sep = "~~~") |>
+  count(doc_year, lbs_lisbon) |>
+  drop_na()
+
+proposals352 <- proposals_lbs_n_year |>
+  filter(str_detect(lbs_lisbon, "352"))
+```
+
+One competence in the EU institutional edifice is remarkably unlike all the others. In general, treaties follow the principle of enumerated (conferred) powers: the international organization only obtains such competences as are specified in the treaty, with the rest remaining with the treaty-makers (the states). What is nowadays Article 352 TFEU relaxes – controversially [@Weiler1991Transformation; @Schuetze2003Dynamic] – the limits of enumeration by enabling the EU legislature to adopt legislation for the purpose of achieving Treaty objectives where the necessary competence is lacking. This competence has been sometimes referred to as the "reservoir" power, because it lets the EU tap into it when needed.
+
+The idea of a reservoir power has been present in European integration from the very beginning. Article 95(1) of the ECSC Treaty allowed the High Authority to take decisions or make recommendations to achieve the objectives of the ECSC Treaty in all cases where the Treaty did not provide the necessary powers. Such a decision was subject to unanimous approval by the Council and consultation of the Consultative Committee. Despite pressure on what eventually became the Treaty of Rome to temper the supranational aspects of the ECSC, the Member State delegations retained interest in a reservoir power for the EEC. Two months before the signing of the Rome Treaty, the relevant draft article was based on a proposal by the Belgian delegation:[^reservoir-1]
+
+[^reservoir-1]: Secretariat of the Intergovernmental Conference for the Common Market and Euratom, Working Group on the Common Market, Brussels, 23 January 1957 (HICA-H-CM3-NEGO1-262-1), MAE 242 f/57 (rev.).
+
+> In the event that the functioning of the market is hampered or where the implementation of one of the principles of the Treaty is made impossible due to the absence of an adequate provision, the Council of Ministers, acting unanimously, may, within the framework of this Treaty, take all necessary measures, subject to the constitutional requirements of each of the Member States.
+
+Compared to the ECSC equivalent, the Belgian proposal empowered the Council rather than the Commission to act under the reservoir competence. This was typical of the broader change in institutional philosophy from the ECSC to the EEC. In fact, the draft article did not mention the Commission at all, suggesting a highly intergovernmental starting point. In addition, the measures taken under this provision would be "subject to the constitutional requirements" of the Member States, which could presumably involve ratification procedures. The requirement of domestic ratification would make the functioning of the reservoir power significantly more restrictive. This wording of the competence was evocative of amending the Treaty and further indication of the intergovernmental thinking behind the draft.
+
+In the final two months of negotiations, the wording of the EEC reservoir power changed in important respects. Given that it remained virtually unchanged until the Lisbon Treaty, it is worth quoting in full:
+
+> If action by the Community should prove necessary to attain, in the course of the operation of the common market, one of they objectives of the Community and this Treaty has not provided the necessary powers, the Council shall, acting unanimously on a proposal from the Commission and after consulting the Assembly, take the appropriate measures.
+
+Three elements of Article 235 TEEC stand out relative to the Belgian proposal. First, the reference to disturbance in the common market was removed. The legal basis was reserved for situations where a specific competence was missing, regardless of whether the common market was being hampered. Second, the Commission was given its standard role of proposal-creator, while the Parliament received a consultative role. Third, Article 235 TEEC says nothing about national constitutional requirements. The latter were reserved in the final version to formal amendments of the Treaty under Article 236 TEEC, which made recourse to Article 235 relatively more attractive in cases where consensus existed over expanding the scope of the Treaty. All in all, the agreed wording of Article 235 TEEC was more supranational than the Belgian proposal, albeit less supranational than Article 95(1) ECSC.
+
+It has been observed that in the early years of the EEC, the reservoir power was used relatively sporadically and exclusively in relation to agricultural or customs matters [@Schuetze2003Dynamic, p. 335]. The data largely supports this conclusion. The first act relying on Article 235 TEEC was a 1962 Council decision providing for the collection of a compensatory tax on certain goods resulting from the processing of agricultural products. One of the most interesting and radically different measures adopted pursuant to the reservoir power in the 1960s was Council Decision 66/740/EC in which the EEC covered 50 per cent of the financial compensation to miners who lost their job due to the liberalization of tariffs on crude sulphur.[^reservoir-2]
+
+[^reservoir-2]: Compensating the globalization's losers is not a new idea.
+
+## A political discovery
+
+Nonetheless, until the 1970s, the purpose of Article 235 was mostly to monitor competence creep under other legal bases rather than support measures in genuinely new policy areas. Member States' arguments would usually point out a need for invoking Article 235 TEEC because another legal basis was deemed insufficient. Some of these arguments related to the transitional state of the EEC, especially in relation to the common commercial policy. The first ECJ ruling on the choice of legal basis, *Massey-Ferguson*, concerned Council Regulation No 803/68 on the valuation of goods for customs purposes. The Court rejected a domestic challenge to the validity of the regulation which had questioned recourse to Article 235 TEEC.[^reservoir-3] The ECJ also rejected an argument put forward by Italy in case 38/69 in relation to the acceleration of trade liberalization during the transitional period,[^reservoir-4] namely that the use of the reservoir power turns the resulting measure into an international agreement:
+
+[^reservoir-3]: Case 8/73 *Hauptzollamt Bremerhaven v Massey-Ferguson GmbH* [1973] ECLI:EU:C:1973:90. The Court gave a somewhat puzzling blanket endorsement of Article 235 TEEC on legal certainty grounds, a position it was later forced to retract when Member States used the argument to justify adding the article to obtain a veto. In *Massey-Ferguson* it said: "If it is true that the proper functioning of the customs union justifies a wide interpretation of Articles 9, 27, 28, 111 and 113 of the Treaty and of the powers which these provisions confer on the institutions to allow them thoroughly to control external trade by measures taken both independently and by agreement, there is no reason why the Council could not legitimately consider that recourse to the procedure of Article 235 was justified in the interest of legal certainty. This is the more so as the Regulation in question was adopted during the transitional period". Schütze intimated this laissez-faire attitude to Article 235 could have been linked to its political endorsement at the 1972 Paris summit. See @Schuetze2003Dynamic [p. 335].
+
+[^reservoir-4]: Council Decision 66/532/EEC of 26 July 1966 concerning the abolition of customs duties and the prohibition of quantitative restrictions between the Member States and the entering into force of the rules of the common customs tariff \[1966\] OJ 165/2971.
+
+> 10. \[...\] The power to take the measures envisaged by \[Article 235\] is conferred, not on the Member States acting together, but on the Council in its capacity as a Community institution. Under Article 235 the Council acts on a proposal from the Commission and after consulting the Assembly. Although the effect of the measures taken in this manner by the Council is in some respects to supplement the Treaty, they are adopted within the context of the objectives of the Community.
+> 11. In these circumstances, a measure which is in the nature of a Community decision on the basis of its objective and of the institutional framework within which it has been drawn up cannot be described as an "international agreement".
+
+The most creative era for the reservoir power came in the wake of the departure of Charles de Gaulle from French leadership. At the 1972 Paris summit, the French president Georges Pompidou sought to set the agenda of the soon-to-be enlarged Community with a plan to launch an economic and monetary union (EMU) [@Leigh1975Linkage]. The summit's final statement included wording not only on an EMU but also regional, social, science, environmental and energy policy, as well as external relations and political cooperation. On social, environmental and science matters, the EEC's institutions were invited by Heads of State and Government to formulate action programmes consisting of concrete proposals to realize policy objectives in these domains. One of the concessions extracted from France at the summit by, in particular, the Benelux countries [@Shlaim1972Paris] was the recognition that
+
+> for the purpose in particular of carrying out the tasks laid down in the different programmes of action, it was desirable to make the widest possible use of all the dispositions of the Treaties, including Article 235 of the EEC Treaty.
+
+The relatively pro-supranational camp was (rightly) concerned that France would seek to create parallel, intergovernmental structures for the realization of at least some of the policy objectives outlined in the summit statement. The encouragement to make "widest possible use" of existing EEC competences, including Article 235 TEEC, was intended to ground them in the existing institutional architecture. For their part, high-ranking Commission officials were delighted with the outcome of the summit [@Noel1973Commissions, p. 134]. But did the political commitment translate into legislative action?
+
+```{r reservoirlbsdescearly}
+#| label: fig-desc352-early
+#| fig-cap: "Number of times Article 235 TEEC was invoked each year in the proposal and adoption of EEC legislation before and after the 1972 Paris summit."
+
+panel_year_lbs_lisb |>
+  filter((lb == "352" & doc_year > 1957 & doc_year < 1990)) |> 
+  bind_rows(proposals352 |> rename(lb = lbs_lisbon), .id = "id") |> 
+  mutate(id = ifelse(id == 1, "Adopted", "Proposed")) |> 
+  filter((doc_year > 1957 & doc_year < 1990)) |> 
+  ggplot(aes(x = doc_year, y = n, color = id)) +
+  geom_line(aes(lty = id), alpha = 0.8, linewidth = 0.8, show.legend = TRUE) +
+  geom_point(aes(shape = id), size = 1.2, show.legend = TRUE) +
+  geom_vline(xintercept = 1972.8, lty = 2, colour = "grey50") +
+  ggplot2::annotate("text", y = 34.99, x = 1971.99, label = "1972 Paris Summit", 
+                    fontface = "italic", angle = 90, colour = "grey30") +
+  scale_color_grey(end = 0.80, start = 0.35) +
+  scale_x_continuous(n.breaks = 10) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("solid", "twodash")) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.93, 0.93),
+        legend.title = element_text(size = 9),
+        legend.background = element_rect(colour = "grey70"))
+```
+
+@fig-desc352-early answers the question firmly in the affirmative. The frequency of both Commission proposals and adopted legislation shows a significant uptick following the Paris summit. Prior to 1973 – the summit was held in October 1972 – the EEC adopted an average of 2.5 acts based on Article 235 TEEC a year. Between 1973 and 1989, the same figure rose more than tenfold to 29.6 acts. The 1972 Paris summit was a turning point for the use of the reservoir power [@Everling1976Die; @Weiler1991Transformation; @Weiler1997Division; @Schuetze2003Dynamic; @Bungenberg1999Article]. The change was noticed at the time. The famed ECJ judge Pescatore observed [@Pescatore1974Law, p. 41]:
+
+> For many years it was feared that this clause, whose possibilities are quite manifest, was destined to remain a dead letter. To begin with, it had never been used except in a sporadic manner to settle some marginal, essentially technical, problems in the organization of the agricultural markets. It is noticeable that recourse to this provision is becoming more and more significant.
+
+Weiler retrospectively said of the post-summit use of Article 235 TEEC that it effectively destroyed the principle of enumerated powers [@Weiler1997Division]. While it was certainly true that the summit opened the door to a number of new legislative initiatives which would be difficult to neatly fit under existing, specific legal bases, the Commission was always working on competence-ambitious ideas. One such idea was creating a common statute for a "European company" which was discussed already in the 1960s [@Vignes1967Societe; @Scholten1968European; @Storm1968Statute]. The Commission presented a proposal for a regulation based on Article 235 TEEC in June 1970 [@Sanders1971European]. It took more than 30 years for a law on this subject to be adopted, however, and during this time its legal basis went from Article 235 TEEC to Article 100A (post-SEA to tap into QMV) and back to Article 235 [@Wouters2000European].
+
+Arguably the most significant use of Article 235 TEEC after 1972 was in implementing an environmental policy for which the Community had no designated powers but which formed one of the requested programmes of action demanded by Heads of State at the summit. The roots of the opening to a Community environmental policy were arguably domestic, even though a degree of functional spillover from agricultural and common market regulation was undeniably in play as well [@Pollack1994Creeping; @Pollack2000End]. In the late 1960s the issue of environmental protection began to penetrate public consciousness at scale [@Ditt1996Nature p. 22], and nature conservationists were notching up early political wins even before that [@Chaney2008Nature]. The environmental movement was particularly strong in Germany, which adopted federal environmental legislation on animal welfare, forests and nature conservation throughout the 1970s, but other Member States were feeling the "green wave" as well.[^reservoir-5]
+
+[^reservoir-5]: The French government created its ministry of environment in 1970, that is soon after de Gaulle's departure. See @Pincetl1993Some [p. 87].
+
+The Paris summit led not only to the adoption of a slew of EEC legislation on, among others, atmospheric pollution, waste treatment, drinking water, bird conservation and chemical regulation, but also to the EEC's accession to environmental conventions such as the convention for the prevention of marine pollution from land-based sources.[^reservoir-6] Despite both entailing the same procedure, many environmental and other acts relied on the combined legal basis of Articles 100 and 235 TEEC. From the perspective of the Commission, it was useful to relate measures in new areas to concrete competences (or the common market) even in the absence of procedural differentiation. The delineation of Article 235 from other competences implicitly raised the question of their scope, as the former could only apply if it was adjudged that no existing legal basis was sufficient.[^reservoir-7] The results of such discussions could then feed back into decisions about using the concrete legal basis in their own right (or in conjunction with another competence). In addition, a report of the UK House of Lords' Select Committee highlighted the potential alarm-raising role of Article 235 TEEC – its use implied that something out of the ordinary was being discussed by the Community.[^reservoir-8] The increased salience would make it easier for (domestic) stakeholders to mobilize.
+
+[^reservoir-6]: Council Decision 75/437/EEC of 3 March 1975 concluding the Convention for the prevention of marine pollution from land-based sources \[1975\] OJ L194/5. The increased recourse to Article 235 TEEC increased the salience of related legal questions, such as whether it represented a shared or exclusive EEC competence. See @Schwartz1976Le.
+
+[^reservoir-7]: Duyssens documents a discussion on the choice between Article 235 and 100 TEEC in the context of a potential proposal on illegal migration and employment. See @Duyssens1977Migrant.
+
+[^reservoir-8]: 22nd Report of the Committee, 18 April 1978, H.L. (1977-78) 131.
+
+It was not only environmental legislation which made a big entry into the Community sphere. The EEC was now adopting laws across all of the policy fields mentioned in the final summit statement. When it came to regional, energy and research policy in particular, the EEC was turning to the power of the purse by creating new funding instruments to support a range of activities [@Witte1986Reform]. The reservoir power also served to support the establishment of new bodies and agencies, a legislative practice with a lasting legacy [@Lauwaars1979Auxiliary]. Other ideas included measures on collective bargaining [@Dubois1974Multinational], harmonizing the age of adulthood,[^reservoir-9] European interest groups,[^reservoir-10] or illegal migration [@Duyssens1977Migrant]. Throughout, the EP, and specifically its Committee on Legal Affairs (known as JURI), was an ally the Commission could usually count on when it came to defending expansive interpretive choices of EEC competences.
+
+[^reservoir-9]: See European Parliament Working Document A 2-113/85.
+
+[^reservoir-10]: See Council Regulation (EEC) No 2137/85 of 25 July 1985 on the European Economic Interest Grouping (EEIG) \[1985\] OJ L199/1.
+
+## In the spotlight
+
+Contemporary critics latched on the post-1972 developments as a prime example of competence creep, not only pursuant to Article 235 but also Article 100 TEEC. Much of the UK's House of Lords was consistently skeptical of the EEC's harmonization practices relative to its competences, and its suspicions only grew once environmental and consumer policy were added to the mix.[^reservoir-11] Behrens argued against using Article 235 as a basis for a Community environmental policy.[^reservoir-12] Commenting from the perspective of the French constitutional system, Kovar and Simon observed that[^reservoir-13]
+
+[^reservoir-11]: See 22nd Report of the Committee, 18 April 1978, H.L. (1977-78) 131.
+
+[^reservoir-12]: See @Behrens1978Die. See also @Cremona1980Role.
+
+[^reservoir-13]: See @Kovar1977Some [p. 556].
+
+> \[t\]he practice of the Communities, however, shows that their powers do not develop by means of formal revisions of the Treaties. The procedures employed owe nothing to the formality of an international commitment. Where it is a question of “constructive” interpretation, many celebrated examples of which are to be found among the decided cases of the Court of Justice or resort to Article 235 of the EEC Treaty, the Constitutional Council is technically disarmed.
+
+Indeed, what some observers found additionally irksome was that the ECJ seemed noticeably reluctant to police the outside limits of EU legislative competences and declare any acts based on Articles 100 or 235 TEEC *ultra vires* [@Weiler1997Division; @Schuetze2003Dynamic]. The substantive scope of both legal bases was vague. If a measure could be argued to be necessary for the achievement of any of the Treaty's objectives, the reservoir power could be used, and if all the Member States agreed, there was no one left to object to competence creep. Even if a measure made it before the ECJ, the Court was not interested in the highly political exercise of testing what constituted necessity in this context, especially given that both Article 100 and 235 TEEC measures were adopted unanimously by the Member States. Koen Lenaerts, a long-term EU judge who would go on to become one of the ECJ's most influential presidents, argued there were no natural boundaries to the Communities' powers:
+
+> \[...\] residual powers of the Member States have no reserved status. The Community may indeed exercise its specific, implied or non-specific powers in the fullest way possible, without running into any inherent limitation set to these powers as a result of the sovereignty which the Member States retain as subjects of international law. There simply is no nucleus of sovereignty that the Member States can invoke, as such, against the Community.[^reservoir-14]
+
+[^reservoir-14]: See @Lenaerts1990Constitutionalism [p. 220].
+
+Discussions of competence creep in the 1970s and 1980s did little to prevent the codification of the EEC's task expansion [@Haas1958Challenge] in the Single European Act. The SEA created Treaty competences for each of the policy areas singled out in the 1972 Paris summit. In that light, it would be reasonable to expect the use of Article 235 TEEC to decrease substantially with dedicated legal bases available. @fig-desc352 helps us test this hypothesis.
+
+```{r reservoirlbsdesc}
+#| label: fig-desc352
+#| fig-cap: "Number of times Article 352 TFEU was invoked each year in the adoption of EU legislation."
+
+panel_year_lbs_lisb |>
+  filter((lb == "352" & doc_year > 1957)) |> 
+  ggplot(aes(x = doc_year, y = n, color = lb)) +
+  geom_line(aes(lty = lb), linewidth = 0.8) +
+  geom_point(aes(shape = lb), size = 1.2) +
+  annotate_treaties("year") +
+  scale_color_grey(end = 0.82, start = 0.35) +
+  scale_x_continuous(breaks = c(1960,1970,1980,1990,2000,2010,2020)) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("solid", "twodash")) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.92, 0.93),
+        legend.text = element_text(size = 9))
+```
+
+Contrary to expectations, we can see that in the first years following SEA the use of the reservoir power remained relatively high and reached its overall peak in 1991. Upon closer inspection we find that the SEA amendments were more consequential for some areas than others. Whereas virtually all environmental acts were shifted away from Article 235 TEEC, many measures concerning research and technology continued to be adopted under the reservoir power.[^reservoir-15] Moreover, the EU was using Article 235 extensively during this period to provide various types of international financial assistance, such as in connection with the disintegration of the Eastern bloc.[^reservoir-16]
+
+[^reservoir-15]: See, for example, Council Decision 91/385/EEC of 22 July 1991 establishing the second phase of the Tedis programme (Trade electronic data interchange systems) \[1991\] OJ L208/66.
+
+[^reservoir-16]: See, for example, Council Decision 90/83/EEC of 22 February 1990 providing medium-term financial assistance for Hungary \[1990\] OJ L58/7.
+
+Nonetheless, the use of Article 352 TFEU began a sharp decline from its peak in 1991. Two interacting structural factors clearly influenced this trend at the macro level. First, the EU's membership was gradually growing. Not merely unanimous agreement but agreement on measures explicitly outside the scope of the EU's competences was becoming more difficult with each additional Member State. Second and very much related to the first factor, each Treaty revision added new competences to the EU's portfolio and made existing procedures more supranational. From a legal perspective, the second factor made it progressively easier to make arguments in favour of using the specific – and often entailing QMV – legal bases over Article 352 TFEU. From a political perspective, this search for a dedicated, QMV competence became increasingly necessary, as reaching unanimous agreement under the reservoir power was increasingly difficult. The first factor thus reinforced the strength of the second one to progressively diminish the importance of the reservoir power.
+
+Since the turn of the millennium, the drop-off was particularly pronounced following two events: the "big bang" enlargement of 2004 and the entry into force of the Lisbon Treaty. The sudden jump in EU membership made it significantly less attractive to have recourse to Article 352 TFEU, as did the Lisbon expansion of EU competences. We should note that a larger membership does not automatically translate into more disagreement, but it makes it more likely [@Hertz2011Too]. With 28 Member States the EU was considerably more likely to find unanimity harder to reach than with six. Indeed, political differences between national governments became more polarized and fundamental over the last decade, as, among others, Hungary under Viktor Orbán departed from a democratic trajectory. Legal bases requiring unanimity – such as those in the foreign policy domain – became staging grounds for blackmail by governments like Orbán's. In these circumstances, the use of Article 352 TFEU has become sporadic.
+
+```{r accessiondropoff}
+#| label: fig-acc-biv
+#| fig-cap: "Relationship between the number of EU Member States and use of Article 352 TFEU since 1958. Curved line shows fitted local regression, straight line linear regression."
+
+load(here::here("data/ms_years_panel.RData"))
+load(here::here("data/treaty_panels.RData"))
+
+biv352 <- panel_year_lbs_lisb |>
+  rename(year = doc_year) |>
+  left_join(ms_years_panel) |>
+  left_join(treaty_years_panel) |>
+  filter(lb == "352")
+
+cor352_all <- biv352 |>
+  summarise(cor = round(cor(n, n_ms), 2))
+
+cor352_1963 <- biv352 |> 
+  filter(year > 1962) |> 
+  summarise(cor = round(cor(n, n_ms), 2))
+
+cor352_1970 <- biv352 |>
+  filter(year > 1969) |>
+  summarise(cor = round(cor(n, n_ms), 2))
+
+biv352 |>
+  filter(year > 1957) |> 
+  ggplot(aes(y = n, x = n_ms)) +
+  geom_point(color = "grey10", alpha = 0.5, position = position_jitter(width = 0.22)) +
+  geom_smooth(color = "grey70", lty = 2, fill = "grey90") +
+  geom_smooth(method = "lm", color = "grey10", fill = "grey50") +
+  scale_x_continuous(breaks = c(6, 9, 10, 12, 15, 25, 27, 28)) +
+  theme_custom() +
+  labs(x = "Number of Member States",
+       y = "Number of acts invoking Article 352 TFEU")
+```
+
+In @fig-acc-biv we can explicitly examine the relationship between the changing membership of the EU and the use of the reservoir power since 1958. From a linear perspective, the relationship is clearly negative – the more Member States the EU had, the fewer acts invoking Article 352 TFEU were adopted. This pattern becomes more nuanced if we take seriously the transitional period (until 1970) during which the six original Member States adopted only a few acts using the reservoir power. The strength of the negative association between the two variables grows significantly if we trim the early years from the data: the correlation is `r cor352_all` if we go back all the way to 1952, `r cor352_1963` if we begin in 1963 and `r cor352_1970` if the starting point is the end of the transitional period (1970). These results do not change if we use the proportion of acts in a year relying on Article 352 TFEU instead of the frequency. Although not signifying a causal effect per se – there are confounding variables such as the number of other available competences – it is generally true that the EU used the reservoir power more when it had fewer Member States, with an asterisk over its use during the transitional period.
+
+The last factor that made the use of the reservoir power less attractive post-Lisbon was the amended wording of the legal basis itself. As seen in @tbl-sim-352, the Lisbon Treaty implemented the first substantive revision of Article 352 TFEU since the wording of Article 95(1) ECSC was turned into Article 235 TEEC. In recognition of what the EU became over the years, the reference to the common market was removed from Article 352 TFEU, and the role of the Parliament was upgraded from consultation to consent as in a number of other competence areas.
+
+```{r simtab352}
+#| label: tbl-sim-352
+#| tbl-cap: "Similarity of the reservoir legal basis to previous Treaty iterations."
+#| tbl-cap-location: bottom
+
+simtab352 <- make_treaty_sim_tab(celex_regex = "51K095|(57|92)E235|(97|02)E308|08E352",
+                                 celex_label = "12008E352",
+                                 start = "Paris")
+
+bind_rows(simtab352) |>
+  select(-Policy) |> 
+  rename(` ` = Article) |> 
+  style_treaty_sim_tab()
+```
+
+However, the Lisbon revision also made explicit three constraining mechanisms on the reservoir power, which in some ways harked back to the debate on competence creep which had started decades prior. The three paragraphs added to the legal basis read as follows:
+
+> 2\. Using the procedure for monitoring the subsidiarity principle referred to in Article 5(3) of the Treaty on European Union, the Commission shall draw national Parliaments' attention to proposals based on this Article.
+>
+> 3\. Measures based on this Article shall not entail harmonisation of Member States' laws or regulations in cases where the Treaties exclude such harmonisation.
+>
+> 4\. This Article cannot serve as a basis for attaining objectives pertaining to the common foreign and security policy and any acts adopted pursuant to this Article shall respect the limits set out in Article 40, second paragraph, of the Treaty on European Union.
+
+The second paragraph very much resembles the alarm-raising mechanism which the House of Lords envisaged for Article 235 in the 1970s. Granted, the Lisbon revision strengthened the role of national parliaments more generally, but the Commission must draw their attention to proposals based on Article 352 TFEU. The third paragraph also spoke to long-standing British grievances about the wide remit of harmonization possibilities in the EU. It does not prevent using Article 352 TFEU for harmonization in general, but the reservoir power cannot be used to override Treaty-based harmonization carve-outs, such as on culture under Article 167(5) TFEU. Thus far the Lisbon version of Article 352 TFEU is virtually identical to the 'flexibility clause' found in the unratified Constitution Treaty. The fourth paragraph was added following the failed referendums on the Constitution, however. It reflected the wish for some Member States to ensure that the reservoir power was in no way a back-door to promoting foreign policy integration, notwithstanding that any measure pursuant to it still required the consent of every national government.
+
+The complete decline in the use of Article 352 TFEU illustrates the change in the relationship between national sovereignty and EU integration like few other metrics. Perhaps more than ever before, EU actors are willing to stretch the boundaries of sectoral competences to avoid the blockage associated with unanimous decision-making in the Council. As the next chapter is going to show, this tension in institutional choices contributes to a significant number of competence disputes across all areas of EU policy-making.

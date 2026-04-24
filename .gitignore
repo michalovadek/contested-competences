@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.quarto/
+_book/
+docs/
+*.docx.md
+manifesto_apikey.txt
+.Renviron
+data/text/
+/figures/

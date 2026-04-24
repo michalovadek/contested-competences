@@ -1,0 +1,60 @@
+project:
+  type: book
+  output-dir: _book
+  execute-dir: project
+  preview:
+    browser: false
+  pre-render: code/globals.R
+
+book:
+  title: "Contested Competences in the European Union"
+  subtitle: "The Law and Politics of Institutional Choice"
+  author: "Michal Ovádek"
+  language: en
+  date: "May 2025"
+  chapters:
+    - index.qmd
+    - chapters/figures.qmd
+    - chapters/tables.qmd
+    - chapters/cases.qmd
+    - chapters/legislation.qmd
+    - chapters/abbreviations.qmd
+    - chapters/introduction.qmd
+    - chapters/institutions.qmd
+    - chapters/patterns.qmd
+    - chapters/market.qmd
+    - chapters/trade.qmd
+    - chapters/agriculture.qmd
+    - chapters/reservoir.qmd
+    - chapters/disputes.qmd
+    - chapters/coalitions.qmd
+    - chapters/conclusion.qmd
+    - chapters/references.qmd
+
+bibliography: eubook.bib
+
+csl: oscola.csl
+suppress-bibliography: false
+link-citations: false
+citations-hover: false
+crossref:
+  chapters: true
+
+execute:
+  echo: false
+  warning: false
+  error: false
+  
+knitr:
+  opts_chunk:
+    fig.path: figures/
+
+format:
+  docx:
+    reference-doc: custom-reference.docx
+    tbl-cap-location: bottom
+    fig-align: center
+    fig-dpi: 400
+    number-sections: true
+    toc: true
+    keep-md: false

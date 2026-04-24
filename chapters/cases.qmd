@@ -1,0 +1,10 @@
+# Table of Cases {.unnumbered}
+
+```{r figuresdocx}
+load(file = here::here("data/list_cases_legis.RData"))
+list_cases |> 
+  dplyr::mutate(dplyr::across(dplyr::where(is.character), ~stringr::str_squish(.))) |> 
+  dplyr::distinct() |> 
+  dplyr::arrange(case) |> 
+  kableExtra::kable() 
+```

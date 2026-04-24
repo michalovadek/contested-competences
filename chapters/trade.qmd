@@ -1,0 +1,830 @@
+# International Trade {#sec-trade}
+
+```{r initialtrade}
+source(here::here("code/globals.R"))
+
+load(here::here("data/acts_data_rich.RData"))
+load(here::here("data/text/title/celex_titles.RData"))
+
+source(here::here("code/treaties-arts-textsim.R"))
+
+lbs_lisbon_rows <- acts_data_rich |>
+  separate_rows(lbs_lisbon, sep = "~~~")
+
+panel_year_lbs_lisb <- lbs_lisbon_rows |>
+  mutate(lb = case_when(str_detect(lbs_lisbon, "E352") ~ "352",
+                        str_detect(lbs_lisbon, "E043") ~ "043",
+                        str_detect(lbs_lisbon, "E207") ~ "207",
+                        str_detect(lbs_lisbon, "E108") ~ "108",
+                        str_detect(lbs_lisbon, "E031") ~ "031",
+                        str_detect(lbs_lisbon, "E121") ~ "121",
+                        str_detect(lbs_lisbon, "E217") ~ "217",
+                        str_detect(lbs_lisbon, "E042") ~ "042",
+                        str_detect(lbs_lisbon, "E100") ~ "100",
+                        str_detect(lbs_lisbon, "E053") ~ "053",
+                        str_detect(lbs_lisbon, "E052") ~ "052",
+                        str_detect(lbs_lisbon, "E050") ~ "050",
+                        str_detect(lbs_lisbon, "E113") ~ "113",
+                        str_detect(lbs_lisbon, "E046") ~ "046",
+                        str_detect(lbs_lisbon, "E192") ~ "192",
+                        str_detect(lbs_lisbon, "E114") ~ "114",
+                        str_detect(lbs_lisbon, "E115") ~ "115",
+                        T ~ "Other")) |> 
+  count(lb, doc_year) |>
+  arrange(doc_year, lb)
+
+panel_year_lbs_lisb <- panel_year_lbs_lisb |>
+  right_join(expand(panel_year_lbs_lisb, doc_year, lb)) |> 
+  replace_na(list(n = 0)) |> 
+  arrange(doc_year, lb)
+```
+
+The liberalization of trade between the members of a regional economic organization lends itself almost inevitably to the institutionalization of a common external trade regime [@Balassa1962Theory]. The economic trade-offs -- both for members and non-members -- involved in the creation of a customs union were well-known long before the EEC was set up [@Viner1950Customs]. The General Agreement on Tariffs and Trade (GATT), which entered into force in 1948 and has since constituted the legal backbone of the global trade regime, included a provision (Article XXIV) enabling the creation of preferential trading blocs like the EEC. In addition, the Benelux customs union, operational between Belgium, Luxembourg and the Netherlands since 1948, informed the design of subsequent European economic institutions [@Segers2023Origins].
+
+The reason why many regional economic organizations[^trade-1] attempt to enact common arrangements for trade with non-members largely follows from their desire to pursue internal trade liberalization. If countries pursuing trade liberalization opted against harmonizing their external tariffs, exporters would take advantage of the differences between members' tariff rates by bringing their goods into the free trade zone via the country with the lowest tariff, causing significant trade diversion from members with higher tariffs [@Everling1967Legal, p. 147]. A common external tariff (CET) should in principle spread out the risk and magnitude of trade diversion across the members of the customs union.[^trade-2] In practice, because independent countries often maintain a complicated web of bilateral and multilateral preferential trading relationships, a customs union also needs to make provision for a broader harmonization of its external trade regime [@Ovadek2019International], which in the EU is known as "common commercial policy" and primarily concerns the joint negotiation and conclusion of trade agreements.[^trade-3]
+
+[^trade-1]: The majority of states in the world are members of a customs union, at least on paper. See @Ovadek2019International [p. 362].
+
+[^trade-2]: In reality, upward adjustment of tariffs in Germany and the Benelux resulting from the introduction of the CET in the CEE led to non-negligible trade diversion from these countries. This trade diversion was, however, more than offset by the trade-creating effects of the common market. See @Truman1961European; @Balassa1967Trade; @Gerhard1961Tariffs. Intra-EEC trade more than doubled between 1958 and 1963, from 6 790 million USD to 15 706 million USD. See @Weil1965Handbook.
+
+[^trade-3]: The creation of a common commercial policy envisaged by the Treaty of Rome was an area of significant departure from the ECSC Treaty which explicitly left this area in the hands of the Member States (Articles 71 to 73 ECSC), safe for issues of dumping, subsidies and safeguards (Article 74 ECSC). Nonetheless, the ECSC managed to sign an association agreement with the UK and trade-specific agreements with Switzerland, Austria and Sweden. See @Leal-arcas2006Is [p. 311].
+
+Like the rest of the common market, the EEC external trade arrangements were intended to be enacted gradually in three transitional stages between 1958 and 1970.[^trade-4] Subject to a plethora of sector- and country-specific negotiated concessions, the general rule for establishing the initial CET was to take the arithmetic average of the pre-existing duties imposed by Germany, France, Italy and Benelux.[^trade-5] In reality, the setting up of the CET also entailed tackling a number of practical problems [@Hsia1964External, p. 213], such as Member States sometimes applying different *de facto* rates compared to the ones on the books.[^trade-6] Moreover, the Treaty set an upper cap on the CET which varied by product: for example, natural sponges could carry an ad valorem import tariff no higher than 3%, while arsenic acid could be taxed up to 15%.[^trade-7] Although the CET was technically meant to apply as from 1 January 1959, the Treaty granted Member States additional time to gradually adjust their original tariff schedules.[^trade-8] Member States could also request reduced tariff quotas to ease the transition to the CET under Article 25 TEEC [@Gaudenzi1963Tariff]; the Commission granted a significant number of such requests in the first eight years of the Treaty of Rome.[^trade-9] The ultimate deadline for the full application of the CET was the end of the transitional period (Article 23(3) TEEC).[^trade-10]
+
+[^trade-4]: The Treaty of Rome made detailed provision for how the transitional stages were meant to unfold in order to avoid deliberate stalling of integration by the Member States. Even in the case of extensions, the transitional period could last a maximum of 15 years, that is until 1973. See Article 8 TEEC.
+
+[^trade-5]: Belgium, Luxembourg and the Netherlands created the Benelux customs union in 1948. It is worth underlining that the calculation of the initial CET was *not* weighted by the size of the countries' economies or population. The exact calculation of the CET caused non-negligible consternation outside the EEC -- but also Germany where tariffs went up as a result -- as some non-member countries argued the CET violated the GATT. See @Gerhard1961Tariffs \[p. 543\]; @Allen1961European. Article XXIV of the GATT requires that the formation of a customs union does not lead to the raising of (international) trade barriers. See @Ovadek2019International [p. 366]. The GATT demands were well-understood by the initiators of the Treaty of Rome, and they clearly raised the pressure on protectionist Member States during negotiations. See page 30 of the Report of the Heads of Delegation to the Foreign Ministers, Secretariat of the Intergovernmental Committee established by the Messina Conference, Brussels, 21 April 1956, better known as the "Spaak report".
+
+[^trade-6]: In an infringement case brought by the Commission against Italy, the ECJ ruled that the Treaty of Rome required taking into consideration customs duties as they were actually applied in practice. See Case 10/61 *Commission of the European Economic Community v Italian Republic* \[1962\] ECLI:EU:C:1962:2 and @Oliver1963Commission.
+
+[^trade-7]: See Annex I to the Treaty of Rome.
+
+[^trade-8]: Article 23 TEEC. However, the tempo by which the approximation to the CET took place in reality surpassed (by two and a half years) the timeline envisaged by the Treaty, despite an overall challenging political climate for European integration following the return of De Gaulle to French leadership in the summer of 1958. See @Hsia1964External [p. 212]; @Weil1965Handbook; @Yondorf1965Monnet.
+
+[^trade-9]: In 1961, the Commission granted 71 of 159 requests for tariff quotas and in 1962, it granted 104 out of 278. In many cases, the EEC found a solution for the requesting Member State that led to the withdrawal of the request. See @Weil1965Handbook [p. 204]. Tariff quota requests started to decline around 1966 in anticipation of the full application of the CET from 1970.
+
+[^trade-10]: The Commission and the Council were competent to grant a variety of exemptions, however. See Articles 25 and 26 TEEC.
+
+Beyond the initial establishment of the CET, the main competence to amend it autonomously -- as opposed to by international agreement -- was found in Article 28 TEEC (today Article 31 TFEU):
+
+> Any autonomous alteration or suspension of duties in the common customs tariff shall be decided unanimously by the Council. After the transitional period has ended, however, the Council may, acting by a qualified majority on a proposal from the Commission, decide on alterations or suspensions which shall not exceed 20% of the rate in the case of any one duty for a maximum period of six months. Such alterations or suspensions may only be extended, under the same conditions, for one further period of six months.
+
+The key procedural element to note here is that the Council was by default to decide by unanimity without any involvement of the Parliament, but it could opt -- after the transitional period ended -- to decide by QMV in which case restrictions on the competence applied [@Mennens1967Common]. This was in contrast to both the internal market competence (now Article 115 TFEU), which had not foreseen the use of QMV, and the agricultural legal basis (Article 43 TFEU), which had allowed for QMV already four years before the end of the transitional period (after stage two). Further of note is the second part of the paragraph, which imposed both a substantive (20 percent margin) and a temporal (maximum six months, renewable once) restriction on the competence if the decision was taken by QMV. The likely rationale for tying the EEC's hands in this regard was to increase its credibility with the GATT membership and, in particular, assuage concerns that the Community would serve as a vehicle for European protectionism [@Allen1961European]. Limits on unilateral tinkering with the CET could have made it clear to both actors inside and outside the EEC that the primary means of changing tariff levels would be through negotiations with third countries, especially as the competence to enter into agreements entailed QMV without constraints on tariff alterations.[^trade-11]
+
+[^trade-11]: Indeed, the constraints on the QMV part of the legal basis were removed during the first major Treaty revision in 1985 by when the EEC's standing in the international trading system was beyond any doubt.
+
+Significantly, Article 28 TEEC made no mention of customs legislation other than amendments to the CET. But operating a customs union also requires -- at minimum -- the harmonization of rules on the origin, valuation and classification of imported goods. Broader customs legislation was specifically governed by Article 27 TEEC, which required Member States to "in so far as may be necessary, \[...\] approximate their provisions laid down by law, regulation or administrative action in respect of customs matters". This objective was in fact not achieved [@Burg1970Customs, p. 187]. However, Article 27 TEEC only empowered the Commission to adopt recommendations rather than propose binding customs legislation. Yet, the provision could have been considered *lex specialis* in this area, thereby arguably preventing the application of the more general law-making competences under Articles 100 or 235 TEEC [@Burg1970Customs, p. 186].
+
+As the reality of the EEC customs union began to dawn on the Member States in the late 1960s, legalistic concerns over the putative precedence of Article 27 TEEC in matters of customs legislation appeared to recede.[^trade-12] For example, the Council adopted in 1968 a regulation on the rules of origin -- using the combined legal bases of Articles 111, 113, 155, 227 and 235 TEEC -- despite also falling within the remit of Article 27 TEEC. Consistent with the theory of procedural politics, the Commission proposed to base this law solely on Article 111 TEEC, thus rejecting both the power-constraining Article 27 TEEC and the unanimity-requiring Article 235 TEEC.[^trade-13] An even more obvious refutation of the constraints of Article 27 TEEC took place when two Commission recommendations[^trade-14] adopted pursuant to this legal basis were incorporated in a 1968 regulation on the common customs tariff based on Articles 28 and 111 TEEC.[^trade-15] The corollary in this instance was also that Article 28 TEEC was recognized, as in other cases,[^trade-16] but not without some resistance from the Council [@Burg1970Customs, p. 191], to be partially capable of supporting customs legislation beyond narrowly amending the CET (as its text would suggest). All in all, Article 27 TEEC ended up being invoked as a legal basis on merely five occasions (last time in 1963) before it was abandoned in favour of competences that made no mention of "customs matters" but enabled the adoption of legally binding acts.[^trade-17]
+
+[^trade-12]: Burg put it more diplomatically: "[in the mid-1960s] more efficient means were being earnestly sought". See @Burg1970Customs [p. 187].
+
+[^trade-13]: Article 111 TEEC prescribed QMV in the final stage of the transitional period. This choice would also set the precedent for similar acts to be based on Article 113 TEEC (also QMV) thereafter.
+
+[^trade-14]: Recommandation relative à la définition du poids imposable \[1961\] OJ 46/880 and Recommandation relative au traitement tarifaire applicable aux emballages importés pleins \[1961\] OJ 46/880.
+
+[^trade-15]: Regulation (EEC) No 950/68 of the Council of 28 June 1968 on the common customs tariff \[1968\] OJ L172/1.
+
+[^trade-16]: See, for example, Décision du Conseil 68/261/CEE du 18 juin 1968, portant suspension totale ou partielle des droits du Tarif douanier commun applicables à certains produits destinés à être incorporés dans la construction d'avions ou à être utilisés à des fins d'entretien ou de réparation sur des avions ou des hélicoptères d'un poids à vide de 2.000 kg exclus à 15.000 kg inclus \[1968\] OJ L141/4 and Décision du Conseil 68/262/CEE du 18 juin 1968, portant suspension totale des droits du Tarif douanier commun applicables aux produits destinés à être incorporés dans des bateaux pour la navigation maritime ou destinés à l'armement ou à l'équipement de ces bateaux \[1968\] OJ L141/10.
+
+[^trade-17]: It was later also rejected in the pleadings in case 8/73 *Massey-Ferguson*, the first ruling in which the ECJ grappled with the appropriateness of the choice of a legal basis.
+
+If the enactment of the CET and common customs legislation appeared to have encountered problems, the situation proved to be even more difficult when it came to the introduction of a common trade policy.[^trade-18] The difficulty of finding agreement on trade policies beyond the CET had been partially anticipated by the drafters of the Rome Treaty. The main trade competence (Article 113 TEEC) was only to apply after the end of the transitional period. Until 1970, the principal obligation incumbent on the Member States was to "coordinate their trade relations with third countries" (Article 111 TEEC).[^trade-19] In contrast, the provision that would come to serve as the backbone of the EEC/EU's international status as a trade power [@Meunier2013European] required "uniform principles" and "the achievement of uniformity" in trade policies:
+
+[^trade-18]: More than a year after the entry into force of the Treaty of Rome, the Commission admitted to not having yet submitted to the Council any formal proposals implementing a common trade policy. See Commission response of 3 March 1959 to question no. 6 by MEP Henk Vredeling (OJ 304/59). See also @Everling1967Legal \[p. 141\]; @Gerhard1961Tariffs [p. 539].
+
+[^trade-19]: When the Commission outlined transitional trade arrangements for Algeria following its independence from France (and a period of limbo), it complained that autonomous measured could not be based on Article 111 TEEC but only Article 28 TEEC. See Commission of the European Communities, COM(68) 275 final, 2 May 1968. Later even this simple distinction can be seen stretched in the context of the GSP saga discussed below.
+
+> 1\. After the transitional period has ended, the common commercial policy shall be based on uniform principles, particularly in regard to changes in tariff rates, the conclusion of tariff and trade agreements, the achievement of uniformity in measures of liberalisation, export policy and measures to protect trade such as those to be taken in case of dumping or subsidies.
+>
+> 2\. The Commission shall submit proposals to the Council for implementing the common commercial policy.
+>
+> 3\. Where agreements with third countries need to be negotiated, the Commission shall make recommendations to the Council, which shall authorise the Commission to open the necessary negotiations.
+>
+> The Commission shall conduct these negotiations in consultation with a special committee appointed by the Council to assist the Commission in this task and within the framework of such directives as the Council may issue to it.
+>
+> 4\. In exercising the powers conferred upon it by this Article, the Council shall act by a qualified majority.
+
+The ambiguity in the meaning of "uniform principles" -- especially in contrast to "uniformity" -- suggests the wording of the trade competence was a contested issue during the Treaty negotiations.[^trade-20] While most lawyers would argue that "a common policy could by its very nature be nothing but uniform" [@Everling1967Legal, p. 150], the drafting arguably left open the possibility -- largely discarded nowadays and in most commentary -- that the EEC would not take over from the Member States the negotiation and conclusion of trade agreements in entirety. Although this possibility would be liable to significantly undermine the EEC customs union,[^trade-21] it also finds some support in the wording of paragraph three: "Where agreements \[...\] need to be negotiated" could be interpreted to imply that the EEC need not always be called upon to negotiate trade agreements. Even if the opposite could be (and was) argued [@Everling1967Legal, p. 151], the idea that Member States could no longer conduct any trade policy autonomously was not mentioned explicitly in the legal basis, which, as we will see, aided some Member States in contesting and delaying the common policy.
+
+[^trade-20]: Article 113(1) TEEC was a noticeable departure from the language of the Spaak report under the heading "Unification of Commercial Policy": "Besides the establishment of a common external tariff, the States must employ a commercial policy which will be that of the Community as a whole \[...\]".
+
+[^trade-21]: In fact, Ovádek and Willemyns show that most customs unions around the world have struggled to fully harmonize and delegate the negotiation of trade agreements due to the sovereignty costs. See @Ovadek2019International.
+
+Despite including a non-exhaustive list of policy areas in paragraph one, the demarcation of Article 113 TEEC and the CET competence was not always straightforward.[^trade-22] Both legal bases allowed regulating "changes in tariff rates" and it was more through *a contrario* reasoning that Article 113 TEEC -- by *not* mentioning the word "autonomous" -- came to be associated with tariff changes negotiated with other countries.[^trade-23] Adding to the already high complexity were separate provisions for derogation measures (Articles 115 and 226 TEEC), "international organisations of an economic character" (Article 116 TEEC),[^trade-24] association agreements (Article 238 TEEC), general treaty-making (Article 228 TEEC), the special treatment of agriculture policy (Article 43 TEEC),[^trade-25] as well as the issue of "mixity" (see below) and the omnipresent reservoir power (Article 235 TEEC). Alting von Geusau described the EEC's treaty-making powers as "among the most cumbersome we know" [@Alting1967External, p. 427].
+
+[^trade-22]: See @Everling1967Legal \[p. 147\]. Despite the fact that the creation of the CET was institutionally governed by a set of provisions (Articles 18 to 29 TEEC) separate from broader trade policy (Articles 110 to 116 TEEC), in practice it was from the start broadly linked to negotiations with third countries within the GATT, as the EEC attempted to gain support for the new customs territory and tariffs from the rest of the world. See @Deniau1961External [p. 378].
+
+[^trade-23]: See opinion of the Council Legal Service, R/236/71 (JUR 8), 1 March 1971, Brussels (HICA-H-CM2-1971-1007-1) after France pushed for broader use of the unanimity-conferring Article 28 TEEC.
+
+[^trade-24]: Article 116(1) TEEC states: "From the end of the transitional period onwards, Member States shall, in respect of all matters of particular interest to the common market, proceed within the framework of international organisations of an economic character only by common action. To this end, the Commission shall submit to the Council, which shall act by a qualified majority, proposals concerning the scope and implementation of such common action." Perhaps somewhat surprisingly given the importance of the trade competence to the EEC and of the GATT to international trade, Article 116 TEEC was invoked only about 50 times between 1958 and 1993.
+
+[^trade-25]: Responding to a question from an MEP, the Commission stated in 1962 that "it did not consider it necessary" to formulate proposals for the EEC to participate in international commodities agreements, as the Member States were already involved in their preparation. Specifically with respect to agricultural goods, the Commission added that until a common EEC policy is "fully" in place, the Member States retain a predominant position in this domain. See Commission response of 6 March 1962 to written question no. 82 by MEP Vredeling (OJ 365/62). This answer partially contradicted an earlier response from 3 March 1959 to the same MEP in which the Commission talked about drafting trade policy proposals (OJ 304/59).
+
+## A diverse, transitional menu
+
+We would expect such a complex menu of competences, each with their respective ambiguities (such as the applicability of Article 27 TEEC) to manifest in relatively inconsistent and potentially divisive practice [@Costonis1968Treaty, p. 422], especially during the transitional period. @fig-nlbs-trade visualizes the variation in the use of trade-related competences under the Rome Treaty. The average number of trade-related legal bases[^trade-26] used per trade act is higher before the end of the transitional period compared to later years, suggesting the gradual emergence of an institutional equilibrium regarding how trade acts should be adopted. As we shall also see below, however, 1970 did not bring about a definite stabilization of trade competences.
+
+[^trade-26]: Defined here as any provision in the customs union (Articles 18 to 29 TEEC) and commercial policy (Articles 110 to 116 TEEC) chapters of the Treaty.
+
+```{r tradelbdispersion}
+#| label: fig-nlbs-trade
+#| fig-cap: "Average number and dispersion of trade legal bases per trade act. The solid line is the yearly average number of Treaty legal bases. The dashed line is the smoothed trend of the yearly averages (estimated using local regression). The shaded area above the line shows one standard deviation above the mean, which quantifies the amount of dispersion in any given year."
+
+acts_data_rich |>
+  filter(str_detect(lbs_nosuffix, "E11[0-6]|E018|E019|E02[0-9]"),
+         doc_year < 1986) |> 
+  mutate(lb_count = str_count(lbs_nosuffix, "1[:digit:]{4}(E11[0-6]|E018|E019|E02[0-9])")) |> 
+  group_by(doc_year) |> 
+  reframe(
+    mean = mean(lb_count, na.rm = T),
+    sd = sd(lb_count, na.rm = T),
+    mean_sd1 = mean + sd
+  ) |> 
+  ggplot(aes(x = doc_year, y = mean)) +
+  geom_ribbon(aes(ymin = mean, ymax = mean_sd1),
+              fill = "grey93") +
+  geom_line() +
+  geom_smooth(lty = 2, color = "grey21",
+              method = "loess",
+              se = FALSE) +
+  annotate_vertical(xaxis = "year", 
+                    xadjust = 0.8,
+                    time = 1970, 
+                    label = "End of transition") +
+  theme_custom() +
+  labs(x = NULL, y = NULL)
+```
+
+The ambiguity of the trade competence framework produced tangible problems also during the transitional period. Alting von Geusau demonstrated that the Commission's agency in trade negotiations was consistently circumscribed by the Council's interpretation and application of the procedural rules [@Alting1967External, p. 446]. Most egregiously, during the Dillon and Kennedy rounds of GATT negotiations,[^trade-27] Member States would occasionally agree deals with third countries behind the Commission's back,[^trade-28] likely in violation of Article 111(2) TEEC. When the EEC negotiated its first association agreement with Greece in 1961, the Council chose the most stringent form of Commission oversight, folding the supervisory committee under Article 111 TEEC into the power to conclude association agreements [@Alting1967External, p. 448; @Norton1973Treaty, p. 593]. While selecting Article 238 TEEC as the legal basis, the Council violated the obligation to consult the Parliament prior to concluding the association agreement [@AltingvonGeusau1964European, p. 129; @Feld1965Association, p. 225]. Finally, under the pretext that financial aid for the tobacco industry fell outside EEC competences -- on the basis of a restrictive interpretation of Article 238 TEEC by the Council [@Bot1970Negotiating, p. 290] -- the association agreement was concluded as mixed, meaning that both the EEC and the Member States became parties, following also the latter's ratification.[^trade-29] In addition, following the agreement with Greece, the Member States further tightened intergovernmental control by sending national representatives to observe the Commission's negotiations of association agreements [@Bot1970Negotiating p. 294], and in the case of the Yaoundé Conventions[^trade-30] even taking charge of the negotiations themselves [@Bot1970Negotiating, p. 305]. Most contemporary commentary agreed [@Costonis1968Treaty, p. 454; @Norton1973Treaty, p. 594; @Alting1967External, p. 452] that the Council was successful across the board in constraining the supranational elements in external competences as laid down in the Treaty of Rome.[^trade-31]
+
+[^trade-27]: EEC cohesiveness was also hampered by the triggering of the empty chair crisis by France in the summer of 1965, which affected the Commission's ability to negotiate agricultural tariffs in the GATT. See @Alting1967External [p. 447].
+
+[^trade-28]: Nonetheless, the then Commission president Hallstein was supportive of the Kennedy negotiation round. See @Hallstein1963European [p. 176].
+
+[^trade-29]: See @BenthemvandenBergh1963New [p. 166]. The "mixity" precedent set in the negotiations with Greece was immediately followed in associations with Turkey and Nigeria, as well as the multilateral Yaoundé Convention with former European colonies.
+
+[^trade-30]: The negotiation of the Yaoundé Conventions was linked to disagreement over whether Article 136 or Article 238 TEEC should have served as the legal basis. The former justified a stronger role for the Council and had been engineered and advocated by France. See @Bartels2007Trade \[p. 719\]. Council Decision of 29 September 1970 on the conclusion of the Convention of Association between the European Economic Community and the African States and Madagascar associated with the Community \[1970\] OJ L282/1 indicated no specific legal basis as a sign of the disagreement. The Commission's President, Jean Rey, had threatened to take the dispute before the ECJ, but ultimately consented to the Council's position. See @Bot1970Negotiating [p. 304]. See also Internal Agreement 64/354/EEC on the measures to take and procedures to follow in the application of the Convention of association between the European Economic Community and the Associated African States and Madagascar \[1964\] OJ 93/1490.
+
+[^trade-31]: Feld was more appreciative of the pragmatism of Member States becoming parties to agreements alongside the EEC. See @Feld1965Association.
+
+The expiry of the transitional period did not magically alter the situation in trade policy. If anything, it brought into sharper focus the failure to establish a genuinely common policy and procedure in the first twelve years of the EEC's existence.[^trade-32] This became most evident when it came to the replacement of the Member States' dense network of trade deals with third countries by Community equivalents. In line with Article 111 TEEC, the Council had agreed in 1961 on a consultation procedure concerning Member States' commercial agreements with third countries.[^trade-33] This procedure was meant to prepare the ground for the harmonization of external trade relations after 1 January 1970.[^trade-34] In principle, the EEC should have been solely responsible for trade policy from that point on, replacing individual Member States' deals with EEC ones and preventing the continuation and creation of agreements between members and third countries.
+
+[^trade-32]: The developments in the trade policy domain towards the end of the transitional period are symptomatic of the way the transition itself was brought to an end in the aftermath of the empty chair crisis and de Gaulle's exit from the French presidency, that is as a "the result of an intergovernmental effort rather than the product of the institutional machinery set up by the EEC Treaty". See @Bergström2005Transitional [p. 108].
+
+[^trade-33]: Council Decision concerning a consultation procedure in respect of the negotiation of agreements concerning commercial relations between Member States and third countries and in respect of changes in the state of liberalisation in relation to third countries \[1961\] OJ 71/1273.
+
+[^trade-34]: Article 1 of Council Decision of 9 October 1961 on standardisation of the duration of trade agreements with third countries stipulated that "\[t\]he duration of trade agreements signed after the date hereof between Member States and third countries shall not extend beyond the end of the transitional period of the Treaty".
+
+In reality, even after twelve transitional years, the EEC was not ready to fulfil the role foreseen in Article 113 TEEC. The primary reason was (some) Member States' reluctance to give up their latitude to make autonomous trade policy when the time had come. Insufficient policy convergence meant that disagreements between more protectionist (France, Italy) and more liberal (Benelux) members persisted through the transitional period [@Bot1976EEC, p. 342]. Moreover, trade policy was an important part of foreign policy -- which was not harmonized under the Rome Treaty -- in particular for West Germany under Willy Brandt whose *Ostpolitik* pushed for normalization of relations with Eastern bloc countries [@Bot1970Negotiating, p. 307], but also France.[^trade-35] The Cold War context also created a practical legal problem for EEC trade policy: the Eastern bloc countries did not recognize the Community, both on ideological and strategic grounds [@Kim1971Developments, p. 163], a situation that continued despite various efforts until 1988.[^trade-36]
+
+[^trade-35]: See @Yamamoto2007Detente. Even post-normalization, West Germany remained sympathetic to Eastern bloc countries' interests. For example, Bonn promised Poland that it would raise its concerns in Brussels over the expiry of bilateral German-Polish agreements in the 1970s. See @Newnham2007Economic [p. 256].
+
+[^trade-36]: While it was in the Commission's interest for the EEC to be formally recognized by the Eastern bloc, it was operating from a position of superiority. Some Member States, notably the UK, also cautioned against making too many concessions to obtain EEC recognition. Conversely, the Soviet Union was concerned about the centrifugal effects of the EEC's interest in pursuing bilateral relations with the Eastern bloc countries. See @Yamamoto2007Detente.
+
+## Coping with derogations
+
+Against this backdrop, the Member States adopted a decision in December 1969[^trade-37] concerning commercial agreements that effectively (and seemingly illegally[^trade-38]) derogated from the Treaty provisions on EEC trade competences. Under Article 9 of the decision, the Council enabled the continuation of Member States' ability to conclude trade agreements with third countries [@Kim1971Developments, p. 163]:
+
+[^trade-37]: Council Decision 69/494/EEC of 16 December 1969 on the progressive standardisation of agreements concerning commercial relations between Member States and third countries and on the negotiation of Community agreements \[1969\] OJ L326/39.
+
+[^trade-38]: Under EEC/EU law, neither the Commission nor the Council arguably possess the power to derogate from obligations established by the Treaty (short of its amendment), but the ECJ was never given a chance to rule on this particular matter. In later cases where the Council created through legislation secondary procedures that were different from those provided for by the applicable Treaty legal bases, the ECJ struck down the acts as illegal, because the Council could not "derogate from the rules laid down in the Treaty", as that would exceed the powers conferred on it. See C-133/06, Parliament v Council, para 60.
+
+> By way of derogation from the provisions of Title II and until 31 December 1972, the Council, acting on a proposal from the Commission and after the required prior consultation, may by way of exception authorise bilateral negotiations between Member States and certain third countries in cases where Community negotiations under Article 113 of the Treaty prove to be not yet possible.
+>
+> The provisions of this Article shall apply where, for any special reason, a Member State considers that, in order to avoid any interruption in commercial relations based on agreements, it must, even before the Community procedure laid down in Title II is fully established, undertake negotiations with some third country.
+
+Although the derogation procedure provides for a Commission proposal and a Council vote, it also seems to suggest that it is compulsorily triggered ("shall apply") upon a Member State's consideration. Moreover, the provision derogates from Article 113 TEEC[^trade-39] in that it further postpones, by three years, the implementation of the common trade policy, which was meant to be fully in place at latest by the beginning of 1970. Similarly, under Article 3 of the decision, Member States could be authorized to extend their existing agreements with third countries by a maximum of one year.[^trade-40]
+
+[^trade-39]: As well as the Council's own explicit commitment in Article 1 of the 1961 decision on standardisation of the duration of trade agreements with third countries.
+
+[^trade-40]: Exceptionally, the extensions could be for longer if the agreement provided for annual notice of termination or a "Community reservation clause". The latter would normally state that the bilateral agreement is only applicable until an equivalent EEC agreement is in place.
+
+```{r tradederogbildata}
+trade_derog_acts <- readxl::read_excel(here::here("data/manual/trade-derog-bil-acts.xlsx"))
+trade_derog_proposals <- readxl::read_excel(here::here("data/manual/trade-derog-bil-proposals.xlsx"))
+
+trade_derog_all <- bind_rows(
+  trade_derog_acts |> select(id = celex, date_doc, lbs_standard) |> mutate(type = "adopted"),
+  trade_derog_proposals |> select(id = id_proposal, date_doc, lbs_standard) |> mutate(type = "proposal")
+) |> 
+  mutate(lbs_standard = str_remove(lbs_standard, "~~~3.*"),
+         lbs_type = case_when(
+           str_detect(lbs_standard, "E111.*E113") ~ "Treaty: Trade Transition",
+           str_detect(lbs_standard, "E113|E133") & !str_detect(lbs_standard, "E111") ~ "Treaty: Trade",
+           str_detect(lbs_standard, "[:digit:]I[:digit:]") ~ "Treaty: Accession",
+           str_detect(lbs_standard, "E$") ~ "No Treaty LB",
+           T ~ "Other"
+         )) |> 
+  mutate(lbs_label = case_when(
+    lbs_type == "Treaty: Trade Transition" ~ "111 + 113 TEEC",
+    lbs_type == "Treaty: Trade" ~ "113 TEEC",
+    lbs_type == "No Treaty LB" ~ "No Treaty",
+  ),
+         lbs_label = fct_infreq(lbs_label))
+
+n_tradederog_adopted1970 <- filter(trade_derog_all,
+                                   type == "adopted",
+                                   between(as.Date(date_doc), 
+                                           as.Date("1970-01-01"),
+                                           as.Date("1973-01-01")))
+```
+
+The EEC's subsequent legislative activity revealed the scale of the task before it. Between 1970 and 1973, the Council adopted `r nrow(n_tradederog_adopted1970)` derogation decisions, many with an annex listing anywhere between 15 and 100 bilateral international agreements between Member States and third countries that needed to be extended. As visualized in @fig-trade-derogbils, the adoption of these derogations was accompanied by uncertainty over their legal basis.
+
+```{r tradederogbilsplot}
+#| label: fig-trade-derogbils
+#| fig-cap: "The legal bases of EEC authorizations of Member States' bilateral agreements with third countries. Each point represents one adopted act or Commission proposal, jittered along the y-axis. The new legal basis equilibrium persisted beyond the period shown."
+
+trade_derog_all |>
+  filter(as.Date(date_doc) < as.Date("1976-01-01")) |> 
+  ggplot(aes(x = as.Date(date_doc), y = lbs_label)) +
+  annotate_vertical(time = as.Date("1970-01-01"), label = "   End of transition", xaxis = "date", xadjust = -0.15, angle = 90, y = -Inf, size = 3) +
+  annotate_vertical(time = as.Date("1973-01-01"), label = "   End of 1969 Decision", xaxis = "date", xadjust = -0.15, angle = 90, y = -Inf, size = 3) +
+  geom_point(aes(shape = type),
+             position = position_jitter(width = 0, height = 0.09, seed = 8434),
+             alpha = 0.24) +
+  ggforce::geom_mark_ellipse(aes(filter = date_doc == "1973-04-28" & type == "adopted",
+                                 label = "Dispute",
+                                 description = "Council deletes 113 TEEC"),
+                             label.buffer = unit(14, 'mm'),
+                             con.cap = 0,
+                             con.type = "elbow",
+                             label.fontsize = c(9,8),
+                             label.lineheight = 10,
+                             label.hjust = c(0,1)) +
+  ggforce::geom_mark_ellipse(aes(filter = date_doc > as.Date("1973-06-28"),
+                                 label = "New equilibrium",
+                                 description = "Council agrees to use 113 TEEC"),
+                             label.buffer = unit(11, 'mm'),
+                             con.cap = 0,
+                             con.type = "elbow",
+                             label.fontsize = c(9,8),
+                             label.lineheight = 10,
+                             label.hjust = c(0,1)) +
+  ggforce::geom_mark_ellipse(aes(filter = date_doc < as.Date("1970-01-01"),
+                                 label = "Transitional period",
+                                 description = "Consensus on legal basis"),
+                             label.buffer = unit(10, 'mm'),
+                             con.cap = 0,
+                             con.type = "elbow",
+                             label.fontsize = c(9,8),
+                             label.lineheight = 10,
+                             label.hjust = c(0,1)) +
+  scale_x_date(date_breaks = "1 year",
+               date_labels = "%Y") +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.90, 0.92),
+        legend.spacing.y = unit(0, "mm"),
+        legend.background = element_rect(colour = "grey80"),
+        axis.line.y = element_blank(),
+        axis.text.y = element_text(hjust = 1),
+        axis.ticks.y = element_line(color = "grey95"),
+        panel.grid.major.y = element_line(color = "grey95")) + 
+  labs(x = NULL, y = "Legal basis", shape = NULL)
+```
+
+During the transitional period the acts were both proposed and adopted on the basis of Articles 111 and 113 TEEC. In the derogation period instituted by the 1969 Council decision the acts were for the most part proposed and adopted without any specific Treaty references, the implication being that the 1969 decision created a sufficient secondary legal basis for the extensions. This outcome was a concession on the part of the Commission, which originally began proposing these acts on the basis of Article 113 TEEC, clearly signalling that, in its view, the EEC trade competence covered the management of members' residual commercial relationships.[^trade-41]
+
+[^trade-41]: Between 1970 and 1973, the Council acquiesced to Article 113 TEEC as legal basis only for a subset of the derogation acts concerning "treaties of friendship, trade and navigation". They could also be revoked within twelve months and did not prevent the negotiation of an EEC agreement.
+
+However, upon the expiry of the envisaged derogation period in December 1972 -- by when the majority of bilateral relations were still in place -- the Commission reverted back to its insistence on Article 113 TEEC as the legal basis for the next round of renewals. As shown in @fig-trade-derogbils, the Council's first reaction was to dispute this choice by deleting the specific Treaty reference from the Commission's first two proposals. Nonetheless, it adjusted its position with respect to subsequent proposals and acquiesced to Article 113 as the new legal basis. In the absence of additional evidence, we can only speculate about the specific reasons that led the Council to give in to the Commission's position on this issue. Although it is interesting to note that the first ECJ ruling to address the choice of legal basis was handed down in July 1973,[^trade-42] the Council held firm on other similar issues (see the GSP saga below) – the Court's ruling was not particularly demanding of the Council's legal basis practices [@Weiler1997Division].
+
+[^trade-42]: See case 8/73 *Hauptzollamt Bremerhaven v Massey-Ferguson GmbH* \[1973\] ECLI:EU:C:1973:90.
+
+Whatever the Council's reasons for consenting to Article 113 TEEC as legal basis, the volume of derogations for bilateral agreements continued mostly unabated after 1973, which meant the EEC trade competence largely continued to serve the purpose of legalizing[^trade-43] the *absence* of a common commercial policy towards,[^trade-44] in particular, but not exclusively, the Eastern bloc countries. This state of affairs was deliberately exploited by said countries as part of a strategy to conclude as many multi-year trade deals with individual Member States as possible in the late 1960s and early 1970s.[^trade-45] But when faced with the choice of committing to a common trade policy and continuing to undermine it by exploiting individually (economically or politically) advantageous deals with Eastern countries, the Member States ultimately chose the former.[^trade-46] The final postponement of the EEC trade regime was agreed in December 1972 and scheduled the general cut-off for Member States' bilateral agreements for December 1974.[^trade-47] The German Chancellor Brandt and French President Pompidou agreed that the contents of the bilateral preferences accorded to Eastern bloc countries would be maintained through common EEC policy even after 1975 [@Yamamoto2007Detente, p. 89]. This step turned out significant in light of the Eastern bloc countries' refusal to formally[^trade-48] recognize the EEC until 1988, while a touted agreement at the regional level between the EEC and the Council for Mutual Economic Assistance (Comecon) never materialized [@Bot1976EEC; @Cutler1987Harmonizing; @Ransom1969Obstacles].
+
+[^trade-43]: As in other areas, the reader might wonder why the Commission, holding the monopoly on initiating legal acts, would propose derogation measures when these undermine a common EEC policy. The (theoretical) power-political answer rests in the constrained choices available to the Commission. In the absence of European-level legalization of such measures -- and a strong enforcement mechanism -- the Member States were practically guaranteed to leave them in place regardless. Bringing derogations from EEC trade policy within the Community's remit at least enabled some Commission influence over them, through consultations and proposal-drafting. Over time, the Commission began inserting in proposals a paragraph vaguely threatening that the derogations might not be rolled-over next time around. See, for example, the explanatory memorandum to the proposal for a Council Decision authorizing prolongation or tacit renewal of certain trade agreements concluded between the Member States and third countries, COM/1975/0318 final.
+
+[^trade-44]: The multilateral negotiation of tariff concessions as part of the GATT alleviated some of the pressure on the harmonization of bilateral agreements between the EEC (and its members) and third countries. Compared to the Dillon and Kennedy negotiation rounds, the Commission's position as the EEC's principal negotiator was more consolidated during the 1970s' Tokyo round, but the Member States were still heavily present. See @Mcrae1983GATT and @Bourgeois1982Tokyo.
+
+[^trade-45]: See, for example, Council Decision of 1 August 1969 granting a derogation from the decision of 9 October 1961 concerning the harmonization of the duration of trade agreements, for the agreement concluded on 26 May 1969 between France and the USSR [1969] OJ L206/33, which approved a five-year agreement between France and the Soviet Union. According to Komornicka, a Commission official who was the unofficial contact for Polish diplomats even encouraged Poland to conclude such bilateral agreements before the window of opportunity closed in 1975. See @Komornicka2020Unity [p. 492].
+
+[^trade-46]: See @Komornicka2020Unity; @Yamamoto2007Detente. It is notable that they did so at a time when the EEC and its foreign policy orientation was particularly strained by the 1973 oil crisis. See @Schramm2023Neglected.
+
+[^trade-47]: See Council Decision 72/455/EEC of 19 December 1972 laying down certain transitional measures for the progressive standardisation of the import terms of Member States as regards third countries \[1972\] OJ L299/46.
+
+[^trade-48]: Nonetheless, Brezhnev recognized the EEC as a matter of political reality in a speech in March 1972. Eastern bloc countries who were members of the GATT also treated the EEC as *de facto* recognized in the multilateral setting. See @Romano2014Untying; @Mueller2011Recognition.
+
+Just to be clear, 1 January 1975 still did not bring about complete uniformity to the EEC's trade policy.[^trade-49] Although the Commission noted the nature of doing so was "more psychological and political than commercial",[^trade-50] many of the older bilateral agreements continued to be carried over for years to come.[^trade-51] New rules for unilateral derogations from EEC trade policy were drawn up in the mid-1970s [@Kapteyn1976Common, p. 491]. They mostly tightened existing rules on prior consultation and Council approval of Member States' requests to derogate from EEC tariff schedules.[^trade-52] The most common way of granting such derogations was by means of import quotas -- for example, the Council allowed Italy to import additional 1200 tractor motors from Romania in 1980.[^trade-53]
+
+[^trade-49]: The uniformity objective was hardly aided by the UK, Ireland and Denmark joining the EEC in 1973. The UK's system of trade preferences with Commonwealth countries was a particularly notable source of heterogeneity which had made accession more complicated to begin with. See @Hallstein1963European [p. 163].
+
+[^trade-50]: Proposal for a Council Decision authorizing the express or tacit extension of certain trade agreements concluded between the Member States and third countries, COM/1974/1271 final.
+
+[^trade-51]: The last decision was adopted in 2001, renewing the listed agreements until 30 April 2005. See Council Decision 2001/855/EC of 15 November 2001 authorising the automatic renewal or continuation in force of provisions governing matters covered by the common commercial policy contained in the friendship, trade and navigation treaties and trade agreements concluded between Member States and third countries \[2001\] OJ L320/13. The renewal practice was discontinued thereafter, likely in part because the 2004 EU enlargement brought many of the formerly third countries into the EU, while others, such as Yugoslavia, dissolved. Additionally, a numerically large number of derogations was given to Spain and Portugal between 1992 and 2004 in relation to fishery relations with South Africa, on the basis of their respective accession treaties.
+
+[^trade-52]: See, for example, Council Decision 75/210/EEC of 27 March 1975 on unilateral import arrangements in respect of state-trading countries \[1975\] OJ L99/7.
+
+[^trade-53]: Council Decision 80/378/EEC of 26 March 1980 opening a quota for imports into Italy of tractor motors, falling within heading No ex 84.06 of the Common Customs Tariff and originating in Romania \[1980\] OJ L93/25.
+
+Another area of trade policy where the Council contested the EEC's competences was the autonomous granting of tariff preferences to developing countries, also known as the Generalized System of Preferences (GSP). The importance of international trade for development was recognized at the 1968 United Nations Conference on Trade and Development (UNCTAD)[^trade-54] where industrialized countries effectively agreed that developing countries should be afforded non-reciprocal preferential treatment [@Wells1969Developing; @Hudec1992GATT]. The system was launched in 1971 under UNCTAD auspices and the EEC was one of its early adopters [@Dolan1984Changing].
+
+[^trade-54]: See UNCTAD 1968 Resolution 21 (II). GATT members formally recognized that developing countries could be given special treatment in a decision taken at the Tokyo Round in 1979. See @Koekkoek1988integration.
+
+For the subsequent 15 years, the adoption of trade measures benefiting developing countries concealed a fundamental disagreement about EEC competences between the Commission and the Council. The Commission maintained from the start that Article 113 TEEC enabled the Community to adopt GSP acts on the ground that they were primarily about regulating trade with third countries, more specifically "changes in tariff rates" (paragraph 1). The use of Article 28 TEEC was ostensibly dismissed on the ground that although GSP acts were unilateral, they were not adopted for "purely internal reasons".[^trade-55] When it came to GSP measures relating to agriculture, the Commission supplemented the legal basis with Article 43 TEEC[^trade-56] in its proposals until 1979 when it consented to the Council's position of relying solely on Article 43.
+
+[^trade-55]: From the perspective of the Commission, this book would argue that Article 28 TEEC was mostly undesirable for mandating unanimity in the Council. The reasoning of both institutions is retrospectively summarized in the report of the judge-rapporteur in case 45/86.
+
+[^trade-56]: The voting criterion in both Articles 43 and 113 TEEC was the same (QMV), but Article 43 additionally required the consultation of the European Parliament.
+
+In contrast, the Council was consistent in its view that Article 113 TEEC could not alone support GSP acts. The Council argued that GSP was, despite being related to trade, ultimately an instrument of development policy for which the Treaty of Rome provided no specific competence.[^trade-57] In particular following the 1972 Paris Summit -- which committed the EEC to both development-policy concerns and a more liberal use of Article 235 TEEC -- the implication was that GSP acts needed to be in part based on the reservoir power of Article 235 TEEC (Article 352 TFEU). As in other instances, the inter-institutional disagreement was papered over by the Council deleting the reference to specific Treaty articles, leaving in the preamble of the contested acts only the following phrase:
+
+[^trade-57]: It was relatively widely (and early) recognized that at least financial assistance for the purposes of development policy was not covered by the trade competence. But GSP measures did not provide for direct financial assistance, so the answer to the legal basis question was more ambiguous. See @Everling1967Legal [p. 150].
+
+> Having regard to the Treaty establishing the European Economic Community,
+
+Until the ECJ put a stop to this practice in 1987, the Commission, for its part, preferred that the Council does not indicate a specific legal basis, if the alternative was explicitly combining Articles 113 and 235 TEEC. The latter would constitute a recognition of the insufficiency of the trade competence for GSP measures, which from the perspective of the Commission would be a more detrimental precedent for future policy-making. Moreover, the procedural rules of the two provisions were clearly at odds: the reservoir power required unanimous agreement in the Council, while Article 113 TEEC called for QMV.[^trade-58] Given that the latter provision was also impacted by the Luxembourg compromise,[^trade-59] the *de facto* consequence of the Council deleting the legal bases was that it decided by consensus, contrary to the wording of Article 113 TEEC [@Bot1970Negotiating, p. 293].
+
+[^trade-58]: Article 235 TEEC also required the consultation of the Parliament.
+
+[^trade-59]: But note the 1974 Paris summit communiqué which purported to erode the strength of the Luxembourg compromise. See @Teasdale1993Life [p. 570] and @Golub2025Informal.
+
+```{r gspacts}
+#| label: fig-gsp-deletion
+#| fig-cap: "The legal basis of unilateral trade preferences towards developing countries before and after case 45/86."
+
+tradedev <- readxl::read_excel(here::here("data/manual/trade-developing-lbs.xlsx")) |>
+  mutate(com_id = ifelse(str_detect(proposal, "^5[:digit:]{4}PC[:digit:]+"), 
+                         str_sub(proposal, 2, 11),
+                         "---"),
+         com_id = str_replace(com_id, "PC", "\\)"),
+         com_id = str_c("(",com_id)) |> 
+  filter(!str_detect(lb_proposal, "^319"))
+
+# using raw EUPROPS rather than prepped proposals for sourceid
+euprops <- haven::read_dta(here::here("data/EUPROPS_v1_0.dta"))
+euprops_adopt_long <- euprops |>
+  separate_rows(adoptedlaws, sep = ";") |>
+  mutate(adoptedlaws = str_squish(adoptedlaws))
+
+props_adopt_tradedev <- euprops_adopt_long |>
+  filter((adoptedlaws %in% unique(tradedev$adopted)) |
+           (sourceid %in% unique(tradedev$com_id))) |> 
+  left_join(tradedev |> filter(!is.na(adopted)) |> select(adopted, lb_adopted),
+            by = c("adoptedlaws"="adopted")) |> 
+  transmute(id_prop_adopt_pair = 1:n(),
+            eupropid = EUPROPID,
+            date_proposal = proposed,
+            date_adopted = adopted,
+            lb_proposal = legalbase, 
+            lb_adopted) |> 
+  mutate(lb_proposal = str_remove_all(lb_proposal, ";319.*")) |> 
+  mutate(lb_proposal = str_remove_all(lb_proposal, "319.*;")) |> 
+  mutate(lb_proposal = str_replace(lb_proposal, "319.*", "11957E")) |> 
+  filter(date_proposal < as.Date("1993-06-01")) |> 
+  pivot_longer(cols = c(date_proposal, date_adopted, lb_proposal, lb_adopted),
+               names_sep = "_",
+               names_to = c(".value","type")) |> 
+  mutate(lb = ifelse(lb == "11957E113;11957E043", "11957E043;11957E113", lb),
+         label = ifelse(type == "adopted", "ECJ GSP ruling", ""))
+
+props_adopt_tradedev |>
+  filter(lb != "",
+         !is.na(lb),
+         !str_detect(lb, "51K|E114|E235")) |> 
+  mutate(type = ifelse(type == "proposal", "Proposals", "Adopted acts")) |> 
+  ggplot(aes(x = date, y = lb)) +
+  geom_vline(xintercept = as.Date("1987-03-26"), lty = 2, colour = "grey20") +
+  geom_point(aes(shape = type, color = type), 
+             position = position_jitter(width = 0.04, height = 0.22),
+             size = 1.4,
+             alpha = 0.4,
+             show.legend = FALSE) +
+  geom_text(aes(x = as.Date("1988-01-22"), y = 2, label = label),
+            check_overlap = TRUE,
+            size = 3.12,
+            angle = -90,
+            fontface = "italic") +
+  scale_y_discrete(na.translate = FALSE) +
+  scale_color_grey(start = 0.1, end = 0.5) +
+  theme_custom() +
+  theme(strip.text = element_text(hjust = 0, face = "bold")) +
+  labs(x = NULL, y = NULL) +
+  facet_wrap(~type, dir = "v")
+```
+
+The Commission only challenged the Council's practice before the Court when procedural differentiation started to loom over EEC decision-making more generally with the SEA on the horizon. In the landmark case 45/86, the ECJ sided with the Commission. It told the Council that its practice of obfuscating the legal basis was illegal where it introduced doubt regarding the applicable competence. Building on a previous endorsement of an expansive interpretation of the trade competence,[^trade-60] the ECJ found the EEC competent to rely solely on Article 113 TEEC in the pursuance of the GSP policy. As seen in @fig-gsp-deletion, the effect of the judgment was not only that acts that previously had their legal basis deleted were now adopted under Article 113 TEEC, but also that agricultural GSP acts previously adopted under Article 43 TEEC were now transferred under the trade competence.[^trade-61] It is also interesting to note that in some cases before the ruling in case 45/86 the Commission caved and adjusted the proposals in anticipation of the Council's preferences, highlighting how supranational entrepreneurship is not constant simply by the virtue of the Commission's long-run interests [@Golub2025Informal].
+
+[^trade-60]: In Opinion 1/78 the ECJ ruled that the EEC could rely on Article 113 TEEC to negotiate and conclude the International Agreement on Natural Rubber, despite acknowledging that the latter was also connected to matters of development. Yet, the Commission waited another six years before it filed its *GSP* case.
+
+[^trade-61]: The proposals part of the dataset is partly based on the EUPROPS database. See @Golub2024Euprops.
+
+Not all measures that pushed against the boundaries of the scope of the EEC's trade competences were contested. When Argentina invaded the Falklands in April 1982, the Community promptly suspended all imports[^trade-62] at the diplomatic insistence of its attacked member, the UK [@Martin1992Institutions, p. 154; @Ludlow2021Solidarity]. It did so on the basis of Article 113 TEEC and the high stakes and urgency of the situation largely precluded a debate on whether the trade competence could be used for this purpose in the first place.[^trade-63] On paper, there was little consistency in the Council's protracted insistence on the inadequacy of Article 113 TEEC due to the development rationale of GSP measures and its use of the same provision to enact a total import ban on foreign policy grounds.[^trade-64] But the latter situation carried sufficient urgency and importance that institutional choice was a secondary concern, at least at that stage of the EEC's institutionalization.[^trade-65] The biggest proponent of constraining EEC competences at the time (the UK) had a vital interest in the contrary outcome, while the rest of the members – including both the politically (Ireland, Italy) and materially (Belgium, Germany) opposed – would be unwilling to burrow the Community's credibility in a technical dispute about competences and procedures with the whole world paying attention.
+
+[^trade-62]: See Council Regulation (EEC) No 877/82 of 16 April 1982 suspending imports of all products originating in Argentina \[1982\] OJ L102/1.
+
+[^trade-63]: Only Denmark appeared to have initially objected to an import ban being adopted at the supranational level. See @Martin1992Institutions [p. 156].
+
+[^trade-64]: Some hesitation on the part of the Council is palpable from the fact that the reference to the legal basis was placed at the end of the preamble rather than its start where it always normally appears. The preamble mentions that the sanctions were also discussed in the context of the European Political Cooperation which before the SEA was still an informal institution. See @Hill1982Changing. The Council moreover referred to Article 224 TEEC which states that "Member States shall consult each other with a view to taking together the steps needed to prevent the functioning of the common market being affected by measures which a Member State may be called upon to take \[...\] in the event of war, serious international tension constituting a threat of war, \[...\]".
+
+[^trade-65]: The choice of Article 235 TEEC would have been an entirely defensible proposition from a legal perspective in the absence of a legal basis dedicated to sanctions. It would have also entailed a veto right for all of the Member States, which could have complicated what was already a highly difficult negotiation. Relatedly, when the import ban was due to be renewed in May 1982, Member States used the opportunity to put pressure on the UK on other EEC files and forced an agricultural measure through despite UK opposition (and thus in violation of the Luxembourg compromise), much to the dissatisfaction of Prime Minister Thatcher. See @Teasdale1993Life [p. 572]; @Martin1992Institutions.
+
+The Falklands sanctions was the first time the EEC formally adopted a standalone legal act imposing an import ban on foreign policy grounds. But it built on a quick succession of international crises starting with the Iran hostage crisis in November 1979, in which the US created expectations that the EEC members would partake in sanctions against Iran, the USSR and Poland, respectively. Politically, the Member States were on the whole reluctant participants.[^trade-66] Whereas the Iran measures were only implemented through coordinated national legislation, in the cases of the Soviet invasion of Afghanistan and the introduction of a repressive martial law in Poland, the EEC made adjustments to its existing trade laws. Consistent with our theoretical framework, even in the case of Iran the Commission sought action under Article 113 TEEC, but this was rejected in favour of a purely intergovernmental approach under European Political Co-operation [@Hill1983Sanctions, p. 22]. Acceptance of this legal basis for trade sanctions was facilitated in the Soviet and Polish cases because the EEC merely needed to amend existing measures that had already been based on the trade competence.[^trade-67] Still, the use of Article 113 TEEC to impose trade restrictions on the USSR on political grounds[^trade-68] was vehemently opposed by the Danish parliament,[^trade-69] to the point where the Danish government stated it would not apply the agreed measures [@HagelSorensen1985Danish]. The EEC also granted an exemption from the USSR trade restrictions to the newly admitted Greece, ostensibly on economic integration grounds.[^trade-70]
+
+[^trade-66]: See @Mayall1984Sanctions [p. 642]. In the wake of this experience, the European Parliament expressed general skepticism towards the imposition of economic sanctions in the 1982 Seeler report. See European Parliament, Resolution on the significance of economic sanctions, particularly trade embargoes and boycotts, and their consequences for the EEC's relations with third countries, OJ C292/14.
+
+[^trade-67]: See Council Regulation (EEC) No 596/82 of 15 March 1982 amending the import arrangements for certain products originating in the USSR \[1982\] OJ L72/15.
+
+[^trade-68]: Due to the competence issue, the true motivation behind the trade restrictions was not made clear in the preamble to the legislation. Instead, the relevant paragraph merely said that "the interests of the Community require that imports from the USSR be reduced". See Council Regulation (EEC) No 596/82 of 15 March 1982 amending the import arrangements for certain products originating in the USSR \[1982\] OJ L72/15.
+
+[^trade-69]: The Danish parliamentary committee on European affairs has historically been among the most effective such committees in the EU, exercising significant oversight over the Danish governments positions in Brussels.
+
+[^trade-70]: See Council Regulation (EEC) No 597/82 of 15 March 1982 suspending in respect of Greece certain commercial policy measures applicable to imports originating in the USSR \[1982\] OJ L72/19.
+
+What arguably distinguished the failure of the Commission to persuade the Member States to adopt sanctions against Iran on the basis of the TEEC and the adoption of the Argentinian import ban merely two years later was the central role of a Member State (the UK) in the latter case. The Commission's supranational agenda aligned with the UK's foreign policy interests, while there was no Member State willing to drive a supranational EEC response against Iran where the stakes and urgency for Europeans were in any case lower. Moreover, the amending laws adopted in the case of the USSR and Poland were a useful stepping stone towards rendering Article 113 TEEC acceptable for adopting the full import ban against Argentina.
+
+Another area of law-making that sat awkwardly within the remit of the EEC's trade competences was the delivery of international food aid. Following a series of large crop failures around the world in the 1960s, the two largest suppliers of grain as food aid -- the US and Canada -- insisted other industrialized nations begin contributing to this effort [@Parotte1983Food]. The first Food Aid Convention was signed in 1967, forming together with the Wheat Trade Convention the International Grains Arrangement, and the EEC was a founding member. The Food Aid Convention committed donor countries to gift a certain amount of their grain production to countries in need. The EEC was consistently the second highest donor behind the US. In addition, the EEC operated a food aid policy in sugar and milk products [@Talbot1979European], also as part of multilateral aid initiatives.[^trade-71]
+
+[^trade-71]: Prior to the signature of the first agreement between the EEC and the World Food Programme in 1969, MEP Richarts asked the Commission about the possibility of using food aid as a development measure to rid the common market of surplus milk products. The Commission, while pointing to the difficulty of selling such measures internationally, admitted it was considering this possibility. See Written question No 46/68, 3 April 1968, OJ C60/1.
+
+Determining the appropriate competence for the myriad of acts adopted in the context of the food aid policy was predictably difficult. The conclusion of the relevant international (including bilateral) agreements was typically done on the basis of Articles 113, 114 and 228 TEEC, the latter two of which describe the procedure. However, some of the food aid agreements also required additional implementing measures which were for the most part adopted on the basis of Article 43 TEEC (the agriculture competence). On the one hand, following the ECJ's ruling in *ERTA* in 1971, the agriculture competence was argued to possess an external dimension that enabled the use of the legal basis for external action like food aid. On the other hand, Article 113 TEEC became gradually accepted as the default competence for most issues involving international movement of goods. Depending on whether the latter was construed as development aid, Article 235 TEEC could have applied as well (during the 1970s and 1980s).
+
+Despite the fact that food aid acts faced a complex menu of EEC competences similar to the GSP line of legislation, inter-institutional interactions were on the whole more harmonious on this file. While the Council and the Member States asked about the appropriate legal basis for food aid measures,[^trade-72] they usually reached common ground with the Commission. For most implementing acts, this meant Article 43 TEEC, even as the Commission Legal Service was of the opinion that any humanitarian aspects of food aid were not covered by the agricultural competence, while treating the issue as development cooperation should have triggered Article 235 TEEC.[^trade-73] In an illustration of how the Commission can be forced to accept a procedural loss, after the Council and the Parliament also expressed interest in the addition of Article 235 TEEC, the Commission amended its proposal on the management of food aid to include the reservoir legal basis.[^trade-74] Even where other acts required legal bases to be adjusted -- such as in the case of exceptional food aid for least-developed countries -- it appears that the Commission and the Council found a mutually acceptable solution.[^trade-75]
+
+[^trade-72]: For an early extensive discussion of the issue in the Council's COREPER see Council of the EU, R/305/69 (COMER 92) (JUR 5), 20 February 1969. The Council largely followed in subsequent years the legal basis choice set out in that document.
+
+[^trade-73]: See Legal Service of the Commission of the European Communities, JUR(78) D/01834, 24 May 1978. Article 113 TEEC was argued to be superfluous on the basis of the *ERTA* internal-external argument.
+
+[^trade-74]: See Commission of the European Communities, 'Proposal for a Council Regulation on the management of food aid', COM/1979/01 final, 11 January 1979, Brussels.
+
+[^trade-75]: See Council Regulation (EEC) No 3723/81 of 21 December 1981 on the granting of exceptional food aid to the least-developed countries \[1981\] OJ L373/11.
+
+Elsewhere at the intersection of trade and agriculture the Commission and the Council were frequently at loggerheads, however. The Commission was adamant throughout the 1970s that the correct legal basis for unilateral changes to the CET concerning products that were covered by the common agricultural policy was Article 43 TEEC. Meanwhile, the Council insisted on Article 28 TEEC, the procedural consequence of which would be a switch from QMV to unanimity required by the latter provision.[^trade-76] Archival evidence sheds light on how this inter-institutional dispute played out in practice, as well as on the strategic behaviour of the Commission.[^trade-77] In 1975, the Commission was eager to take advantage of the text of the Paris communiqué agreed at the European Council summit in December 1974:
+
+[^trade-76]: Unlike Article 28, Article 43 TEEC also required consultation of the European Parliament.
+
+[^trade-77]: Commission of the European Communities, Secretariat-General, SI(75) 347, Doc. R/1172/75 (TDC 23) (AGRI 359), 16 May 1975.
+
+> 6\. In order to improve the functioning of the Council of the Community, they consider that it is necessary to renounce the practice which consists of making agreement on all questions conditional on the unanimous consent of the Member States, whatever their respective positions may be regarding the conclusions reached in Luxembourg on 28 January 1966.[^trade-78]
+
+[^trade-78]: This statement attracted considerable controversy in some circles. Harold Wilson, the UK Prime Minister at the time, defended himself before the House of Commons by playing down the outcome of the summit: "I can assure the House that there is no question at all -- and that this was clear in the minds of all the Heads of Government -- of any member State, when important national interests are at stake, being required to set those interests aside as a result of a majority voting procedure. The communiqué makes it plain that each country will continue to be free to maintain our respective positions regarding the Luxembourg Compromise of 1966. What the meeting had in mind was the un-desirability of having too frequent a recourse to the veto, where, for example, relatively minor matters were involved." See Hansard HC Deb 16 December 1974 vol 883, 1122.
+
+When the Commission proposed suspending CET duties on some agricultural products in April 1975,[^trade-79] the Council could not agree on neither the substance or the legal basis of the proposal. Changing the legal basis -- as any other amendment of a Commission proposal -- would have required unanimity.[^trade-80] The majority of the Member States were in favour of the substance of the proposal, but Ireland was against decreasing the tariffs on herrings and mackerel. The consequence was that some Member States' procedural preferences were pitted against their economic interests. Germany supported Article 43 even though it traditionally preferred Article 28, but it was in favour of cheaper agricultural imports. The UK had the same economic interest but made the opposite institutional trade-off by supporting the use of Article 28 (and therefore precluding a vote). In these circumstances, Ireland showed itself amenable to a compromise -- the CET duty on herrings was increased by four percentage points and on mackerels by three -- and enabled the Council to adopt the legislation, which it did on the basis of Article 28.[^trade-81] As the internal document of the Commission observed, "at least the prospect of a vote will have served to expedite agreement".[^trade-82] @fig-vetodecisiontree illustrates how the weakening of the Luxembourg compromise could have impacted the bargaining dynamics in the Council when the Commission proposed legislation on a QMV legal basis.
+
+[^trade-79]: Proposal for a Council Regulation (EEC) temporarily suspending the autonomous duties in the Common Customs Tariff on a number of agricultural products, COM/1975/0153 final. The proposal even reminded the Council that "Article 43 makes it possible to adopt the required measures by a qualified majority".
+
+[^trade-80]: Article 149(1) TEEC.
+
+[^trade-81]: Regulation (EEC) No 1532/75 of the Council of 16 June 1975 temporarily suspending the autonomous Common Customs Tariff duties on a number of agricultural products \[1975\] OJ L156/1.
+
+[^trade-82]: See @Golub2025Informal for a more extensive discussion of this case and the related quantitative evidence pointing to a limited effect of both the Luxembourg Compromise and the 1974 Paris summit agreement.
+
+![The effect of the strength of the Luxembourg compromise on bargaining in the Council.](/veto_right_decision_tree.PNG){#fig-vetodecisiontree}
+
+Archival documents on the subject of agricultural tariffs also reveal that the Commission suggested in 1971 to *de facto* derogate from the Treaties by invoking Article 43 TEEC but without triggering the consultation of the Parliament.[^trade-83] On occasion Commission staff complained about the EP's opinion holding up the legislative process.[^trade-84] Conversely, the Parliament expressed several times its unhappiness with not being given enough time for the consultation.[^trade-85] Nonetheless, the Commission Legal Service later wrote in a memo to the Deputy Secretary-General of the Commission that "any attempt to reduce \[...\] the scope of the Parliament's consultation \[...\] is not justified, and, in running contrary to the Parliament's tendency to enlarge this scope, could even lead to a conflict between the Commission and the Parliament".[^trade-86]
+
+[^trade-83]: According to the Commission, the Parliament did not take a position on this idea. See Commission of the European Communities, Secretariat-General, SI(75) 347, Doc. R/1172/75 (TDC 23) (AGRI 359), 16 May 1975.
+
+[^trade-84]: Commission of the European Communities, SEC(72) 2644, 15 July 1972.
+
+[^trade-85]: Legal Service of the Commission of the European Communities, JUR(77) D01925, 9 June 1977.
+
+[^trade-86]: Legal Service of the Commission of the European Communities, 'Note à l'attention de Monsieur Audland', 12 October 1976.
+
+At this point it is worth zooming out from the individual competence disputes which animated the development of the EEC's trade competences to look at the broader picture of law-making activity in this field. How do the legal bases and their evolving interpretation translate into practice? With the caveat that some trade legislation was subsumed under other legal bases -- notably Articles 43 and 235 TEEC -- @fig-207v31 displays the number of times Articles 28 and 113 TEEC (31 and 207 TFEU) were invoked over time.
+
+```{r tradelbsdesc}
+#| label: fig-207v31
+#| fig-cap: "Number of times Articles 31 and 207 TFEU (trade competences) were invoked each year in the adoption of EU legislation."
+
+panel_year_lbs_lisb |>
+  filter((lb == "207" & doc_year > 1957) | (lb == "031" & doc_year > 1957)) |> 
+  mutate(lb = ifelse(lb == "031", "31", lb)) |> 
+  ggplot(aes(x = doc_year, y = n, color = lb)) +
+  geom_line(aes(lty = lb), size = 0.8) +
+  geom_point(aes(shape = lb), size = 1.2) +
+  annotate_treaties("year") +
+  scale_color_grey(end = 0.82, start = 0.35) +
+  scale_x_continuous(breaks = c(1960,1970,1980,1990,2000,2010,2020)) +
+  scale_y_continuous(n.breaks = 8) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("solid", "twodash")) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.92, 0.93),
+        legend.text = element_text(size = 9))
+```
+
+We can see that the comparatively narrower CET competence (Article 31 TFEU) saw throughout history considerably less action than what is today Article 207 TFEU. The starkest aspect of the pattern in @fig-207v31 is the high number of trade acts adopted most years between 1970 and 1990, and their subsequent steep decline until what appears to be a Lisbon-era equilibrium. Somewhat paradoxically, as successive rounds of Treaty revisions gradually expanded EU trade competences, fewer acts were adopted on their basis. Several factors conspired to produce this picture [@Ovadek2019Evolution]. Internally, the EU downgraded the production of some legislation -- such as food-aid-related acts[^trade-87] -- to delegated processes. Externally, international trade governance became more consolidated, not only through the creation of the World Trade Organization (WTO) but also treaties on product classification[^trade-88] and rules of origin.[^trade-89] The EU also absorbed through enlargement many geographically proximate countries with which it previously had to conduct bilateral trade negotiations. With the remainder of third countries, the EU signed ever-deeper agreements that transcended commercial relations previously mostly defined by trade in goods. Many of these agreements come with their own governance framework for the management of the minutiae of trade relations, thereby reducing the need for the EU to pass laws using its primary legislative procedures.[^trade-90]
+
+[^trade-87]: See Council Regulation (EC) No 1292/96 of 27 June 1996 on food-aid policy and food-aid management and special operations in support of food security.
+
+[^trade-88]: Most importantly the International Convention on the Harmonized Commodity Description and Coding System which entered into force on 1 January 1988.
+
+[^trade-89]: See, for example, the Regional Convention on pan-Euro-Mediterranean preferential rules of origin, which replaced a number of bilateral protocols between the EU and third countries.
+
+[^trade-90]: Closest trade integration has taken place through the European Economic Area, established in 1994. Dozens of joint decisions are adopted under its legal framework every year. See @Ovadek2019Evolution [p. 503].
+
+However, by focusing on the two main trade competences we are liable to underestimate just how punctured the EEC's common policy was during its first three decades. Article 115 TEEC was included in the Treaty as a trade-specific safeguard clause (alongside the more general but transitional Article 226 TEEC[^trade-91]) which enabled the Member States to apply to the Commission for an authorization to temporarily derogate from the common external trade regime.[^trade-92] As it turns out, Article 115 TEEC came to be one of the most heavily used legal bases in the 1970s and 1980s, illustrating from yet another perspective how difficult it was for the EEC to establish a uniform trade policy.
+
+[^trade-91]: Article 226 TEEC was invoked around 100 times between 1958 and 1970. Its cope was in any case broader than that of Article 115 TEEC. See, for example, Décision de la Commission, du 17 décembre 1969, relative à l'indemnisation des stocks de fécule, de lait écrémé en poudre, de beurre et de crème de lait, affectés par la baisse des prix intervenue à la suite de la réévaluation du Deutsche Mark \[1970\] OJ L16/12.
+
+[^trade-92]: As per Article 115(1) TEEC, the Commission could determine the "conditions and details" of the national protective measures.
+
+```{r tradesafeguard}
+#| label: fig-trade-safeguards115
+#| fig-cap: "Number of Commission decisions approving protectionist measures under Article 115 TEEC by year and beneficiary Member State. Greece, Portugal and Spain are omitted due to joining the EEC only in the 1980s. MFA-II stands for the second Multi-fibre Arrangement."
+
+safeguard115 <- acts_data_rich |>
+  filter(str_detect(lbs_standard,"57E115|92E115"),
+         str_detect(authors, "Commission"),
+         doc_type == "Decision") |> 
+  left_join(celex_titles) |>
+  mutate(title_lower = str_to_lower(title),
+         title_lower = str_remove(title_lower, "\\(.{0,30}?(lang|text).{0,30}?\\)$"))
+
+safeguard115_cs <- safeguard115 |>
+  mutate(f9_France = str_extract(title_lower, "france|french.?(rep|gov)|r(e|é)p.{3,12}français"),
+         f9_Germany = str_extract(title_lower, "german|allemand|allemagn|deutsch"),
+         f9_Netherlands = str_extract(title_lower, "netherland|n(e|é)rland|pays.?bas|benelux"),
+         f9_Belgium = str_extract(title_lower, "belgium|belgiq|benelux"),
+         f9_Luxembourg = str_extract(title_lower, "luxembourg|benelux"),
+         f9_Italy = str_extract(title_lower, "italy|itali(a|e)n?"),
+         f9_Denmark = str_extract(title_lower, "denmark|danemark"),
+         f9_UK = str_extract(title_lower, "united kingdom|royaume.?uni"),
+         f9_Ireland = str_extract(title_lower, "ireland|irlande")) |> 
+  mutate(across(.cols = c(f9_Denmark,f9_UK,f9_Ireland), 
+                .fns = ~ifelse(doc_year < 1975, NA_character_, .)))
+
+safeguard115_cs_sum <- safeguard115_cs |>
+  pivot_longer(cols = starts_with("f9_"), names_to = "ms", values_to = "match") |> 
+  filter(!is.na(match)) |> 
+  mutate(ms = str_remove(ms, "f9_"),
+         period = between(doc_year, 1978, 1981)) |> 
+  count(ms, period) |> 
+  mutate(ms = case_when(ms %in% c("Belgium", "Netherlands", "Luxembourg") ~ "Benelux",
+                        T ~ ms)) |> 
+  reframe(n = mean(n), .by = c("ms", "period"))
+
+library(patchwork)
+
+safe_p_ms <- safeguard115_cs_sum |>
+  ggplot(aes(y = reorder(ms, n), x = n)) +
+  geom_col(aes(fill = fct_rev(as.character(period))), show.legend = FALSE) +
+  ggplot2::annotate("text", label = "1978-1981", x = 450, y = "France", color = "grey50", size = 4, fontface = "italic") +
+  scale_fill_manual(values = c("grey89","grey30")) +
+  labs(y = NULL, x = "Number of Commission decisions under Article 115 TEEC") +
+  theme_custom()
+
+safe_p_year <- safeguard115_cs |> 
+  ggplot(aes(x = doc_year)) +
+  ggplot2::annotate("rect", xmin = 1977.5, xmax = 1981.5, ymin = 0, ymax = Inf, fill = "grey88") +
+  annotate_vertical(xaxis = "year", time = 1981.5, label = "End of MFA-II", xadjust = 0.81, size = 2.8) +
+  annotate_vertical(xaxis = "year", time = 1977.5, label = "Start of MFA-II", xadjust = -0.81, angle = 90, hjust = 1, size = 2.8) +
+  geom_bar() +
+  labs(y = NULL, x = NULL) +
+  theme_custom()
+
+safe_p_year / safe_p_ms + plot_layout(guides = 'collect')
+```
+
+Between `r min(safeguard115$doc_year)` and `r max(safeguard115$doc_year)`, the Commission authorized approximately `r nrow(safeguard115)` measures derogating from the EEC trade policy.[^trade-93] The majority of them -- chiefly responsible for the peaks in the late 1970s (@fig-trade-safeguards115) -- concerned the import of cheaper textile products [@Vogelenzang1981Two], predominantly from Asian countries.[^trade-94] As such, the late 1970s were perhaps the most notable example of EEC protectionism, as the Community pushed for trading restrictions in GATT negotiations over the second Multi-fibre Arrangement [@Goto1989Multifibre, p. 212] and individual Member States sought specific safeguards against textile imports [@Crossick1986Is, p. 301]. As shown in @fig-trade-safeguards115, the proclivity to rely on protectionist measures varied considerably among the Member States. France, in keeping with its reputation, was by some distance the most frequent requester of safeguards. More surprisingly, the Benelux countries were granted a similar number of derogations from the CET as Italy,[^trade-95] despite the former being traditionally considered as more liberal. Comparing only countries that joined the EEC in 1973, the contrast between Denmark and Ireland is particularly stark.
+
+[^trade-93]: Article 115 TEEC enabled the Commission to produce also recommendations on how to manage trade-related disturbances. The vast majority of adopted acts were, however, authorizing decisions and we only focus on these here.
+
+[^trade-94]: See, for example, Commission Decision 79/584/EEC of 23 May 1979 authorizing Ireland not to apply Community treatment to men's and boys'shirts, woven, of wool, of cotton or of man-made textile fibres, falling within heading No ex 61.03 of the Common Customs Tariff (NIMEXE codes 61.03- 11, 15, 19) (category 8), originating in South Korea and in free circulation in the other Member States \[1979\] OJ L160/33.
+
+[^trade-95]: Recall that Benelux was a single customs territory, which meant that derogations from the CET were applied en bloc.
+
+In addition to disrupting the EEC's trade policy, the system of safeguard measures also posed problems for the 1992 single market agenda [@Henrichs-cohen1992EEC]. In order to impose differential tariffs on safeguarded goods, Member States needed to keep in place internal border checks. Otherwise, the higher, derogated tariff could be circumvented by importers through trans-shipment via Member States that applied the lower, CET tariff. Although, as visible in @fig-trade-safeguards115, few Article 115 TEEC safeguards were authorized after 1981, Member States were reluctant to formally delete a provision that carved out a space for national discretion in EEC policy, despite being incompatible with the frontier-less single market beyond 1993. Article 115 TEEC was only dropped from the Treaties with the entry into force of the Lisbon Treaty.
+
+## Treaty revisions
+
+More generally, the first three major Treaty revisions -- SEA,[^trade-96] Maastricht and Amsterdam -- did not substantially amend the EU's trade competences except in one respect (@tbl-sim-207). Article 31 TFEU (28 TEEC) was simplified to a single sentence governing changes to the CET:
+
+[^trade-96]: Nonetheless, SEA introduced the requirement of EP consent for association and accession agreements. See @Bieber1986Implications.
+
+> Any autonomous alteration or suspension of duties in the common customs tariff shall be decided by the Council acting by a qualified majority on a proposal from the Commission.
+
+The switch from unanimity to QMV finally aligned the formal procedural requirements of the two legal bases for trade. Following SEA, there was no longer a procedural incentive for the Member States to add Article 31 TFEU to QMV legal bases to force a unanimity requirement in the Council, which in any case coincided with the launch of judicial scrutiny of the choice of legal bases in the *GSP* case. Article 31 TFEU was subsequent to SEA amended only twice and only cosmetically. “Common Customs Tariff” replaced “autonomous alteration or suspension” in the Amsterdam Treaty and reference to qualified majority was dropped when this became the default voting rule at Lisbon.
+
+```{r simtab207}
+#| label: tbl-sim-207
+#| tbl-cap: "Similarity of trade legal bases to previous Treaty iterations."
+#| tbl-cap-location: bottom
+
+simtab207 <- make_treaty_sim_tab(celex_regex = "(57|92)E113|(97|02)E133|08E207",
+                                 celex_label = "12008E207",
+                                 start = "Rome")
+
+simtab31 <- make_treaty_sim_tab(celex_regex = "(57|92)E028|(97|02)E026|08E031",
+                                celex_label = "12008E031",
+                                start = "Rome")
+
+bind_rows(simtab207, simtab31) |>
+  select(-Policy) |>
+  rename(` ` = Article) |>
+  style_treaty_sim_tab()
+```
+
+In other respects, there were few changes to the trade competences prior to the Treaty of Nice, although not for the want of trying. During the Maastricht IGC, the Commission made an unsuccessful attempt to persuade the Member States to expand Article 113 TEEC in order to reflect the fact that global negotiations were increasingly less about tariffs on goods and more about 'new' issues [@Devuyst1992Ec]. Most Member States at this time disagreed with the idea of formally broadening the scope of EU trade competence.[^trade-97]
+
+[^trade-97]: By this point the focus of negotiations and disagreements concerned only Article 113 TEEC – the narrow scope and brevity of Article 28 TEEC confined it to the sidelines relative to the provisions on common commercial policy.
+
+Things came to a head at the conclusion of the Uruguay round of multilateral trade negotiations.[^trade-98] Importantly, the agreement on the creation of the WTO came with treaties on services (GATS) and intellectual property (TRIPs).[^trade-99] When it became clear the Council would not follow the Commission's proposal to conclude all agreements on the basis of the unamended Article 113 TEEC,[^trade-100] the Commission requested an opinion from the Court. This form of judicial recourse had been successful in the past. In Opinion 1/75, the Commission obtained confirmation that the concept of commercial policy had "the same content" for the EEC as it would for a state, and that both internal and external instruments could be adopted under Article 113 TEEC to implement this policy. In Opinion 1/76, the ECJ expanded the implied powers doctrine of *ERTA* to apply also when the adoption of an international agreement is necessary for the achievement of a common policy, in that case transport. The Commission notched up yet another win in Opinion 1/78 when the Court sided with its position that the International Agreement on Natural Rubber could be based solely on Article 113 TEEC.
+
+[^trade-98]: The EEC was still represented solely by the Commission during the Uruguay round with the caveat that the competence issues would be addressed later. See @Meunier1999Who \[p. 483\]; @Freudlsperger2021Failing [p. 1660].
+
+[^trade-99]: The General Agreement on Trade in Services (GATS) and the Agreement on Trade-related Aspects of Intellectual Property Rights (TRIPs).
+
+[^trade-100]: The Commission proposed additionally the use of Article 95 ECSC where coal and steel products were specifically concerned, such as a bilateral arrangement on coal with Australia. In order to appease the Member States and the Parliament, the Commission claimed the package should be ratified unanimously and voted on by the EP, despite Article 113 TEEC only requiring QMV in the Council. In other words, the Commission was supporting the override of procedural rules in the hope of establishing a crucial precedent for the future. See @Meunier1999Who.
+
+In light of its track-record before the ECJ, the Commission could be excused for expecting a positive outcome from the opinion on the WTO agreement [@Meunier1999Who, p. 485]. However, the political climate shifted in the wake of the opposition to the Maastricht Treaty, and the stakes were higher than in any of the previous opinions on trade competences [@Meunier1999Who, p. 492]. In addition to eight Member States submitting observations against the Commission's position,[^trade-101] even the Parliament sided with the Council, as it was unhappy with the procedural consequences of an expansively interpreted Article 113 TEEC.[^trade-102] In response, the Court rowed back on some of its case law [@Bourgeois1995EC; @Hilf1995ECJ; @Freudlsperger2021Failing, p. 1659]. Where previous statements on the scope of Article 113 and the implied powers doctrine pointed to the Commission's position, the Court distinguished the case of the GATS and TRIPs agreements from precedents such as Opinion 1/76. The Court's refusal to clash with the wishes of the Member States -- who only months prior explicitly rejected a broadening of Article 113 TEEC in the Maastricht Treaty -- is consisted with a political theory of judicial decision-making in salient cases [@Ovadek2022making].
+
+[^trade-101]: The eight Member States were: France, Germany, Denmark, the UK, the Netherlands, Greece, Portugal and Spain. Meunier divided them into three groups: 1) those opposed to the Commission on ideological reasons related to the expansion of supranational authority (France, the UK, Denmark); 2) those opposed on both economic and ideological grounds (Germany); and 3) those dissatisfied with the Commission's performance during the Uruguay round in relation to their sectoral interests (Portugal, Greece). See @Meunier1999Who [p. 487].
+
+[^trade-102]: Contrary to its strengthened role in internal market matters following SEA, the Parliament was given no meaningful in international trade until the Lisbon Treaty.
+
+As a consequence of Opinion 1/94, the package of WTO agreements ended up being concluded by the Council on the basis of Articles 43, 54, 57, 66, 75, 84(2), 99, 100, 100A, 113 and 235 TEEC, instead of the sole legal basis of Article 113 TEEC as proposed by the Commission. Rather than extending the boundaries of the trade competence, the Council's approach centred on invoking legal bases of affected EU legislation. For example, Article 235 TEEC was added to the list because in the Council's view the TRIPs agreement affected Council Regulation No 40/94 on the Community trademark which was based on this legal basis. In the Council's opinion, what mattered was the exercise of EU competences, not merely their theoretical existence. The preamble to the contested decision[^trade-103] expressly mentioned that Article 73C TEEC concerning capital movements had not yet led to the adoption of any legislation, therefore justifying its non-inclusion among the legal bases.
+
+[^trade-103]: Council Decision 94/800/EC of 22 December 1994 concerning the conclusion on behalf of the European Community, as regards matters within its competence, of the agreements reached in the Uruguay Round multilateral negotiations (1986-1994) \[1994\] OJ L336/1.
+
+The obvious problem with the Council's approach was that the scope of the EU's trade competence depended not only on Treaty provisions and their interpretation, but also on the Council's willingness to invoke them in law-making. It also increased the importance of the choice of legal basis of every individual act -- if affected EU rules were adopted pursuant to a legal basis requiring unanimity in the Council (such as Article 235 TEEC), the WTO approach meant the procedural rule propagated into the conclusion of international agreements, at the expense of notably the trade competence which only called for QMV in the Council. Seen in light of the equally difficult questions about the exclusivity of these competences (see below), the Commission's international position became significantly more constrained by the complexity of the internal fight over competences.
+
+Thus, when the Treaties were reopened again in 1996 at the Amsterdam IGC, it was not surprising the Commission attempted to convince the Member States that Article 113 TEEC needed to be broadened. Although Member State opposition decreased, the Treaty revision did not produce a meaningful competence expansion [@Meunier1999Who, p. 495]. The Member States could only agree on a provision potentially enabling -- subject to unanimous agreement -- an expansion to trade in services and intellectual property in the future:
+
+> 5\. The Council, acting unanimously on a proposal from the Commission and after consulting the European Parliament, may extend the application of paragraphs 1 to 4 to international negotiations and agreements on services and intellectual property insofar as they are not covered by these paragraphs.
+
+If anything, the addition of paragraph five to Article 113 TEEC made it clear that these two issues -- of increasing importance in international negotiations -- were *not* part of the EU's commercial policy as it stood at the time. Meanwhile, the global shift towards 'new' issues and the deepening of trade agreements was marching forward [@Dur2014Design], putting pressure on the EU to sort out its fragile competence equilibrium [@Meunier1999Who, p. 498]. Moreover, the looming Eastern enlargement of the EU made the resolution of existing disputes more urgent, including most importantly the extent to which trade policy could be governed by QMV [@Niemann2011Conceptualising, p. 39].
+
+Following arduous negotiations at the Nice IGC in 2000, the Member States more generally, and France in particular, finally relented and green-lighted an expansion of the trade competence.[^trade-104] Trade in services and "commercial aspects" of intellectual property were in principle brought under the QMV umbrella of Article 133 TEC, but at the cost of a number of significant carve-outs. The Council was to act unanimously where
+
+[^trade-104]: @Gray2001Treaty [p. 21] identify the influence of the Commissioner for Trade, Pascal Lamy, in the final stages of the negotiation as critical.
+
+> \[the\] agreement includes provisions for which unanimity is required for the adoption of internal rules or where it relates to a field in which the Community has not yet exercised the powers conferred upon it by this Treaty by adopting internal rules.
+
+This caveat essentially formalized the Council's preferred *modus operandi* since the conclusion of the WTO package. Unanimity was also required for a "horizontal agreement" and agreements relating to cultural and audiovisual services, educational services and social and human health services.[^trade-105] Moreover, the Nice Treaty added explicit recognition of the Member States ability to conclude international agreements in relation to services and intellectual property "in so far as such agreements comply with Community law and other relevant international agreements" and of the Community's inability to conclude agreements which would go beyond its internal powers. These caveats led several commentators to consider the overall outcome of Nice as a missed opportunity and insufficient to cope with the demands of an increasingly difficult international trade environment combined with the upcoming "big-bang" enlargement of the EU [@Herrmann2002Common].
+
+[^trade-105]: The sensitive issue of transport continued to be governed by the specific powers under Title V of the Treaty, under which sea and air transport were governed by unanimity.
+
+The post-Nice version of Article 133 TEC also reflected the complexity the Treaties amassed through successive rounds of revision. The simplification of the constitutional provisions was one of the aims of the European Convention launched in 2002. What eventually became Article 207 TFEU displays significantly clearer drafting in addition to further concessions to the supranational position successfully advocated by the Commission and the Parliament [@Niemann2011Conceptualising]. The most significant change concerned the involvement of the EP. Trade measures not involving the negotiation of international agreements were following the Lisbon Treaty governed by the codecision (ordinary legislative) procedure, like most traditional competences. A majority in the Parliament would also now need to consent to any trade agreement, a power that came with an institutional obligation on the part of the Commission to inform the EP about negotiation progress (Article 207(3) TFEU). For the most part, the carve-outs introduced in the Treaty of Nice were retained (if more clearly drafted), but the supranational camp obtained the addition of foreign direct investment into the purview of the trade competence, a change that was already considered but rejected during the Nice IGC. The 'supranationalists' also managed to delete the part of the provision that enabled the Council to decide by unanimity where a relevant EU competence was not yet exercised. The procedural incentive to argue that an internal power requiring unanimity needed to be invoked remained, however (Article 207(4) TFEU).
+
+The post-Lisbon era has been marked by greater politicization of international trade [@Young2019Two; @Duina2019Why; @Bièvre2020Towards], which has been partially fuelled by the involvement of the Parliament. The EP's new powers in trade matters have also changed the inter-institutional dynamics in this policy area [@Frennhofflarsén2020Parliamentary]. Although it remains unclear the extent to which the EP will be able to systematically influence outcomes -- it tends to prioritize environmental, climate and human rights issues much more than the Council [@Meissner2019Paradox; @Mckenzie2017Human] -- the institutional changes compelled the Commission to begin paying more attention to the Parliament's demands in trade negotiations. Moreover, politicization and parliamentary scrutiny put pressure on the Commission and the Council to conduct trade policy in a more transparent manner [@Marx2021Transparency], resulting in increased informalization of EU decision-making [@Heldt2020Contested; @Coremans2020Opening].
+
+Competence-wise, the key battlegrounds opened by the Lisbon reforms were most notably litigated in Opinion 2/15 concerning the conclusion of a bilateral FTA between the EU and Singapore.[^trade-106] The main question the ECJ was presented with was the extent to which it was possible for the EU to conclude the agreement by itself, that is without the Member States. The importance of the *Singapore* opinion was underlined by the number of governments (25) submitting observations, as well as the fact that all judges of the Court deliberated, which is extremely rare. As most of the issues in this judgment and more generally of the post-Lisbon era relate to the problem of mixed agreements – given that the Lisbon Treaty spelled out which of the EU's competences are 'exclusive' and which are 'shared' – I discuss them in a dedicated subsection below.
+
+[^trade-106]: Opinion 2/15 \[2017\] ECLI:EU:C:2017:376.
+
+Nonetheless, in a broader view, the *Singapore* ruling provides a useful illustration of how the evolution of what constitutes economically desirable (at least from the perspective of EU actors) trade objectives is liable to challenge the EU's competence architecture. The 'new' issues reflecting shifts in trade patterns and interests comprised trade in services, transport,[^trade-107] intellectual property, procurement and especially investment, including its judicial protection (investor-state dispute settlement or ISDS for short). Complicating matters further, it was around the time of the *Singapore* opinion that the politicization of trade agreements was peaking in the mid-2010s, with street protests targeting proposed agreements with the US (Transatlantic Trade and Investment Partnership, TTIP) and Canada (Comprehensive Economic and Trade Agreement, CETA). For the most part, the ECJ endorsed the Lisbon expansion of the EU's trade competences – trade in goods, services, intellectual property rights and public procurement were adjudged to be in the Union's exclusive realm – but it also proved itself sensitive to the popular discontent around ISDS by concluding that it requires ratification by Member States. Onerous ratification demands pertaining to investment protection, which played out in dramatic fashion when the Belgian region of Wallonia initially blocked the signing of CETA in autumn 2016, in turn pressured the Member States to accept comprehensive EU-only trade agreements with Japan, Vietnam and New Zealand [@Freudlsperger2021Failing].
+
+[^trade-107]: The EU's competence in transport issues was long-contested by the Member States, dating at least as far back as the *ERTA* case (22/70). Throughout the 1990s, the Member States were reluctant to give up their bilateral "open skies" agreements with third countries until the ECJ ruled they were incompatible with a common aviation policy. See cases C-466/98, C-467/98, C-468/98, C-469/98, C-471/98, C-472/98, C-475/98 and C-476/98 *Commission v United Kingdom, Denmark, Sweden, Finland, Belgium, Luxembourg, Austria, Germany*. See also @Holdgaard2003European.
+
+## Mixed agreements
+
+Throughout much of the EU's existence legal basis choices in trade policy affected not only the applicable voting rule in the Council and the degree of involvement of the EP – similar to internal policy areas – but also whether the EU would conclude agreements with third countries alone or in conjunction with the Member States if agreements were considered "mixed" (involving both EU and national competences) [@Hillion2010Mixed]. Similar to how governments sought greater control over EU policy formulation through unanimity rules, inserting themselves into EU international agreements (alongside the EU) harboured the potential to constrain the negotiation, conclusion and operation of treaties with other countries. Most importantly, the inclusion of Member States in an agreement meant that in addition to EU-level ratification, national ratification – which could be more or less onerous depending on national constitutional requirements – was needed for the treaty to enter into force.
+
+The need for domestic ratification of mixed agreements empowers the Member States. The threat of non-ratification enables governments to extract additional concessions from the Commission, the Parliament and other Member States. At the same time, the prospect of onerous domestic ratification of mixed agreements also enables the EU under some circumstances to demand more concessions from its international partners [@Putnam1988Diplomacy; @Iida1993When], although the effect depends on the distribution of preferences over international outcomes [@Meunier2000Single].
+
+With the exception of the Euratom Treaty,[^trade-108] none of the existing or historical EU treaties contained any reference to mixed agreements. The likely reason is that doing so would be an admission that the practice of Member States joining EEC agreements upset the formal distribution of power provided for in external competences like Article 113 TEEC. "Mixity" made agreements negotiated by the EU (Commission) conditional not only on passage in the Council – which in the case of trade mostly meant QMV – but also domestic ratification, which effectively gave each Member State a veto regardless of the applicable procedural rule at the EU level.
+
+[^trade-108]: Article 102 of the Euratom Treaty refers explicitly to the mixed agreement scenario in Article 102: "Agreements or contracts concluded with a third State, an international organisation or a national of a third State to which, in addition to the Community, one or more Member States are parties, shall not enter into force until the Commission has been notified by all the Member States concerned that those agreements or contracts have become applicable in accordance with the provisions of their respective national laws."
+
+Mixed agreements are therefore a key example of how the Member States found paths to throttle supranational institutions established by the Treaties. The practice developed very early on. One of the first critical questions in the external domain for the nascent European project was how it would relate to the UK which decided to stay on the outside when the ECSC was established in the early 1950s. On 21 December 1954 the ECSC signed an agreement with the UK that primarily created an association council for the purpose of regulating trade in coal and steel between the blocs. However, the agreement included as parties on the side of the Community also its six Member States [@Alting1967External, p. 442]. In this context, Alting von Geusau talked about the Member States' "unwillingness to allow a transfer of power" [@Alting1967External, p. 441].
+
+As already mentioned, the ECSC Treaty certainly did not envisage – much less require – the agreement with the UK to be concluded jointly by the ECSC and its Member States. This was a choice made by the national governments of the Six to assert greater control over the negotiations and subsequent operation of the agreement. There were a few external agreements in the 1950s which the Member States let the ECSC conclude alone, such as a cooperation agreement with the International Labour Organization (June 1953) or a steel tariff agreement with Austria (May 1956) [@Alting1967External, p. 442]. The broad contours of the competence settlement emerging from the early period were the following. Agreements addressing relatively narrowly trade issues, in particular those covered by the GATT, were allowed to be concluded as EU-exclusive. But agreements involving consequential institutional frameworks – such as an association council with a third country – or sensitive areas like transport[^trade-109] would usually induce recourse to mixed agreements.
+
+[^trade-109]: See, for example, Agreement between the Austrian Federal Government, of the one part, and the Governments of the Member States of the European Coal and Steel Community and the High Authority of the European Coal and Steel Community, of the other part, on the introduction of through international railway tariffs for the carriage of coal and steel through the territory of the Republic of Austria \[1958\] OJ 6/78.
+
+Although this practice ended up largely confirmed following the creation of the EEC, it was not without controversy. The three most important framework (association) agreements with third countries negotiated in the 1960s concerned Greece, Turkey – both of high priority in the environment of the Cold War and US policy of communist containment – and former Western European colonies in Africa and the Caribbean.[^trade-110] In the precedent-setting Greek case, Benthem van den Berg described how Member States used the fact that the negotiated association text included provisions on financial aid for the tobacco industry as pretext for joining the agreement alongside the EEC [@BenthemvandenBergh1963New, p. 166]. The conclusion of both the Turkey and Greece agreements was based on Article 238 TEEC, which, while providing for unanimity in the Council and consultation of the EP,[^trade-111] says nothing about Member States becoming parties in addition to the EEC (unlike Article 102 of the Euratom Treaty) [@Pescatore1961Les; @Leopold1977External, p. 65]. In contrast, Article 238 TEEC refers to the possibility of amending the Treaties (in accordance with the procedure set out in Article 236 TEEC) as a consequence of the EEC becoming a party to an association agreement. This formally available option was never exercised by the Member States, while the practice of concluding mixed agreements developed without any formal basis in EEC law. The conclusion of the Yaoundé Convention – the first legal arrangement to regulate relations between the EEC and newly decolonized countries – was even more fraught. With Member States unable to agree on the legal basis, they ended up sidelining the Commission and disrespecting the consultation rights of the Parliament (see above) [@BenthemvandenBergh1963New; @Feld1965Association].
+
+[^trade-110]: For a broader discussion of colonialism in the Treaty of Rome, see @Eklund2023Peoples.
+
+[^trade-111]: Mixity represents a procedural adjustment even in cases where the EEC concludes an agreement by unanimity in the Council. The joint consensus-seeking among Member States in the Council alone entails different bargaining dynamics than the same with additional, subsequent domestic ratification (typically a parliamentary vote the timing of which can be manipulated by the government). In addition, there are direct effects of mixity in terms of representation in joint bodies, giving Member States more oversight and control over EU international relations.
+
+It was not only association agreements that Member States inserted themselves into. Agricultural policy, and by extension trade in agricultural goods, saw multiple substantive and procedural clashes in the 1960s and 1970s (see chapter 6), with the French government taking particularly obstinate positions. It should therefore not be surprising that early international agreements on agricultural goods were concluded as mixed.[^trade-112] Although the Member States (in particular France) softened somewhat when it came to agreements on food aid, which the EEC was allowed to conclude alone,[^trade-113] large multilateral conventions on agriculture like the International Wheat Agreement counted both the EEC and its Member States among their signatories.[^trade-114] Similarly, major agreements on trade in commodities, such as the International Tin Agreement, were also concluded as mixed. The example of the International Tin Agreement additionally illustrates how path dependence and the Commission's limited willingness to challenge the Member States also facilitated the practice of mixity. When the Commission proposed the signing and provisional application of the Fifth International Tin Agreement in 1976, its justification for mixity was that Member States were already parties to the Fourth Agreement.[^trade-115]
+
+[^trade-112]: See, for example, Agreement between the United States of America and the European Economic Community and the Member States of that Community, with respect to quality wheat, Geneva, 7 March 1962.
+
+[^trade-113]: See, for example, Agreement between the European Economic Community and the Islamic Republic of Pakistan on the supply of flour of common wheat as food aid, signed at Brussels on 2 March 1971.
+
+[^trade-114]: See, for example, International Wheat Agreement, 1971, United Nations Treaty Series, vol. 11400, p. 48.
+
+[^trade-115]: Commission of the European Communities, 'Communication to the Council on the fifth International Tin Agreement', COM/1976/0154 final, 7 April 1976, Brussels, p. 8.
+
+Despite Commission threats to bring the Council before the ECJ over the handling of the Yaoundé Convention, it was not until 1970 that the Court got a say in how external competences were divided. In the well-known *ERTA* case, the Commission complained about the Member States negotiating the European Agreement concerning the work of crews of vehicles engaged in international road transport (for simplicity, the European Road Transport Agreement or ERTA) at the United Nations Economic Commission for Europe [@Maduro2010Past]. The Commission argued the Member States no longer possessed the exclusive competence to conclude the agreement, mostly due to the fact that the EEC adopted a regulation covering the same issues as ERTA,[^trade-116] thereby pre-empting the Member States from acting alone on the international stage [@Chamon2018Implied]. The Commission wanted to have been empowered under Article 75 TEEC (if necessary in conjunction with Article 235 TEEC) to negotiate ERTA on behalf of the EEC. As is customary for the ECJ, the Court established a principle – sometimes referred to as the implied powers doctrine – which moved the needle towards more European external competence by essentially agreeing with the Commission's first point about the effects of EEC regulation in the transport field. However, the Court did not request a renegotiation of ERTA by the Commission or accession by the EEC, instead leaving the agreement purely in the hands of the Member States. To this day, the EU remains a non-party to ERTA. By the time of the *ERTA* ruling the reality of mixed agreements was incontrovertible and the Court gave no indication of that changing.
+
+[^trade-116]: See Regulation (EEC) No 543/69 of the Council of 25 March 1969 on the harmonisation of certain social legislation relating to road transport \[1969\] OJ 77/49.
+
+Nonetheless, the *ERTA* case did open a new inter-institutional battleground. If an external competence of the EEC could now be inferred from secondary law, the Commission and the Parliament had an incentive to adopt more legislation.[^trade-117] More importantly, the question of whether the EEC alone, the Member States alone, or both of them together – and on what basis (explicit or implied) – had competence over a certain policy issue was now fully in the open. While legal analysts attempted to classify the various types of competences (exclusive, parallel, shared, concurrent or coexistent) and mixity (optional or obligatory) [@Leal2001European], in the absence of clear and binding provisions delineating competences between the EU and the Member States, and in the presence of incentives on the part of the latter to exercise additional control over EU external activity, many categorizations were inherently difficult and often academic. The key question was usually whether it could be argued that the external competence involved was exclusive to the EU – typically agreements primarily concerning international trade – in which case there was no legal need for the Member States to become parties alongside it.[^trade-118] But it was only with the entry into force of the Lisbon Treaty that classification of competences as (EU) exclusive (Article 3 TFEU), shared (Article 4 TFEU) or supportive (Article 6 TFEU) became grounded in the Treaties.
+
+[^trade-117]: In the background lurked the broader question of whether the EEC had competence to enter into international agreements only on the basis of specifically external competences (such as trade) or also more generally where any internal competence existed. The Council Legal Service ruminated on these issues in the context of the (mixed) conclusion of the Food Aid Convention. See Council of the EU, 'Base juridique des divers actes relatifs a l'aide alimentaire', R/305/69 (COMER 92) (JUR 5), 20 February 1969, Brussels (HICA-H-CM2-1969-1122-1).
+
+[^trade-118]: Even if there was no legal need for the Member States to join the agreement, it was practically difficult for the Commission to prevent the conclusion of the agreement as mixed if desired.
+
+Although mixed agreements quickly emerged as a fact of life in the first years of the ECSC and EEC, it would be incorrect to think they were used for all international agreements. As visible in @fig-intagrs-mixed, the share of mixed agreements fell below 10 percent between 1970 and 1995. With the caveat that the data offers a rough approximation of the true picture due to questions about completeness of the Eur-Lex database,[^trade-119] there are three key periods to the observed trend. First and as already discussed, in the initial stages of European integration, the Member States took a restrictive view of what the ECSC and EEC could do alone on the international stage. At the same time, the EEC was not concluding many agreements during the transitional period, which contributed to the high share of mixed agreements. Second, the period roughly between 1970 and 1995 was marked by the conclusion of many food aid and relatively straightforward trade agreements. The Member States mostly let the EEC conclude these alone. Third, since the mid-1990s the EU is concluding fewer but more comprehensive trade agreements, most of which, until very recently, were concluded as mixed agreements [@Conconi2021Eu], typically on the grounds that they involved non-trade objectives.[^trade-120]
+
+[^trade-119]: For example, the EEC-Nigeria association (mixed) agreement is not indexed on Eur-Lex. See also @Aluko1974Nigeria.
+
+[^trade-120]: The move towards more comprehensive and thus mixed agreements can be concretely exemplified on relations with some Mediterranean countries. For example, in the 1960s and 1970s, the EEC concluded (non-mixed) trade agreements with Israel. These were superseded by a broader (mixed) association agreement in 2000 (so called "Euro-Mediterranean Association Agreement").
+
+```{r intagrsmixed}
+#| label: fig-intagrs-mixed
+#| fig-cap: "Approximate yearly proportion of international agreements to which the EU has become a party alongside at least some of its Member States (mixed agreements). Excludes amending agreements and exchanges of letters. The panel on top shows the frequency of agreements in the data."
+
+intagrs_mixed <- readxl::read_excel("data/manual/intagr-mixed.xlsx") |>
+  mutate(mixed = ifelse(is.na(mixed), 0, mixed))
+
+intagrs_mixed <- intagrs_mixed |>
+  filter(is.na(not_eu), is.na(not_agr)) |>
+  filter(!type %in% c("AGREE_AMEND","EXCH_LET"))
+
+intagrs_mixed |>
+  mutate(year = as.integer(str_sub(celex, 2, 5))) |> 
+  count(year, mixed) |> 
+  pivot_wider(names_from = mixed, values_from = n, values_fill = 0) |> 
+  mutate(n = (`0` + `1`)) |> 
+  mutate(prop_mixed = `1` / n) |> 
+  bind_rows(data.frame(year = 1955, prop_mixed = 0)) |> 
+  filter(year < 2024) |> 
+  ggplot(aes(x = year, y = prop_mixed)) +
+  geom_line() +
+  ggside::geom_xsidecol(aes(x = year, y = n), fill = "grey60") +
+  scale_fill_grey() +
+  scale_x_continuous(n.breaks = 10) +
+  scale_y_continuous(n.breaks = 10) +
+  theme_custom() + 
+  ggside::theme_ggside_bw() +
+  theme(panel.grid.major = element_line(colour = "grey95"),
+        ggside.panel.grid.major = element_line(colour = "grey95"),
+        ggside.panel.grid.minor = element_blank(),
+        ggside.axis.text.y = element_text(size = 6, margin = margin(0,3,0,0))) +
+  labs(x = NULL, y = "Proportion of mixed agreements")
+```
+
+Thus, Member States have largely held firm on the need for mixity in a wide array of agreements. This insistence manifested, among others, in how the EU is represented internationally. For example, the Commission never fully replaced the Member States in the primary forum for international trade, the GATT and later the WTO. If there was one area where the EU had a particularly strong claim to being the exclusive actor responsible for a policy area, it was international trade (at least once the transitional period was over). Yet, although some argued it was in theory not necessary for the Member States to become members of the WTO when it was founded in 1995 [@Bourgeois1995EC], national governments never accepted fully retreating from this policy domain even as far as purely GATT matters were concerned [@Meunier1999Who, p. 484], and the Court was not prepared (nor required) to make such a sensitive demand in its binding opinions under what is today Article 218(11) TFEU.[^trade-121]
+
+[^trade-121]: See, in particular, Opinion 1/94, ECLI:EU:C:1994:384.
+
+As the EU continued to grow in membership through successive enlargement rounds, the cost of the mixity practice was becoming gradually more palpable. For mixed agreements, the addition of each Member State meant one more domestic ratification procedure. Coupled with trade agreements becoming ever deeper, as well as the greater politicization of trade in the 2000s, the practical usefulness of trade agreements began to increasingly depend on their provisional application.[^trade-122] Provisional application is an international law instrument that enables a party to commit to the application of a treaty pending its definitive entry into force upon complete ratification [@Suse2019Exploring; @Chamon2020Provisional]. Most controversially, the EU agreed to provisionally apply CETA, despite significant public opposition, including the Walloon parliament originally rejecting its signature. CETA entered further uncharted territory after the Cypriot parliament voted against ratification in 2020, as did the French senate in 2024, even though provisional application tends to concern only those parts of the agreement falling under EU competence (the extent of which can be frequently disputed, however) [@Driessen2020Provisional]. There is no doubt that this situation is a source of legal uncertainty for the EU's trade partners [@Chamon2020Provisional, p. 915].
+
+[^trade-122]: Which is not to say that provisional application was not used before. This option was being exercised already in the 1970s. See, for example, Council Decision 76/870/EEC of 28 September 1976 on the notification of the provisional application by the European Economic Community of the International Cocoa Agreement 1975 \[1976\] OJ L321/29.
+
+It was only in the wake of the numerous national ratification issues associated with CETA that the Council began seriously contemplating whether the practice of mixity went too far in terms of hampering trade policy objectives. Following the ECJ's *Singapore* ruling, which broadly confirmed an expansive understanding of the scope of EU (exclusive) trade competences under the Lisbon Treaty, a window opened for the Commission to reclaim the exclusivity of trade agreements, despite their growth in breadth and depth compared to pre-1990s deals [@Freudlsperger2021Failing]. In the 2020s, agreements with Singapore, Japan, Vietnam, the UK (post-Brexit) and New Zealand entered into force as EU-only agreements (see @fig-intagrs-unmixed). In many respects, they resemble an agreement concluded as mixed with South Korea a decade prior under the same Treaty regime (Lisbon). From the perspective of EU competences, the supranationalists' only major concession has been investment protection for which a separate agreement was now needed.[^trade-123] Although it remains to be seen whether the new equilibrium lasts, the recent "unmixing" of EU trade agreements is arguably one of the most significant steps towards supranationalism in the history of not only the trade competence but EU competences *tout court*.
+
+[^trade-123]: This does not mean that all investment issues required mixity. See, for example, the Sustainable Investment Facilitation Agreement between the European Union and the Republic of Angola \[2024\] OJ L2024/830.
+
+```{r unmixingagr}
+#| label: fig-intagrs-unmixed
+#| fig-cap: "Comprehensive bilateral and plurilateral trade agreements signed by the EU (2009-2024) by mixed status."
+
+# plot
+intagrs_mixed |> 
+  mutate(mixed = as.integer(mixed),
+         mixed = mixed + 1) |> 
+  mutate(partner = ifelse(partner %in% c("Moldova", "Georgia", "Kenya", "EAC"),
+                          NA,
+                          partner)) |> 
+  filter(recent_trade == 1) |> 
+  ggplot(aes(x = as.Date(date), y = mixed)) +
+  ggplot2::annotate("segment", x = as.Date("2013-04-01"), xend = as.Date("2017-02-01"),
+                    y = 2.7, yend = 2.7, linewidth = 2, colour = "grey40") +
+  ggplot2::annotate("text", x = as.Date("2015-03-16"), y = 2.78, size = 2.7,
+                    angle = 0, label = "period of intense politicization", fontface = "italic") +
+  geom_vline(xintercept = as.Date("2017-05-16"), lty = 2) +
+  geom_hline(yintercept = 1.5, lty = 4, colour = "grey70") +
+  ggplot2::annotate("text", x = as.Date("2017-12-16"), y = 2.56, size = 3,
+           angle = -90, label = "Singapore Opinion", fontface = "italic") +
+  geom_point(alpha = 0.5) +
+  scale_y_continuous(limits = c(0.5,3),
+                     n.breaks = 4, 
+                     labels = c("","EU-only", "Mixed","")) +
+  geom_text_repel(aes(label = partner),
+                  max.overlaps = 5,
+                  nudge_x = -100,
+                  size = 2.5,
+                  direction = "y",
+                  colour = "grey10",
+                  segment.colour = "grey70",
+                  force = 10,
+                  force_pull = 0.1) +
+  scale_x_date(date_breaks = "3 years", date_labels = "%Y") +
+  theme_custom() +
+  theme(axis.ticks.y = element_blank(),
+        axis.text.y.left = element_text(face = "bold")) +
+  labs(x = "Date of signature", y = NULL)
+```
+
+From a purely legal perspective, it would seem that the shift towards EU-only agreements was driven by the Court's *Singapore* opinion. In a narrow sense, this view is correct: an expansive interpretation of the EU's trade powers enabled the Commission to argue that most new trade deals did not require mixity. But it was the political developments around CETA and TTIP – and the Member States' reactions to them – which primed the Court to come up with an expansive but suitable interpretation,[^trade-124] and for the Council to subsequently acquiesce to its implementation. The political salience of the *Singapore* opinion was obvious not only to the Member States – nearly all of whom submitted observations – but also to the Court itself, which sat in the rare Full Court formation. The ECJ was careful to take out of the exclusive EU domain investment protection, the most politically unpopular aspect of CETA and TTIP. This ruling was consistent with the broader pattern: in 13 cases concerning the EU's international powers, the Court decided in favour of the more pro-supranational side on nine occasions.
+
+[^trade-124]: See, analogically, @Ovadek2022making.
+
+The primacy of politics over law in decisions about mixity has also been on display in the EU's relations with Kosovo. In 2016, the EU signed a stabilisation and association agreement with Kosovo.[^trade-125] All such agreements with countries in the Western Balkans were concluded as mixed. Yet, the one with Kosovo was not. The reason was simple: not all EU Member States officially recognize Kosovo as a sovereign country. This would have precluded them from signing a mixed agreement alongside the EU, as was customary with other countries in the region. While some aspects of the agreement were omitted or watered down as a result of the Member States' non-participation, in most key respects it resembled the equivalent agreements concluded with the likes of Serbia and Bosnia and Herzegovina [@VanElsuwege2017Legal]. When the political necessity to conclude the Kosovo agreement as EU-only emerged, legal arguments about the need for mixity which would have been voiced for association agreements in the past could suddenly be overlooked by the Council.
+
+[^trade-125]: Stabilisation and Association Agreement between the European Union and the European Atomic Energy Community, of the one part, and Kosovo, of the other part \[2016\] OJ L71/3.
+
+More recently, EU-only agreements received another boost in the ECJ's Grand Chamber decision in case C-24/20.[^trade-126] The case concerned the Geneva Act of the Lisbon Agreement on Appellations of Origin and Geographical Indications, a treaty protecting names and signs corresponding to geographical locations (such as Parma ham or champagne). In a previous decision, the Court had already determined that, contrary to the Council's claims, the negotiation of this international agreement fell within the EU's exclusive competence.[^trade-127] Nonetheless, even after the Council was obliged to accept Article 207 TFEU as the substantive legal basis – instead of the originally chosen Article 114 TFEU, which implied shared competence and therefore mixity – it amended the Commission's proposal to enable Member States to accede to the Geneva Act alongside the EU.[^trade-128] The Court ruled against this amendment on procedural grounds, forcing the Council to change the concluding decision again. Still, in further sign of just how unwilling Member States can be to submit to the exclusivity of an EU competence, an exception was made for seven Member States,[^trade-129] enabling them to stay on as contracting parties alongside the EU. The competence tug of war is nearly constant, the further proof of which will be next seen in the context of agricultural policy.
+
+[^trade-126]: Case C-24/20 *European Commission v Council of the European Union* \[2022\] ECLI:EU:C:2022:911.
+
+[^trade-127]: Case C-389/15 *Commission v Council (Revised Lisbon Agreement)* \[2017\] ECLI:EU:C:2017:798.
+
+[^trade-128]: Interestingly, the Parliament accepted the amended decision and subsequently chose not to support the Commission action against the Council in this case.
+
+[^trade-129]: Namely, Bulgaria, Czechia, France, Italy, Hungary, Portugal and Slovakia.

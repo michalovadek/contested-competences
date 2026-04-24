@@ -1,0 +1,762 @@
+# Competences in Legislative Action {#sec-patterns}
+
+```{r initial}
+source(here::here("code/globals.R"))
+
+load(here::here("data/acts_data_rich.RData"))
+load(here::here("data/articles_areas.RData"))
+load(here::here("data/text/title/celex_titles.RData"))
+load(here::here("data/prop_delegated.RData"))
+procedural_lbs <- readxl::read_excel(here::here("data/manual/procedural-legal-bases.xlsx"))
+
+load(here::here("data/ms_years_panel.RData"))
+load(here::here("data/treaty_panels.RData"))
+
+n_acts <- nrow(acts_data_rich)
+pct_deleg <- round(mean(prop_delegated$prop_delegated, na.rm = T), 2)*100
+```
+
+In order to understand how and why competences are contested in the EU, we must first look to how they are used. This chapter offers the most comprehensive descriptive mapping of legal bases use to date. It compiles data on all relevant EU acts to demonstrate how the legislators employed the various competences at their disposal over time. The chapter also investigates the claim whether the stacking of multiple legal bases in a single act can be considered exceptional as espoused by the ECJ.
+
+The primary data source for EU acts and proposals and their respective legal bases is the Eur-Lex database. Eur-Lex data is comprehensive but not perfect. Careful examination will unearth instances of missing and misclassified records. I try to mitigate these issues by supplementing automated data collection [@Ovadek2021Facilitating] with extensive manual corrections. In the process of writing this book, I manually corrected and validated `r nrow(n_corrections)` legal acts, uncovered through both purposive and random sampling. In addition, where relevant I cross-check the data against Jonathan Golub's manually verified database [@Golub2024Euprops]. While a few data issues are likely to have survived the quality checks, these should not be substantively or numerically serious enough to affect the reliability of my findings. The data gathering and manipulation is open to public scrutiny as part of the book's source code.
+
+The data presented in this chapter will be used throughout the book for a number of different analyses. The sample definition in the first section is therefore of broader importance. The general overview of legal bases and temporal patterns in their use lays the groundwork for more in-depth analyses of the core competences in the four subsequent chapters on the internal market, international trade, agriculture and the reservoir power.
+
+## Sample definition
+
+If one decides to browse the Eur-Lex websites, they are likely to stumble upon some truly obscure acts produced by the EU or one of its constituent institutions. It contains hundreds of thousands of documents, from regulations and directives to resolutions, declarations and all kinds of preparatory papers. The Eur-Lex document collection is the most comprehensive available data source for EU law and politics. Nonetheless, for the purposes of this book, we need to chisel down the scope of the Eur-Lex data in a principled manner to enable a meaningful discussion about the exercise of legislative competences in the EU.
+
+First, I limit the sample to only legal acts within the meaning of Article 288 TFEU. Since its inception, the EU Treaties have recognized four main types of legal acts: regulations, directives, decisions and recommendations. Summarily we can call these "EU law", a simplifying term explicitly rejected during the failure of the Treaty establishing a Constitution for Europe. Note that the fact that these are the recognized "legal" acts does not mean that they are all equally binding. As a general rule, recommendations are not binding, even though establishing that fact can be occasionally vexing.[^patterns-1] As opposed to regulations – which have "general application", are binding in their entirety and "directly applicable in all Member States" – directives are "binding, as to the result to be achieved \[...\] but shall leave to the national authorities the choice of form and methods".[^patterns-2] This means that directives need to be transposed into national law by Member States before they are fully applicable [@Zhelyazkova2013Complying]. Decisions which specify an addressee are only binding on them.
+
+[^patterns-1]: See Case C-16/16 P concerning the annulment of the Commission Recommendation 2014/478/EU of 14 July 2014 on principles for the protection of consumers and players of online gambling services and for the prevention of minors from gambling online. See also @Stefan2012European.
+
+[^patterns-2]: Article 288 TFEU.
+
+Second, the sample is further restricted based on who created a legal act. I will only consider acts of the European Commission (including the High Authority), the Council of the EU, the European Parliament and the European Council (those are very few). Where relevant, the sample is further restricted to only those authors -- typically the Council, with or without the EP -- who are associated with a specific legal basis (such as Article 114(1) TFEU).[^patterns-3] By focusing on the principal law-makers we will follow the evolution of the central tendencies at the cost of missing out on potentially exciting sideshows such as acts adopted by the European Central Bank. Acts adopted by the "Representatives of the Governments of the Member States" are therefore also excluded, even though they can occasionally embody the types of institutional controversies this book is generally concerned with.[^patterns-4]
+
+[^patterns-3]: Occasionally the data analysis uncovers anomalies that should be legally impossible, such as the Commission amending a Council Directive on the basis of what is today Article 115 TFEU which only empowers the Council to adopt an act. See Commission Directive 79/76/EEC of 21 December 1978 adapting to technical progress Council Directive 72/276/EEC on the approximation of the laws of the Member States relating to certain methods for the quantitative analysis of binary textile fibre mixtures.
+
+[^patterns-4]: See joined cases C-59/18 and C-182/18 concerning the selection of seats of EU agencies.
+
+Third, the numerically most significant sample limitation concerns delegated acts. My analysis will by and large concentrate on "primary" acts, that is acts adopted on the basis of a Treaty competence. These acts are sometimes referred to in the legal literature as "secondary law", as opposed to "tertiary law" -- acts based on pre-existing secondary law -- and "primary law" -- the Treaties and equivalents. The vast majority of adopted EU legal acts are tertiary law; by my estimates around `r pct_deleg`% of all legal acts adopted since 1952. Think of the various technical specifications for finished products and agricultural goods that the EU is well known for; these are usually laid down through delegated (and implementing) acts.[^patterns-5] I will touch upon this subset of legal acts where they are relevant to the discussion of EU competences derived from the Treaties,[^patterns-6] but it is too large an area to do justice to in the context of this book.[^patterns-7]
+
+[^patterns-5]: A cursory examination of acts adopted in the period between 1960 and 1990 shows that there are some acts which under the formal definition are classified as delegated or implementing even though their substance would make them more suitable for adoption as primary acts using a Treaty legal basis. Any such reclassification would be time-consuming and run into ambiguities and is therefore not attempted in this book.
+
+[^patterns-6]: See case C‑133/06 on the issue of the so-called "secondary legal basis".
+
+[^patterns-7]: See @Brandsma2017Controlling.
+
+As of `r now_date`, the sample thus defined yields `r n_acts` legal acts, including `r nrow(filter(acts_data_rich, doc_type == "Regulation"))` regulations, `r nrow(filter(acts_data_rich, doc_type == "Directive"))` directives, `r nrow(filter(acts_data_rich, doc_type == "Decision"))` decisions and `r nrow(filter(acts_data_rich, doc_type == "Recommendation"))` recommendations. In `r now_year-1`, the EU adopted `r nrow(filter(acts_data_rich, doc_year == now_year-1))` acts in total. The full dataset spans from `r min(acts_data_rich$doc_year, na.rm = T)` to `r max(acts_data_rich$doc_year, na.rm = T)`. @fig-acts-types-years shows the temporal trends in the adoption of these acts by their type.
+
+```{r temporalfig}
+#| label: fig-acts-types-years
+#| fig-cap: "Number of legal acts in the sample by type. Horizontal dashed lines mark the sample average."
+
+acts_summary <- acts_data_rich |>
+  group_by(doc_type, doc_year) |>
+  count() |>
+  ungroup() |>
+  pivot_wider(names_from = "doc_type", values_from = n, values_fill = 0L) |>
+  mutate(total = Decision + Directive + Recommendation + Regulation)
+
+acts_summary |>
+  pivot_longer(cols = c(-total,-doc_year), names_to = "doc_type", values_to = "n_acts") |> 
+  ggplot(aes(x = doc_year, y = n_acts)) +
+  geom_hline(data = acts_data_rich |> count(doc_year, doc_type) |> group_by(doc_type) |> summarise(avg = mean(n)),
+             aes(yintercept = avg),
+             lty = 2) +
+  geom_col() +
+  facet_wrap(~doc_type, scales = "free_y", ncol = 1) +
+  labs(x = NULL, y = NULL) +
+  scale_x_continuous(n.breaks = 7) +
+  theme_custom() +
+  theme(strip.text = element_text(hjust = 0, size = 10))
+```
+
+The plot makes it immediately clear that there has been significant fluctuation both over time and among the different types of acts. The total number of acts ranges from `r min(acts_summary$total, na.rm = T)` in `r acts_summary$doc_year[which.min(acts_summary$total)]` to `r max(acts_summary$total, na.rm = T)` in `r acts_summary$doc_year[which.max(acts_summary$total)]`. The total yearly average is `r round(mean(acts_summary$total, na.rm = T))`, contrasting with a median of `r median(acts_summary$total, na.rm = T)`.
+
+Whereas the use of regulations has been in long-term decline, the number of adopted decisions has been gradually creeping up since the 1980s. The number of adopted directives -- which has occasionally served in the literature as a proxy measure for "important" legislation[^patterns-8] -- has been markedly low in recent years. The adoption of recommendations has increased substantially since 2011 when the sovereign debt crisis in Europe spurred Member States into increasing budgetary surveillance and coordination, including through yearly country-specific recommendations adopted by the Council[^patterns-9] on the basis of Commission proposals.[^patterns-10]
+
+[^patterns-8]: See criticism of this shortcut in @BlomHansen2022Transposition. Furthermore, it should be pointed out that relative to directives and regulations, decisions and recommendations have even recently received much less scholarly attention. For example, both Hurka and Steinebach and Williams and Bevan only consider directives and regulations. See @Hurka2021Legal and @Williams2019effect.
+
+[^patterns-9]: See, for example, Council Recommendation of 12 July 2022 on the 2022 National Reform Programme of Malta and delivering a Council opinion on the 2022 Stability Programme of Malta.
+
+[^patterns-10]: Technically, the Commission *recommends* to the Council to adopt each country-specific recommendation.
+
+```{r temporalactsregression}
+load(file = "data/ms_years_panel.RData")
+source(here::here("code/main-treaty-panel.R"))
+```
+
+A multitude of factors is likely to shape the temporal and type patterns we observe. First, EU enlargement could make, *ceteris paribus*, the passage of legal acts more difficult. More Member States means more information processing to find agreement, higher transaction costs and more veto points [@Hertz2011Too; @Tsebelis2002Veto; @Reh2013Informal]. Between 1952 and `r now_year`, the EU expanded from six original members to 27 through seven enlargement rounds and one withdrawal. Though Toshkov shows that overall EU legislative capacity was largely unaffected in the ten years following the eastern enlargement of 2004 [@Toshkov2017Impact], a higher number of Member States also increases the probability that governments would hold diverging preferences, including over fundamental values such as democracy and human rights, thus creating more avenues for conflict to emerge.[^patterns-11]
+
+[^patterns-11]: The cases of Hungary under Fidesz rule since 2010 and Poland under PiS following 2015 are the canonical examples in the democratic backsliding literature. See @Holesch2022Democratic; @Meijers2019MEP; @Bellamy2021Countering.
+
+Conversely, larger membership can also require more legislative attention, in particular as Member States constitute important stakeholders in the EU architecture in their own right (beyond their collective actorness in the Council). The aforementioned proliferation of recommendations linked to budgetary surveillance is a clear example of this countervailing effect of size. The more country-specific legislative action the EU generates, the more important the positive effect of membership size on total legislative output. While the rise of differentiated integration could in principle appear to be the perfect engine for such country-specific law-making, much of it is in fact embedded in generally applicable legislation [@Schimmelfennig2020Ever; @Zbiral2022Differentiation].
+
+Second, and connected to EU enlargement, legislative procedures shape the likelihood of laws being adopted. Less stringent majority thresholds facilitate the adoption of legal acts, while more demanding rules impede it. But to an extent, legislative procedures are endogenous to the size of the membership. Over the years, EU enlargement repeatedly supplied impetus to relaxing procedural rules. In the run up to the Milan IGC in 1985 -- which laid the foundation for an eventual agreement on the Single European Act -- the question of the bargaining consequences of the impending Portuguese and Spanish accession demonstrably occupied the minds of senior British officials [@Wall2008European, p. 52]. Similarly, the threat of future decision-making inefficiency from the upcoming eastern enlargement played a role in the negotiations of the Nice Treaty.[^patterns-12] In both cases some Council majority thresholds ended up being relaxed, even if unresolved institutional questions from the Nice negotiations generated demand for further changes [@Dur2006Bargaining, p. 390], some of which were eventually implemented in the Lisbon Treaty.
+
+[^patterns-12]: See @Dur2006Bargaining [p. 387]. In Article 2 of the Protocol on the institutions with the prospect of enlargement of the European Union annexed to the Treaty of Amsterdam, the Member States agreed to convene a conference aiming to "carry out a comprehensive review" of institutions at least one year before EU membership exceeded twenty members.
+
+Third, legislative output must, to some extent, react to broader external and internal context, conditional on the available procedural set-up. This factor is perhaps the least predictable but ignoring it would be confusing. Returning to our favourite example, it would be impossible to explain the rise in recommendations since 2011 without reference to the sovereign debt crisis which triggered increased budgetary surveillance in the EU. Likewise, the world food crisis of the 1970s [@Gerlach2015Famine] was at the origin of a part of the increased legislative output in that period.[^patterns-13]
+
+[^patterns-13]: See, for example, Regulation (EEC) No 2681/74 of the Council of 21 October 1974 on Community financing of expenditure incurred in respect of the supply of agricultural products as food aid. See also @Ovadek2019Evolution [p. 499].
+
+This book's focus on competences largely places out of reach a deep causal investigation of the possible forces behind the overall legislative output. Nonetheless, because competences and procedures are at the core of (EU) law-making, I will return to some of the variables mentioned above in the context of more specific analyses. There are also additional factors that have not been mentioned so far. Hurka and Steinebach found that the choice of legal act is often path-dependent -- a regulation rarely turns into a directive when a law is being updated -- varies by policy area and is influenced by the political mood in the Commission and the Council [@Hurka2021Legal]. Moreover, the Commission's broader policy towards law-making, such as the "one-in, one-out" principle announced at the outset of the von der Leyen Commission,[^patterns-14] might stifle legislative output, at least insofar as acts requiring a Commission proposal are concerned [@Nugent2016Is, p. 1205].
+
+[^patterns-14]: "The goal of the new Commission is to make life easier for people and businesses. When the Commission creates new laws and regulations, it will apply the 'One-in, one-out' principle to cut red tape." European Commission, 'The von der Leyen Commission: for a Union that strives for more', Press release, 10 September 2019.
+
+Finally, we must consider the objection that a simple "bean-counting" exercise omits the potentially variable depth of individual pieces of legislation. Indeed, Hurka, Haag and Kaplaner demonstrated empirically that EU legislation[^patterns-15] has become somewhat more complex -- including the texts becoming longer -- over time [@Hurka2020Policy; @Hurka2022Policy]. This finding suggests that some of the legislative effort that used to be reflected in the number of adopted acts has (especially) since the turn of the millennium been redirected to making legislation deeper. Unfortunately, their analysis does not extend before 1993, nor does it measure the depth of international agreements. From the perspective of legislative output, international agreements show up in our sample merely as short decisions authorising their signing or conclusion -- the agreement itself would at most appear as an annex to the decision. Fortunately, research on preferential trade agreements -- which make up the bulk of the EU's international agreements -- has demonstrated that treaties, including those involving the EU as a party, have become more complex over time [@Dur2014Design; @Hofmann2017Horizontal], which is broadly consistent with EU laws also becoming more complex.
+
+[^patterns-15]: Their analysis is based on Commission proposals, but we can see this in aggregate as being largely representative of adopted texts. See @Laloux2021Origins.
+
+## Legal basis patterns
+
+```{r readingdata}
+arts_lbs <- readxl::read_excel(here::here("data/manual/treaties-arts.xlsx")) |>
+  filter(treaty %in% c("Amsterdam", "ECSC", "Euratom", "Lisbon",
+                       "Maastricht", "Merger", "Nice", "Rome", "SEA")) |>
+  mutate(across(where(is.character), ~str_squish(.))) |>
+  mutate(across(everything(), ~na_if(.,"NA")))
+
+council_roles_n <- arts_lbs |>
+  filter(!is.na(Council_role), Council_role != "0",
+         !treaty %in% c("ECSC","Euratom")) |> 
+  nrow()
+```
+
+The EU Treaties contain many legal bases. For example, across all historical iterations of the two main EU Treaties, the Council has had some kind of competence conferred on it in `r council_roles_n` legal bases. Summarizing this amount of information in a tractable way thus represents a challenge.
+
+To cut through some of the complexity inherent in trying to understand hundreds of legal provisions, as well as render the exercise more concrete, I manually categorize each Treaty article according to the general policy area to which it belongs. For this purpose I rely solely on the title of the part, chapter and section of the Treaty in which they appear. I subsequently attach these labels to the data on adopted acts to get an idea of the temporal variation in their use.
+
+```{r policyareas}
+#| label: fig-pattern-areas
+#| fig-cap: "Number of times legal bases were invoked each year by manually coded policy area."
+#| fig-height: 8
+
+lbs <- acts_data_rich |>
+  separate_rows(lbs_standard, sep = "~~~")
+
+lbs_policy <- lbs |>
+  select(celex, doc_year, lbs_standard) |> 
+  separate(lbs_standard, into = c("lb","lbsuffix"), sep = "-") |> 
+  mutate(lb = case_when(str_detect(lb, "12006(?=[E|M])") ~ str_replace(lb,"12006","12002"),
+                        str_detect(lb, "120(10|12|16)(?=[E|M])") ~ str_replace(lb,"120[:digit:]{2}","12008"),
+                        T ~ lb)) |> 
+  select(-lbsuffix) |> 
+  distinct(celex, lb, .keep_all = T) |> 
+  left_join(articles_areas |> distinct(celex,policy_area) |> drop_na(),
+            by = c("lb"="celex"))
+
+lbs_policy |>
+  filter(!is.na(policy_area)) |> 
+  mutate(policy_area = ifelse(policy_area == "jha", "justice and home affairs", policy_area)) |> 
+  ggplot(aes(x = doc_year)) +
+  geom_bar() +
+  facet_wrap(~policy_area, scales = "free_y", ncol = 2) +
+  scale_x_continuous(n.breaks = 7) +
+  theme_custom() +
+  labs(x = NULL, y = NULL) +
+  theme(axis.text.y = element_text(size = 7))
+```
+
+@fig-pattern-areas shows the patterns across the twelve coded categories. We can note the spectacular rise in agricultural regulation following the introduction of the Common Agricultural Policy in 1962, but also the gradual retreat of its relative importance coinciding with the loosening of the regulatory and subsidy framework. The numerically strongest area is "external", which comprises trade, development and the Common Foreign and Security Policy. "General" refers to provisions outside individual policy areas, "financing" to provisions relating to the budget, while "other" is an aggregate of smaller policy areas such as tourism and consumer protection. Below I will unpack the data in more detail; the purpose of this initial classification is merely to lay out competence use in a simple form before starting to address its many intricacies.
+
+The fact that EU Treaties have undergone many changes over the years complicates a simple temporal comparison of the use of individual legal bases. Successive amendments of the constitutional framework morphed the patchwork of EU competences by expanding the policy scope of European integration, adding new procedures and modifying procedural rules for existing areas of competence.
+
+From a present-day perspective, we care most about those Treaty provisions which still exist today. In some cases, existing EU competences were created only in the latest round of Treaty-making, but, as it turns out, more often than not provisions can be traced back to previous iterations of EU Treaties, even if they might have undergone some amendments in the process. Leveraging equivalence tables accompanying Treaty revisions,[^patterns-16] I connect currently applicable (Lisbon) Treaty provisions with their antecedent versions. For example, Article 115 TFEU enabling the (unanimous) adoption of measures relating to the functioning of the internal market is descended from Article 94 TEC, which had previously been Article 100 TEEC, going back all the way to the Treaty of Rome.
+
+[^patterns-16]: Whenever amendments to Treaties requiring renumbering were adopted, the IGC would also produce a table showing how the old provisions corresponded to new ones.
+
+```{r lisbonroots}
+source(here::here("code/treaties-equivalence.R"))
+
+equitfeu_toplot <- equi_table |>
+  bind_rows(equi_table |> 
+              distinct(Lisbon) |> 
+              mutate(Treaty = "Lisbon",
+                     celex = Lisbon)) |> 
+  arrange(Lisbon, Treaty) |> 
+  filter(!is.na(celex),
+         str_detect(Lisbon, "E")) |> 
+  mutate(Treaty = factor(Treaty, levels = c("Lisbon","Nice","Amsterdam","Maastricht","SEA","Rome"))) |> 
+  group_by(Lisbon) |> 
+  mutate(length = n()) |> 
+  ungroup() |> 
+  mutate(Lisbon = as.integer(str_remove(Lisbon,"12008E")))
+
+equi_oldplot <- equitfeu_toplot |>
+  ggplot(aes(x = Treaty, y = Lisbon)) +
+  geom_line(aes(group = Lisbon, color = as.factor(length)),
+            show.legend = T) +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 1, label = "1", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 358, label = "358", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 194, label = "194", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 326, label = "326", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 126, label = "126", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 87, label = "87", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 153, label = "153", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Lisbon", y = 222, label = "222", hjust = 1.4, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 352, label = "352", hjust = -0.3, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 115, label = "115", hjust = -0.3, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 43, label = "43", hjust = -0.3, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 57, label = "57", hjust = -0.3, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 95, label = "95", hjust = -0.3, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 218, label = "218", hjust = -0.3, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 267, label = "267", hjust = -0.3, size = 2.8, color = "grey50") +
+  ggplot2::annotate(geom = "text", x = "Rome", y = 207, label = "207", hjust = -0.3, size = 2.8, color = "grey50") +
+  geom_vline(xintercept = 1:6, color = "grey50", lty = 2) +
+  scale_colour_grey(start = 0, end = .9) +
+  theme(panel.grid = element_blank(),
+        panel.background = element_blank(),
+        axis.line.y = element_blank(),
+        axis.ticks = element_blank(),
+        axis.text.y = element_blank(),
+        legend.position = "bottom",
+        legend.title = element_text(face = "italic")) +
+  labs(x = NULL, y = NULL, color = "Treaty continuity")
+```
+
+```{r equitablealluvial}
+#| label: fig-equitable-alluvial
+#| fig-cap: "Treaty origins of the Lisbon TEU and TFEU provisions. Left to right the cascade shows the number of articles that can be traced from present to previous iterations of the two main EU Treaties."
+
+library(ggsankey)
+
+equi_t_wide <- readxl::read_excel(here::here("data/manual/treaties-equivalence-table.xlsx")) |>
+  select(1:6) |> 
+  mutate(across(everything(),.fns = ~as.integer(!is.na(.)))) |> 
+  mutate(Nice = ifelse(str_detect(Nice, "1"), Nice + 1, Nice),
+         Amsterdam = ifelse(str_detect(Amsterdam, "1"), Amsterdam + 2, Amsterdam),
+         Maastricht = ifelse(str_detect(Maastricht, "1"), Maastricht + 3, Maastricht),
+         SEA = ifelse(str_detect(SEA, "1"), SEA + 4, SEA),
+         Rome = ifelse(str_detect(Rome, "1"), Rome + 5, Rome)) |> 
+  mutate(across(everything(), ~na_if(., 0)))
+
+equi_t_summary <- equi_t_wide |>
+  pivot_longer(cols = everything(), names_to = "Treaty", values_to = "Age") |>
+  drop_na() |>
+  count(Treaty)
+
+equi_t_wide |>
+  make_long(Lisbon, Nice, Amsterdam, Maastricht, SEA, Rome) |> 
+  filter(!is.na(node)) |> 
+  ggplot(aes(x = x, 
+             next_x = next_x, 
+             node = node, 
+             next_node = next_node,
+             label = node,
+             fill = factor(node))) +
+  geom_alluvial(flow.alpha = 0.34,
+                width = 0.15,
+                show.legend = FALSE) +
+  geom_alluvial_text(size = 3, color = "white") +
+  geom_segment(aes(x = 0.9, xend = 1.1, y = 413, yend = 413),
+               lty = 2,
+               color = "grey60") +
+  geom_segment(aes(x = 0.9, xend = 1.1, y = 0.8, yend = 0.8),
+               lty = 2,
+               color = "grey60") +
+  geom_segment(aes(x = 0.9, xend = 6, y = sum(equi_t_wide$Rome, na.rm = T)/6, yend = sum(equi_t_wide$Rome, na.rm = T)/6),
+               lty = 2,
+               color = "grey60") +
+  geom_segment(aes(x = 0.9, xend = 5, y = sum(equi_t_wide$SEA, na.rm = T)/5, yend = sum(equi_t_wide$SEA, na.rm = T)/5),
+               lty = 2,
+               color = "grey60") +
+  geom_segment(aes(x = 0.9, xend = 2, y = sum(equi_t_wide$Nice, na.rm = T)/2, yend = sum(equi_t_wide$Nice, na.rm = T)/2),
+               lty = 2,
+               color = "grey60") +
+  geom_segment(aes(x = 0.9, xend = 4, y = sum(equi_t_wide$Maastricht, na.rm = T)/4, yend = sum(equi_t_wide$Maastricht, na.rm = T)/4),
+               lty = 2,
+               color = "grey60") +
+  scale_fill_grey(start = 0.81, end = 0.4) +
+  scale_y_continuous(limits = c(0, nrow(equi_t_wide)),
+                     breaks = c(1, 
+                                sum(equi_t_wide$Rome, na.rm = T)/6,
+                                sum(equi_t_wide$SEA, na.rm = T)/5,
+                                sum(equi_t_wide$Maastricht, na.rm = T)/4,
+                                sum(equi_t_wide$Nice, na.rm = T)/2,
+                                nrow(equi_t_wide))) +
+  theme_alluvial(base_size = 14) +
+  theme(axis.ticks = element_blank(),
+        axis.text = element_text(color = "grey45"),
+        axis.text.x = element_text(margin = margin(t = -15, r = 0, b = 0, l = 0)),
+        axis.text.y = element_text(margin = margin(t = 0, r = -30, b = 0, l = 0))) +
+  labs(x = NULL, y = NULL)
+```
+
+Of the combined `r equi_t_summary$n[equi_t_summary$Treaty=="Lisbon"]` articles found in the Lisbon TEU and TFEU, `r equi_t_summary$n[equi_t_summary$Treaty=="Rome"]` are traceable to the Treaty of Rome and only `r equi_t_summary$n[equi_t_summary$Treaty=="Lisbon"]-equi_t_summary$n[equi_t_summary$Treaty=="Nice"]` cannot be traced to any of the previous Treaties. @fig-equitable-alluvial illustrates more completely the substantial degree of continuity found across the key iterations of EU Treaties.[^patterns-17] At the same time, the figure makes clear that the Maastricht and Lisbon Treaties, in particular, added significantly to the stock of Treaty provisions which have overall more than doubled since the Treaty of Rome. Although @fig-equitable-alluvial does not directly speak to this issue, it has been extremely rare for the scope of the Treaties to contract during revisions [@Biesenbender2011Dynamics].
+
+[^patterns-17]: Note that in this analysis we only look at provisions that still exist following the Lisbon reforms. There were even more continuities between Treaties in the past which did not survive to this day.
+
+In the next step I use the table of continuous Treaty provisions to map each legal basis ever invoked in practice onto its Lisbon TEU and TFEU equivalent (where available). This mapping enables us to compare the use of currently existing Treaty legal bases over time.
+
+```{r legalbasespattern}
+#| label: fig-lisbon-lbs
+#| fig-cap: "Usage of most common Treaty legal bases per year. Darker shading indicates more usage. Pre-Lisbon legal bases are converted to Lisbon numbering where equivalent provisions exist. Procedural legal bases are not shown. Dashed vertical lines indicate entry into force of major EU Treaty revisions. The number on the right-hand side is the total number of times the legal basis (and its historical equivalents) was used."
+
+procedural_lbs <- readxl::read_excel(here::here("data/manual/procedural-legal-bases.xlsx"))
+
+n_equilbs_display = 25
+
+common_lisbon_equilbs <- acts_data_rich |>
+  separate_rows(lbs_lisbon) |> 
+  filter(!lbs_lisbon %in% procedural_lbs$celex) |> 
+  count(lbs_lisbon) |> 
+  drop_na() |> 
+  arrange(-n) |> 
+  slice(1:n_equilbs_display) |> 
+  rename(total = n) |> 
+  mutate(label = map_chr(lbs_lisbon,celex_treaty_labeller))
+
+lbs_lisbon_rows <- acts_data_rich |>
+  separate_rows(lbs_lisbon, sep = "~~~")
+
+acts_ccp_agri <- acts_data_rich |>
+  filter(str_detect(lbs_lisbon,"12008E207|12008E043"))
+
+acts_lisbonlbs_toplot <- lbs_lisbon_rows |>
+  count(doc_year, lbs_lisbon) |> 
+  filter(lbs_lisbon %in% common_lisbon_equilbs$lbs_lisbon) |> 
+  left_join(common_lisbon_equilbs) |> 
+  mutate(label_total = paste("N = ", total, sep = ""),
+         label = factor(label),
+         label = fct_reorder(label, total, .desc = FALSE),
+         label_minmax = case_when(n == max(n) ~ str_c("n = ", n),
+                                  n == min(n) & doc_year == 1967 ~ str_c("n = ", n),
+                                  T ~ NA_character_))
+
+# plot
+ggplot(acts_lisbonlbs_toplot,
+       aes(x = doc_year, y = label)) +
+  geom_tile(aes(fill = as.factor(n)), show.legend = FALSE) +
+  annotate_treaties(xaxis = "year", angle = 90, xadjust = -1.4, y = 1) +
+  geom_text(x = 2030, aes(label = label_total), check_overlap = TRUE,
+            size = 3, hjust = 1) +
+  ggforce::geom_mark_rect(
+    aes(filter = n == min(n) & doc_year == 1967),
+    radius = unit(1, "mm"),
+    expand = unit(2, "mm"),
+    linetype = 4
+  ) +
+  ggforce::geom_mark_rect(
+    aes(filter = n == max(n)),
+    radius = unit(1, "mm"),
+    expand = unit(2, "mm"),
+    linetype = 4,
+  ) +
+  ggrepel::geom_text_repel(aes(label = label_minmax), size = 3.7, fontface = "italic",
+            nudge_x = -3.1,
+            nudge_y = -1,
+            seed = 8389,
+            min.segment.length = 0.99,
+            box.padding = 1,
+            segment.linetype = 4,
+            colour = "black") +
+  scale_x_continuous(expand = expansion(add = c(1.3, 6)),
+                     breaks = c(1960,1970,1980,1990,2000,2010,2020)) +
+  scale_fill_grey(start = 0.92, end = 0.17) +
+  theme_custom() +
+  labs(x = NULL, y = NULL)
+```
+
+@fig-lisbon-lbs shows the `r n_equilbs_display` historically most frequently invoked articles, disregarding procedural legal bases such as Articles 294 and 218 TFEU. We see that the EU has most often relied on its commercial policy[^patterns-18] competence (Article 207 TFEU) to enact legal acts, followed by agricultural policy (Article 43 TFEU). These two competences alone account for the creation of `r round(nrow(acts_ccp_agri)/nrow(acts_data_rich)*100)`% of all acts in the sample.[^patterns-19] We can also observe how sharply the use of some legal bases -- such as Articles 114 and 115 TFEU -- has been affected by Treaty revisions.
+
+[^patterns-18]: What is in EU jargon referred to as (common) commercial policy can be perhaps more simply referred to as international trade policy.
+
+[^patterns-19]: For the moment we are ignoring the fact that some laws have multiple legal bases.
+
+To keep an overview of the various amendments to EU competences, I compare Treaty texts using an easily extensible quantitative-text approach. I calculate a simple measure of similarity -- the extended Jaccard similarity coefficient -- that compares the number of words shared between two iterations of a Treaty provision divided by the total number of words contained in the two texts.[^patterns-20] For example, the similarity coefficient for the following pair of sentences:
+
+[^patterns-20]: Formally the Jaccard similarity coefficient *J* for two pieces of texts *A* and *B* is given by $J(A, B) = \frac{A \cap B}{A \cup B}$ (intersection over union). The "extended" Jaccard coefficient (also sometimes referred to as Tanimoto coefficient) is a generalization of this idea whereby words can occur more than once in either text. The coefficient is then given by $\frac{a \cdot b}{\vert\vert{a}\vert\vert^2 + \vert\vert b \vert \vert^2 - a \cdot b}$ where *a* and *b* are word frequency vectors of equal length.
+
+1.  The Council shall act by unanimity.
+2.  The Council shall act by qualified majority.
+
+would equal 5 (the first five words are identical) divided by 8 (five plus "unanimity", "qualified", "majority") which equals 0.625.[^patterns-21] The value of the similarity coefficient will always range from 0 (there are no shared words) to 1 (all words are shared). This measure is simple: we ignore paragraph structure of the compared Treaty legal bases, punctuation, the sequence of words and their broader meaning. But it is appropriate in this context, as Treaty drafting is a comparatively careful writing exercise that builds to a large extent on the exact language used prior. Therefore we would like to capture almost[^patterns-22] any deviation in the language of a legal basis as it changes from one Treaty iteration to the next, for which the extended Jaccard similarity coefficient is useful. @tbl-sim-all shows the similarities over all Treaty iterations for a selected number of important competences.
+
+[^patterns-21]: Texts are first broken down into individual words in a step sometimes referred to as "tokenization".
+
+[^patterns-22]: I relax the similarity comparison when it comes to word capitalization by turning all texts to the lower case, because the measure is already sufficiently stringent in other regards. For example, it is usually not worth emphasizing the difference between "The" and "the". Sentence embeddings would represent another approach to similarity measurement, but it is more complex and its default emphasis on semantic similarity could be too crude in this specific context of Treaty amendments.
+
+```{r treatycontinuitybig}
+#| label: tbl-sim-all
+#| tbl-cap: "Similarity of selected legal bases to previous Treaty iterations. For example, the value of 1.00 for Amsterdam means the text of the legal basis is virtually identical to its previous version (Maastricht)."
+#| tbl-cap-location: bottom
+
+source(here::here("code/treaties-arts-textsim.R"))
+
+simtab115 <- make_treaty_sim_tab(celex_regex = "(57|92)E100(?=[_])|(97|02)E09[4]|08E11[5]",
+                                 celex_label = "12008E115",
+                                 policy = "Internal Market",
+                                 start = "Rome")
+
+simtab114 <- make_treaty_sim_tab(celex_regex = "(57|92)E100(?=[A])|(97|02)E09[5]|08E11[4]",
+                                 celex_label = "12008E114",
+                                 policy = "Internal Market",
+                                 start = "SEA")
+
+simtab207 <- make_treaty_sim_tab(celex_regex = "(57|92)E113|(97|02)E133|08E207", 
+                                 celex_label = "12008E207",      
+                                 policy = "Trade",
+                                 start = "Rome")
+
+simtab31 <- make_treaty_sim_tab(celex_regex = "(57|92)E028|(97|02)E026|08E031",     
+                                celex_label = "12008E031",    
+                                policy = "Trade",
+                                start = "Rome")  
+
+simtab43 <- make_treaty_sim_tab(celex_regex = "(57|92)E043|(97|02)E037|08E043",
+                                celex_label = "12008E043",
+                                policy = "Agriculture",
+                                start = "Rome")
+
+simtab352 <- make_treaty_sim_tab(celex_regex = "51K095|(57|92)E235|(97|02)E308|08E352",
+                                 celex_label = "12008E352",
+                                 policy = "Reservoir Power",
+                                 start = "Paris")
+
+simtab192 <- make_treaty_sim_tab(celex_regex = "(57|92)E130S|(97|02)E175|08E192",
+                                 celex_label = "12008E192",
+                                 policy = "Environment",
+                                 start = "SEA")
+
+simtab100 <- make_treaty_sim_tab(celex_regex = "(57|92)E084|(97|02)E080|08E100",
+                                 celex_label = "12008E100",
+                                 policy = "Transport",
+                                 start = "Rome")
+
+simtab091 <- make_treaty_sim_tab(celex_regex = "(57|92)E075|(97|02)E071|08E091",
+                                 celex_label = "12008E091",
+                                 policy = "Transport",
+                                 start = "Rome")
+
+simtab053 <- make_treaty_sim_tab(celex_regex = "(57|92)E057|(97|02)E047|08E053",
+                                 celex_label = "12008E053",
+                                 policy = "Free Movement",
+                                 start = "Rome")
+
+simtab113 <- make_treaty_sim_tab(celex_regex = "(57|92)E099|(97|02)E093|08E113",
+                                 celex_label = "12008E113",
+                                 policy = "Tax",
+                                 start = "Rome")
+
+bind_rows(simtab31,simtab43,simtab053,simtab091,simtab100,simtab113,simtab114,simtab115,simtab192,simtab207,simtab352) |>
+  style_treaty_sim_tab()
+```
+
+The patterns emerging from @tbl-sim-all tell us about how much the various Treaty revisions affected the text of some of the most important legal bases. The Amsterdam and Nice amendments of the respective antecedents were relatively cosmetic, with the exception of the main trade competence (Article 207 TFEU) at Nice and the internal market legal basis (Article 114 TFEU) at Amsterdam. In contrast, the Lisbon revision was the most disruptive on average, which has to do with the ambition of the drafters to consolidate and simplify the many amendments stacked on top of each other since the Treaty of Rome. The Maastricht Treaty largely confirmed the changes made at SEA for the selected competences, except for the environmental legal basis which underwent a significant revision in light of, among others, competence contestation in the intervening period. Only the reservoir power can be substantively traced back to the ECSC Treaty, and it changed little after the Treaty of Rome until the Treaty of Lisbon.
+
+### Multiple legal bases
+
+Users of EU law regularly encounter acts based on multiple legal bases. In these instances, the legislating institutions came to the conclusion -- rightly or strategically -- that the diversity of the substantive material covered by the act calls for the use of more than just a single legal basis. The ECJ regularly reminds the EU legislator that combining legal bases should not be common:
+
+> If examination of a Community act shows that it has a twofold purpose or twofold component and if one of these is identifiable as main or predominant, whereas the other is merely incidental, the act must be founded on a sole legal basis, that is, the one required by the main or predominant purpose or component \[...\] Exceptionally, if it is established that the act simultaneously pursues a number of objectives, indissociably linked, without one being secondary and indirect in relation to the other, such an act may be founded on the various corresponding legal bases \[...\][^patterns-23]
+
+[^patterns-23]: Case C-336/00 *Republik Österreich v Martin Huber* \[2002\] ECLI:EU:C:2002:509, para 31. Variations of this paragraph appear in a multitude of rulings. See, for example, Opinion 2/00 \[2001\] ECLI:EU:C:2001:664, para 23.
+
+I investigate the extent to which multiple legal bases can be considered exceptional from an empirical rather than a doctrinal standpoint.
+
+```{r multiplelbs}
+#| label: fig-nlbs-time
+#| fig-cap: "Average number and dispersion of substantive Treaty legal bases used per legal act over time. The solid line is the yearly average number of Treaty legal bases (excluding procedural ones). The shaded area above the line shows one standard deviation above the mean, which quantifies the amount of dispersion in any given year."
+
+n_lbs <- acts_data_rich |>
+  separate_rows(lbs_treaty, sep = "~~~") |>
+  filter(!is.na(lbs_treaty)) |>
+  group_by(celex, doc_type, doc_year) |>
+  summarise(n_lbs = n()) |>
+  ungroup()
+
+n_lbs_mean <- n_lbs |>
+  group_by(doc_year) |>
+  summarise(mean = mean(n_lbs),
+            median = median(n_lbs),
+            sd = sd(n_lbs),
+            mean_cl = Hmisc::smean.cl.boot(n_lbs),
+            mean_sd2 = Hmisc::smean.sdl(n_lbs, mult = 1),
+            n_acts = n())
+
+n_lbs_mean_treaty <- n_lbs |>
+  rename(year = doc_year) |> 
+  left_join(treaty_years_panel) |> 
+  left_join(ms_years_panel) |> 
+  group_by(treaty) |> 
+  summarise(mean = round(mean(n_lbs),2),
+            sd = round(sd(n_lbs),2)) |> 
+  ungroup()
+
+n_lbs_mean_toplot <- bind_cols(
+  ungroup(slice(n_lbs_mean, 1)),
+  ungroup(slice(n_lbs_mean, 2)) |>
+    select(mean_cl_lw = mean_cl,
+           mean_sd2_lw = mean_sd2),
+  ungroup(slice(n_lbs_mean, 3)) |>
+    select(mean_cl_up = mean_cl,
+           mean_sd2_up = mean_sd2),
+) |> mutate(mean_sd2_lw = ifelse(mean_sd2_lw < 0, 0, mean_sd2_lw))
+
+n_lbs_mean_toplot |>
+  ggplot(aes(x = doc_year, y = mean)) +
+  geom_ribbon(aes(ymin = mean, ymax = mean+sd),
+              fill = "grey92") +
+  geom_line(linewidth = 1.1, color = "grey45") +
+  geom_hline(yintercept = 1, lty = 4) +
+  annotate_treaties("year") +
+  scale_y_continuous(breaks = c(0:6)) +
+  scale_x_continuous(breaks = c(1950,1960,1970,1980,1990,2000,2010,2020)) +
+  theme_custom() +
+  labs(x = NULL, y = NULL)
+```
+
+The line in @fig-nlbs-time shows the average number of legal bases used per adopted act, aggregated at the year level. The shaded area above the line measures the standard deviation in the yearly data. The higher the peaks of the shaded area, the higher the dispersion of the number of legal bases per act in that year. Put differently, standard deviation tells us about how concentrated the data points are around the mean.
+
+Three patterns stand out from the data. First, the entry into force of the Treaty of Rome gradually brought under control the scattergun legal basis usage in the early years of European integration. It is not straightforward to attribute this loose approach to legal bases to a singular cause other than the broad moniker of lack of institutionalization. One possible explanation is that the ECSC Treaty was overly convoluted,[^patterns-24] something contemporary commentators complained about [@Goormaghtigh1955European, p. 357; @Bonn1952Whither, p. 176]. As a consequence, competences could be spread out over several articles, thus inflating the number of legal bases needed to legislate.[^patterns-25] It would be somewhat paradoxical if the Treaty with the comparatively narrowest scope induced the regular deployment of multiple legal bases per act. But it is not inconceivable that the Treaty drafters learned from the ECSC experience when designing the competence provisions of the Treaty of Rome [@Sanderson1958Five, p. 199; @Petzina1981Origin, p. 467], which could account for the subsequent decrease in both the mean and dispersion parameters. An alternative but possibly complementary explanation is that the ECSC institutions, most of all the High Authority, were exercising caution.[^patterns-26] Using multiple legal bases could serve as a signal to Member States that the act in question was well-grounded in the Treaty. Indeed, between 1952 and 1960, the High Authority invoked on average more legal bases for the acts it adopted than the Council of Ministers. This explanation, too, would be consistent with contemporary commentary on the behaviour of the High Authority.[^patterns-27] Perhaps most boringly, the reduction and stabilization of legal basis usage over time could have also been a result of institutional, including bureaucratic, maturation -- at the ECSC's outset, "\[t\]hose appointed to the High Authority had no realistic idea as to how it would operate" and the internal organization of the Authority made it "nearly impossible to determine who was competent for what".[^patterns-28]
+
+[^patterns-24]: Majone argued that "the ECSC Treaty contains virtually all the rules that the member states deemed necessary for the smooth operation of the common market in [coal and steel]", unlike the Rome Treaty after it. See @Majone2005From [p. 4]. Bebr called the power structure of the Community "complex", while Gillingham thought the treaty was "an imperfect document". See @Bebr1953European \[p. 20\] and @Gillingham1991Coal [p. 313]. The story of a complicated competence "fudge" is also consistent with the contemporary need to bridge France's looser approach to defining supranational powers with Benelux's concerns about national sovereignty. See @Rittberger2001Which.
+
+[^patterns-25]: The ECSC Treaty was also considered more "dirigiste" than the EEC Treaty, with the latter having fewer interventionist competences. See @Ehlermann1995Comment [p. 84].
+
+[^patterns-26]: The restraint of the High Authority/Commission relative to its competences -- which were by almost all accounts greater under the ECSC than the Rome Treaty is itself noteworthy. See @Marjolin1980Europe \[p. 44\]; @Mayne1962Community [p. 127]; @Mikesell1958Lessons [p. 437]. Despite possessing fewer "direct" competences in the EEC, the Commission came to be seen as a much more effective actor. Tsebelis and Kreppel largely attribute its eventual success to its conditional agenda-setting power which did not exist in the ECSC. Where the "Community method" afforded the Commission some cover from broader scrutiny -- most acts were adopted by the Council -- the directness of action by the High Authority placed it under immediate spotlight. See @Tsebelis1998History.
+
+[^patterns-27]: See @Goormaghtigh1955European \[p. 392\] and @Cook1954This [p. 37]. Gillingham concludes the early ECSC integration failed to shift "the locus of economic policy, even as regards heavy industry, from national state to supranational agency", in large part because the High Authority "lacked the power to confront either the national cartels or the governments behind them". See @Gillingham1991Coal [p. 300].
+
+[^patterns-28]: See @Gillingham1991Coal \[pp. 313-316\]. Teething problems reached outside the High Authority. The Advisory Committee, which was given a relatively important consultative role under the ECSC Treaty, convened for the first time only in January 1953 following opposition from the High Authority's President, Jean Monnet. Fundamental disagreements about policy continued to strain the relationship between the Advisory Committee -- dominated by steel producers -- and the High Authority thereafter. See @Gillingham1991Coal [pp. 318, 330-333].
+
+Second, the average number of legal bases remained relatively stable between 1975 and 1995. At first sight it might be attractive to attribute this development to institutional maturation. Perhaps EU institutions needed time to work out how to "best" exercise the competences in the Treaty. Although there might be an element of this logic in the observed pattern, we must note the high negative correlation (r = `r round(cor(n_lbs_mean_toplot$n_acts, n_lbs_mean_toplot$mean),2)`) between the mean number of legal bases and the number of adopted acts. Clearly, both the mean and dispersion were depressed by the many agricultural and trade regulations adopted in the 1970s and 1980s (see @fig-lisbon-lbs), typically on a single legal basis. These regulations were by and large mundane and intending to implement relatively straightforward tasks.[^patterns-29] The broader lesson from the correlation between the number of adopted acts and the average number of legal bases per act thus seems to be that the EU is often balancing volume and complexity -- here measured indirectly by the number of legal bases deployed -- when it comes to its overall legislative output. We can also see that while the introduction of new legal bases and more supranational legislative procedures in the SEA and subsequent Treaties lifted the mean only slightly, the exercise of E(E)C competences became more varied.
+
+[^patterns-29]: Take for example Council Regulation (EEC) No 1300/78 of 6 June 1978, based on Article 43 TEEC (agricultural legal basis), which consisted of merely two articles amending a rule for financing of food-aid-related expenditure.
+
+Third, both the mean and the dispersion parameters increased considerably during the Nice Treaty regime with subsequent stabilization at a new equilibrium during the Lisbon regime. Whereas under the Amsterdam Treaty, the average number of legal bases per act was `r n_lbs_mean_treaty$mean[n_lbs_mean_treaty$treaty=="Amsterdam"]`, the value was `r n_lbs_mean_treaty$mean[n_lbs_mean_treaty$treaty=="Nice"]` under Nice and `r n_lbs_mean_treaty$mean[n_lbs_mean_treaty$treaty=="Lisbon"]` under Lisbon. The Lisbon-era stability in terms of both the mean and standard deviation could in part be interpreted as a consequence of the consolidating effect this Treaty had on the procedural landscape via the proliferation of the ordinary legislative procedure. But as we will see later, this consolidation did not at first result in fewer procedural disputes. In any case, despite the reduced procedural diversity and shift away from a three-pillar institutional structure, the idea of combining competences has remained popular in the Lisbon era.
+
+Returning to the original question of how common multiple legal bases are in practice, it is already evident, despite significant temporal variation in the mean and dispersion of the number of legal bases, that many acts are *not* adopted on the basis of a single legal basis as envisaged by the ECJ. While that does not mean that the use of multiple legal bases is never warranted under the EU system of competences as interpreted by the Court -- and indeed many acts deploy this mechanism more or less sensibly --[^patterns-30] the fact remains that the cumulation of legal bases is far from exceptional.
+
+[^patterns-30]: For example, to enable social media platforms to combat online child sexual abuse more effectively, the EU adopted a measure based on Article 16(2) TFEU (data protection) and Article 114(1) TFEU. See Regulation (EU) 2021/1232 of the European Parliament and of the Council of 14 July 2021 on a temporary derogation from certain provisions of Directive 2002/58/EC as regards the use of technologies by providers of number-independent interpersonal communications services for the processing of personal and other data for the purpose of combating online child sexual abuse \[2021\] OJ L274/41.
+
+```{r multiplelbsprop}
+#| label: fig-nlbs-prop
+#| fig-cap: "Proportion of multiple legal basis acts in all acts in the sample."
+
+n_lbs |>
+  mutate(is_more = ifelse(n_lbs > 1, 1, 0)) |> 
+  group_by(doc_year) |> 
+  summarise(n_is_more = sum(is_more),
+            n_all = n(),
+            prop_more = n_is_more / n_all) |> 
+  ggplot(aes(x = doc_year, y = prop_more)) +
+  geom_area(fill = "grey80") +
+  geom_line(color = "grey50") +
+  annotate_treaties("year") +
+  scale_x_continuous(breaks = c(1950,1960,1970,1980,1990,2000,2010,2020),
+                     expand = c(0,0)) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1),
+                     expand = c(0,0)) +
+  theme_custom() +
+  theme(axis.text.y = element_text(margin = margin(r = 1))) +
+  labs(x = NULL, y = NULL)
+```
+
+@fig-nlbs-prop drives this point home more clearly. Since the entry into force of the Treaty of Maastricht, the proportion of acts with multiple legal bases has risen considerably, standing at just below 50% in the Lisbon era. The Court's doctrine -- which continues[^patterns-31] to posit that multiple legal bases should be the exception, not the norm -- thus sounds more aspirational than realistic since at least 2010. Recently, combining several substantive legal bases to create EU legislation has for the first time since the ECSC era become almost just as likely as using a sole legal basis.
+
+[^patterns-31]: For a recent restatement see Case C‑479/21 PPU ECLI:EU:C:2021:929, para 63.
+
+Competence ideas bordering on the outlandish – once a preserve of the Parliament, such as the suggestion to use seven different legal bases to harmonize the age of adulthood across the EEC[^patterns-32] – have more recently materialized in EU legislation. For example, in October 2019, the Parliament and the Council adopted the so-called "Whistleblowers Directive"[^patterns-33] which invoked in its support 12 different Treaty articles spanning various policy areas where the EU has competence to legislate. If 12 legal bases seems like many, consider that the original Commission proposal suggested 17 different Treaty articles, and the EP countered by adding 9 more for a total of 26 legal bases.[^patterns-34] Similarly, Regulation 2018/1726 on the European Union Agency for the Operational Management of Large-Scale IT Systems in the Area of Freedom, Security and Justice (eu-LISA) is based on 9 different Treaty provisions.[^patterns-35] The Regulation extends the mandate of the eu-LISA agency and the rationale behind so many legal bases is that each -- from border checks through visa to criminal justice cooperation -- relates to some aspect of the scope of the agency's work. Sectoral competence cumulation is also regularly on display when it comes to the adoption of EU budgetary rules.[^patterns-36]
+
+[^patterns-32]: European Parliament Working Document A 2-113/85.
+
+[^patterns-33]: Directive (EU) 2019/1937 of the European Parliament and of the Council of 23 October 2019 on the protection of persons who report breaches of Union law \[2019\] OJ L305/17.
+
+[^patterns-34]: Not unexpectedly, it was the Council that insisted on cutting down the number of invoked competences.
+
+[^patterns-35]: Regulation (EU) 2018/1726 of the European Parliament and of the Council of 14 November 2018 on the European Union Agency for the Operational Management of Large-Scale IT Systems in the Area of Freedom, Security and Justice (eu-LISA), and amending Regulation (EC) No 1987/2006 and Council Decision 2007/533/JHA and repealing Regulation (EU) No 1077/2011 \[2018\] OJ L295/99.
+
+[^patterns-36]: See, for example, Regulation (EU, Euratom) 2018/1046 of the European Parliament and of the Council of 18 July 2018 on the financial rules applicable to the general budget of the Union, amending Regulations (EU) No 1296/2013, (EU) No 1301/2013, (EU) No 1303/2013, (EU) No 1304/2013, (EU) No 1309/2013, (EU) No 1316/2013, (EU) No 223/2014, (EU) No 283/2014 and Decision No 541/2014/EU and repealing Regulation (EU, Euratom) No 966/2012 \[2018\] OJ L193/1.
+
+These examples illustrate the problem of enacting EU laws with a rationale that transcends sectoral boundaries in the absence of a practicable general law-making competence. First of all, the system of Treaty legal bases and the Court's doctrine were not created with cross-cutting policies -- such as the protection of whistleblowers -- in mind. But the other reason why in some cases the EU decides to cumulate sectoral competences in pursuit of a broader objective is that the one legal basis that could be useful for this purpose is not politically expedient. Article 352 TFEU continues to require unanimous agreement among Member States, a high procedural bar in a Union of 27 countries (see chapter 7). As we will see several times throughout the book, cumulating sectoral competences instead of using Article 352 TFEU is only one example of the axiom that even in the highly legalized EU, political expediency tends to trump legal purism.
+
+In the first two decades of European integration, the enumeration of many competences had less to do with cumulation of sectoral competences -- although that occasionally played a part as well -- and more with an altogether looser approach to the concept of legal basis. Regulation No 25 on the financing of the common agricultural policy was, for example, based on 13 Treaty articles. 11 of these were references to financial provisions, many of which were not legal bases in the strict sense.[^patterns-37] The same looseness is on evidence in Recommendation No 1-64 concerning an increase in the protective duty on iron and steel products at the external frontiers of the Community which is justified by reference to 11, more or less relevant, articles of the ECSC Treaty. These and other examples betray the lesser importance attached to the specification of legal bases in the early stages of the EU.
+
+[^patterns-37]: Regulation No 70/66/EEC on the organization of a basic survey in the context of a programme of surveys on the structure of farms \[1966\] OJ 112/2065 was based on the same set of Treaty articles.
+
+```{r euplex}
+euplex <- read_csv(here::here("data/euplex.csv")) |>
+  select(-1) |>
+  filter(!is.na(e_doc_celexs)) |>
+  distinct(e_doc_celexs, .keep_all = T)
+
+euplex_join <- acts_data_rich |>
+  left_join(euplex, by = c("celex"="e_doc_celexs")) |>
+  rowwise() |>
+  mutate(n_eurovocs = sum(across(starts_with("eurovoc")), na.rm = T)) |>
+  ungroup() |>
+  mutate(n_lbs = str_count(lbs_treaty, "~~~") + 1)
+
+euplex_cor <- euplex_join |>
+  select(n_lbs, n_eurovocs, doc_struct_size, doc_avg_depth, doc_lix, doc_word_entropy_l,
+         doc_ref_int_enacting_rel, doc_ref_ext_enacting_rel) |>
+  drop_na() |>
+  cor() |>
+  round(2)
+```
+
+One could plausibly imagine that the use of multiple legal bases is related not only to a law's cross-sectoral coverage but also its policy complexity. Perhaps complex laws inevitably tend towards more legal bases and/or the latter generate more complexity in the legislative process. Correlating the number of legal bases with the EUPLEX measure of policy complexity [@Hurka2022Policy], I find little support for this hypothesis using data on nearly 7000 laws. Among the six different complexity measures, the strongest positive correlate of a law's number of legal bases is the Lix score, which measures linguistic complexity, at `r euplex_cor["doc_lix",1]`. If anything, the number of legal bases is negatively correlated with word entropy (r = `r euplex_cor["doc_word_entropy_l",1]`) – another measure of linguistic complexity – and average depth (r = `r euplex_cor["doc_avg_depth",1]`), a measure of structural policy complexity. It is particularly notable that the use of multiple competences is not correlated (r = `r euplex_cor["doc_ref_ext_enacting_rel",1]`) with the average number of external references. Despite likely reaching into several substantive corners of EU law, legislation based on multiple competences is not associated with more references to other policies. While far from the last word on the matter,[^patterns-38] these correlations suggest that the choice of legal basis is on average unlikely to especially result in or be driven by policy complexity.
+
+[^patterns-38]: The current limitations are a somewhat restricted sample, an unknown degree of policy complexity prior to initial legal basis selection and an exhaustive set of additional covariates enabling a more full-bodied analysis. In addition, the low linguistic complexity of short EU acts concluding an international agreement misrepresent the true policy complexity of the main document in question.
+
+Procedurally, the concurrent use of several competences is associated with EU legislation being adopted, more frequently than on average, by unanimity. This makes sense because in the presence of multiple decision-making rules, unanimity takes precedence. The more legal bases are invoked, the more likely it is that one of them requires unanimity. Similarly, in terms of EP involvement, the ordinary legislative and the consent procedures are most frequently associated with a multitude of legal bases being used.
+
+## Core competences
+
+The preceding overview gives us a general idea of the main trends in EU competence use. But competences are both designed and exercised for specific policy objectives and in shifting historical contexts. A deeper understanding of EU competences therefore necessitates zooming in on concrete legal bases. In the following four chapters, I will examine in more detail legal bases in four traditional areas of EU action: the internal market (Articles 114 and 115 TFEU), international trade (Articles 31 and 207 TFEU), agriculture (Article 43 TFEU) and the "reservoir" power (Article 352 TFEU).
+
+As we have seen already, these areas continue to account for a substantial amount of EU legislative activity. They comprise both internally and externally oriented measures. In addition, by focusing on these core EU competences, we can take advantage of their long time horizons by tracing their development through time all the way from the foundation of the EEC in 1958 until present. Combining quantitative description with a broad palette of evidence that includes event study designs and historical commentary, I will seek to embed in context and explain the evolution of the competences and their use. @fig-lbuse-core provides an overview of the frequency with which all the legal bases featured in the subsequent chapters are used.
+
+```{r corelbuseoverview}
+#| label: fig-lbuse-core
+#| fig-cap: "Number of times core competences were invoked each year in the adoption of EU legislation."
+#| fig-height: 7
+#| fig-width: 8
+
+panel_year_lbs_lisb <- lbs_lisbon_rows |>
+  mutate(lb = case_when(str_detect(lbs_lisbon, "E352") ~ "352",
+                        str_detect(lbs_lisbon, "E043") ~ "043",
+                        str_detect(lbs_lisbon, "E207") ~ "207",
+                        str_detect(lbs_lisbon, "E108") ~ "108",
+                        str_detect(lbs_lisbon, "E031") ~ "031",
+                        str_detect(lbs_lisbon, "E121") ~ "121",
+                        str_detect(lbs_lisbon, "E217") ~ "217",
+                        str_detect(lbs_lisbon, "E042") ~ "042",
+                        str_detect(lbs_lisbon, "E100") ~ "100",
+                        str_detect(lbs_lisbon, "E053") ~ "053",
+                        str_detect(lbs_lisbon, "E052") ~ "052",
+                        str_detect(lbs_lisbon, "E050") ~ "050",
+                        str_detect(lbs_lisbon, "E113") ~ "113",
+                        str_detect(lbs_lisbon, "E046") ~ "046",
+                        str_detect(lbs_lisbon, "E192") ~ "192",
+                        str_detect(lbs_lisbon, "E114") ~ "114",
+                        str_detect(lbs_lisbon, "E115") ~ "115",
+                        T ~ lbs_lisbon)) |> 
+  count(lb, doc_year) |>
+  arrange(doc_year, lb)
+
+panel_year_lbs_lisb <- panel_year_lbs_lisb |>
+  right_join(expand(panel_year_lbs_lisb, doc_year, lb)) |>
+  replace_na(list(n = 0)) |>
+  arrange(doc_year, lb)
+
+panel_year_lbs_lisb |>
+  mutate(lb = ifelse(lb == "031", "31", lb)) |> 
+  mutate(lb = ifelse(lb == "043", "43", lb)) |> 
+  mutate(area = case_when(
+    lb %in% c("207", "31") ~ "Trade",
+    lb %in% c("114", "115") ~ "Internal Market",
+    lb %in% c("43") ~ "Agriculture",
+    lb %in% c("352") ~ "Reservoir Power",
+    T ~ NA
+  )) |> 
+  filter(!is.na(area), doc_year > 1957) |> 
+  ggplot(aes(x = doc_year, y = n, color = lb)) + 
+  annotate_vertical(time = 1958, label = "Rome", xaxis = "year", size = 2.4, xadjust = 1.6) +
+  annotate_vertical(time = 1987, label = "SEA", xaxis = "year", size = 2.4, xadjust = 1.6) +
+  annotate_vertical(time = 2003, label = "Nice", xaxis = "year", size = 2.4, xadjust = 1.6) +
+  annotate_vertical(time = 2010, label = "Lisbon", xaxis = "year", size = 2.4, xadjust = 1.6) +
+  geom_line(aes(lty = lb), linewidth = 0.6, show.legend = FALSE) +
+  geom_point(aes(shape = lb), size = 0.97, show.legend = FALSE) +
+  scale_color_grey(end = 0.73, start = 0.21) +
+  scale_x_continuous(breaks = c(1960,1970,1980,1990,2000,2010,2020)) +
+  scale_y_continuous(n.breaks = 5) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  facet_wrap(vars(area), scales = "free") +
+  theme_custom() +
+  theme(strip.text = element_text(face = "bold"),
+        axis.text = element_text(size = 6))
+```
+
+It is equally true for all competences that it took some years after the entry into force of the Treaty of Rome for their usage to take off. The main legal bases in agriculture (Article 43 TFEU), trade (Article 207 TFEU) and the reservoir power (Article 352 TFEU) all show a similar pattern (but note the different scales) with a peak in the 1980-90s and a gradual decline to much lower levels of use nowadays. The internal market legal bases (Articles 114 and 115 TFEU) effectively changed places around 1987 since when Article 114 TFEU has been the more frequently deployed one but with considerable year-on-year fluctuation. The thematic chapters are going to unpack these patterns in much more detail.
+
+## Other competences
+
+While it is beyond the scope of this book to examine other than the core competences in depth, it is worth giving some of them at least a cursory look. Relying on the same dataset as before, I examine the temporal patterns in a few additional policy areas, including the environment, justice and home affairs (JHA) and foreign policy. They will help contextualize the legislative activity in core competences, especially as Treaty revisions over the last three decades expanded the catalogue of legal bases far beyond the original policy areas.
+
+```{r othercomps}
+#| label: fig-lbuse-other
+#| fig-cap: "Number of times selected competences were invoked each year in the adoption of EU legislation."
+
+prep_other <- panel_year_lbs_lisb |>
+  mutate(lb_lisbon = ifelse(str_count(lb) < 5, str_c("12008E", lb), lb)) |> 
+  distinct(doc_year, n, lb_lisbon) |> 
+  drop_na() |> 
+  left_join(articles_areas |> distinct(celex,policy_area) |> drop_na(),
+            by = c("lb_lisbon"="celex")) |> 
+  rename(year = doc_year) |> 
+  left_join(ms_years_panel) |> 
+  left_join(treaty_years_panel)
+
+prep_other |>
+  filter(policy_area %in% c("jha", "external", "environment")) |> 
+  filter(year > 1993) |> 
+  filter(!lb_lisbon %in% c("12008E207", "12008E218", "12008E217", "12008M037", "12008M041", "12008E212",
+                           "12008M033", "12008E209")) |> 
+  mutate(art = fct_lump_n(lb_lisbon, n = 9, w = n)) |> 
+  filter(art != "Other") |> 
+  rowwise() |> 
+  mutate(art = celex_treaty_labeller(art)) |> 
+  ggplot(aes(x = year, y = n)) +
+  stat_summary(geom = "point", fun = mean, alpha = 0.2, size = 1) +
+  stat_smooth(method="glm", 
+              method.args = list(family = "quasipoisson"),
+              formula = y ~ splines::ns(x, 3),
+              color = "grey20",
+              linewidth = 0.8) +
+  facet_wrap(~art) +
+  theme_custom() +
+  labs(x = NULL, y = NULL) +
+  theme(strip.text = element_text(face = "bold"),
+        panel.grid.major = element_line(colour = "grey95"))
+
+n_other <- prep_other |>
+  filter(policy_area %in% c("jha")) |>
+  summarise(
+    n = sum(n),
+    .by = lb_lisbon
+  ) |> 
+  mutate(migr = ifelse(str_detect(lb_lisbon, "07[789]"), 1, 0)) |> 
+  arrange(-n)
+```
+
+For all its well-publicized problems with forging unity in foreign policy, @fig-lbuse-other makes clear that CFSP has become one of the EU's most active policy areas. Articles 28 to 31 TEU, supplemented by Article 215 TFEU in sanctioning matters,[^patterns-39] are among the EU's most used legal bases, overtaking in terms of output in recent years more traditional regulatory competences, including the environmental one (Article 192 TFEU).[^patterns-40] Interestingly, the EU did not begin adopting more environmental regulation after the competence (Article 130S TEEC) was switched from unanimity to QMV at Maastricht.[^patterns-41] The rise of CFSP has been furthermore accompanied by security and defence measures (Articles 42 and 43 TEU).[^patterns-42]
+
+[^patterns-39]: Most CFSP measures concern the imposition or renewal of international sanctions, many of them responding to Russian aggression in Ukraine after 2014. For a recent example of an act based on Article 29 TEU, see Council Decision (CFSP) 2024/1709 of 17 June 2024 amending Decision 2014/386/CFSP concerning restrictive measures in response to the illegal annexation of Crimea and Sevastopol \[2024\] OJ L2024/1709.
+
+[^patterns-40]: Nonetheless, the caveat about depth of measures is pertinent here, as the thematic and geographical specialization of many CFSP measures inflates their number.
+
+[^patterns-41]: We will see in the next chapter how this finding differs from procedural changes in the internal market.
+
+[^patterns-42]: Many of the security and defence measures are amendments of previous decisions – and especially budgets – relating to training or advisory missions in various countries around the world. For a recent example, see Council Decision (CFSP) 2024/2003 of 22 July 2024 amending Decision (CFSP) 2019/2110 on the European Union CSDP Advisory Mission in the Central African Republic (EUAM RCA) \[2024\] OJ L2024/2003.
+
+JHA legal bases are used comparatively less frequently. They can be broadly divided into competences on migration (Articles 77 to 79 TFEU), on the one hand, and police and judicial cooperation (Articles 81 to 89 TFEU), on the other. The three migration legal bases lead the charts for JHA measures: Article 77 TFEU has been invoked `r n_other$n[n_other$lb_lisbon=="12008E077"]` times to date,[^patterns-43] Article 78 TFEU `r n_other$n[n_other$lb_lisbon=="12008E078"]` times[^patterns-44] and Article 79 TFEU `r n_other$n[n_other$lb_lisbon=="12008E079"]` times.[^patterns-45] Among police and judicial cooperation measures, Articles 82 and 87 TFEU are the most popular with `r n_other$n[n_other$lb_lisbon=="12008E082"]` and `r n_other$n[n_other$lb_lisbon=="12008E087"]` acts respectively.[^patterns-46]
+
+[^patterns-43]: For a recent example, see Regulation (EU) 2024/2495 of the European Parliament and of the Council of 18 September 2024 amending Regulation (EU) 2018/1806 as regards holders of Serbian passports issued by the Serbian Coordination Directorate (Koordinaciona uprava) \[2024\] OJ L2024/2495.
+
+[^patterns-44]: For a recent example, see Regulation (EU) 2024/1359 of the European Parliament and of the Council of 14 May 2024 addressing situations of crisis and force majeure in the field of migration and asylum and amending Regulation (EU) 2021/1147 \[2024\] OJ L2024/1359.
+
+[^patterns-45]: For a recent example, see Directive (EU) 2024/1233 of the European Parliament and of the Council of 24 April 2024 on a single application procedure for a single permit for third-country nationals to reside and work in the territory of a Member State and on a common set of rights for third-country workers legally residing in a Member State (recast) \[2024\] OJ L2024/1233. Articles 77 and 79 TFEU are frequently used in conjunction.
+
+[^patterns-46]: For recent examples, see Directive (EU) 2024/1385 of the European Parliament and of the Council of 14 May 2024 on combating violence against women and domestic violence \[2024\] OJ L2024/1385 and Directive (EU) 2024/1654 of the European Parliament and of the Council of 31 May 2024 amending Directive (EU) 2019/1153 as regards access by competent authorities to centralised bank account registries through the interconnection system and technical measures to facilitate the use of transaction records \[2024\] OJ L2024/1654.
+
+One competence which has garnered considerable attention in the crisis-laden 2020s is Article 122 TFEU [@Chamon2024Eu; @Chamon2024Non; @Lignereux2023Eu; @Ruffert2022Next; @Witte2021European; @Fabbrini2022Next]. Its two paragraphs were drafted primarily with emergency situations in mind:[^patterns-47]
+
+[^patterns-47]: Chamon argues the scope of Article 122(1) TFEU goes beyond emergency measures. See @Chamon2024Non.
+
+> 1.  Without prejudice to any other procedures provided for in the Treaties, the Council, on a proposal from the Commission, may decide, in a spirit of solidarity between Member States, upon the measures appropriate to the economic situation, in particular if severe difficulties arise in the supply of certain products, notably in the area of energy.
+> 2.  Where a Member State is in difficulties or is seriously threatened with severe difficulties caused by natural disasters or exceptional occurrences beyond its control, the Council, on a proposal from the Commission, may grant, under certain conditions, Union financial assistance to the Member State concerned. The President of the Council shall inform the European Parliament of the decision taken.
+
+The Commission and the Council have found in these two paragraphs considerable latitude for EU action. Most importantly, Article 122 TFEU was used to support post-pandemic recovery through the so-called Next Generation EU set of legal instruments, which some have dubbed a "Hamiltonian" moment in the history of European integration [@Panascì2024Unravelling]. Similarly, Article 122(1) TFEU was invoked in the wake of the Russian invasion of Ukraine in 2022 to address high energy prices. Most controversially, Council Regulation 2022/1854[^patterns-48] included a cap on revenues from electricity production (at 180 euro per megawatt hour) and a mechanism for redistributing the surplus to consumers, an unprecedented measure for the EU to adopt in a sector as politically sensitive as energy [@Lignereux2023Eu].
+
+[^patterns-48]: Council Regulation (EU) 2022/1854 of 6 October 2022 on an emergency intervention to address high energy prices \[2022\] OJ L261I/1.
+
+Despite generating considerable debate about the legality of the adopted measures (see chapter 1), the two paragraphs of Article 122 TFEU are particularly attractive for EU actors in a pinch. By not specifying a procedure for Council decisions, the default rule of QMV applies. As a result, it is much easier for Member States to find sufficient common ground to pass legislative acts on the basis of Article 122 TFEU compared to competences requiring unanimity, even if the scope and ambition of some measures adopted under Article 122 could be argued to instead fall under the reservoir power clause of Article 352 TFEU (see chapter 7) [@Ruffert2022Next], or other legal bases prescribing unanimity, such as the tax competence (Article 115 TFEU) in the case of the windfall tax on energy [@Lignereux2023Eu]. As the EU gears up to create new instruments to fund investments into European security in the face of American withdrawal in the era of Donald Trump, the exploitation of this set of ambiguities – broadly around the conferral of veto powers on recalcitrant Member States – promises to be the defining competence conflict of the 2020s. As we shall see in the following four chapters, however, it is far from the first time that EU actors must contend with the fundamental problem of reconciling political expediency with legal constraints and opportunities found in the Treaties.

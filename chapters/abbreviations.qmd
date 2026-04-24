@@ -1,0 +1,7 @@
+# List of Abbreviations {.unnumbered}
+
+
+```{r makeabbtable}
+load(here::here('data/tab_abbs.RData'))
+kableExtra::kable(tab_abbs)
+```

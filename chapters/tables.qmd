@@ -1,0 +1,8 @@
+# List of Tables {.unnumbered}
+
+```{r tablesdocx}
+load(file = here::here("data/list_figs_tabs.RData")) 
+list_tables |> 
+  dplyr::mutate(dplyr::across(dplyr::where(is.character), ~stringr::str_squish(.))) |> 
+  kableExtra::kable()
+```

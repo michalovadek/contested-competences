@@ -1,0 +1,483 @@
+# Agriculture {#sec-agriculture}
+
+```{r initialagri}
+source(here::here("code/globals.R"))
+
+load(here::here("data/acts_data_rich.RData"))
+load(here::here("data/text/title/celex_titles.RData"))
+
+source(here::here("code/treaties-arts-textsim.R"))
+
+lbs_lisbon_rows <- acts_data_rich |>
+  separate_rows(lbs_lisbon, sep = "~~~")
+
+panel_year_lbs_lisb <- lbs_lisbon_rows |>
+  mutate(lb = case_when(str_detect(lbs_lisbon, "E352") ~ "352",
+                        str_detect(lbs_lisbon, "E043") ~ "043",
+                        str_detect(lbs_lisbon, "E207") ~ "207",
+                        str_detect(lbs_lisbon, "E108") ~ "108",
+                        str_detect(lbs_lisbon, "E031") ~ "031",
+                        str_detect(lbs_lisbon, "E121") ~ "121",
+                        str_detect(lbs_lisbon, "E217") ~ "217",
+                        str_detect(lbs_lisbon, "E042") ~ "042",
+                        str_detect(lbs_lisbon, "E100") ~ "100",
+                        str_detect(lbs_lisbon, "E053") ~ "053",
+                        str_detect(lbs_lisbon, "E052") ~ "052",
+                        str_detect(lbs_lisbon, "E050") ~ "050",
+                        str_detect(lbs_lisbon, "E113") ~ "113",
+                        str_detect(lbs_lisbon, "E046") ~ "046",
+                        str_detect(lbs_lisbon, "E192") ~ "192",
+                        str_detect(lbs_lisbon, "E114") ~ "114",
+                        str_detect(lbs_lisbon, "E115") ~ "115",
+                        T ~ "Other")) |> 
+  count(lb, doc_year) |> 
+  arrange(doc_year, lb)
+
+panel_year_lbs_lisb <- panel_year_lbs_lisb |>
+  right_join(expand(panel_year_lbs_lisb, doc_year, lb)) |>
+  replace_na(list(n = 0)) |>
+  arrange(doc_year, lb)
+
+euprops <- haven::read_dta(here::here("data/EUPROPS_v1_0.dta"))
+euprops_adopt_long <- euprops |> 
+  separate_rows(adoptedlaws, sep = ";") |> 
+  mutate(adoptedlaws = str_squish(adoptedlaws))
+```
+
+When the initial designs of European integration were in the works, the management of agricultural economics and politics was still among the most important tasks of the nation state in continental Europe. In most European countries, agricultural policy was more or less consistently protectionist since the 19th century which meant that the role of the state in this sector carried particular importance [@Tracy1964Agriculture]. Moreover, while nowadays agricultural interests are generally considered to be over-represented in political discourse relative to their economic value, the agricultural voice in the 1950s was still a political force to be reckoned with in continental Europe, employing roughly between 15 and 30 percent of the workforce depending on country [@Seidel2020Britain]. The argument that farmers' lobbying power was central to European policy of France in particular has received considerable attention in the literature [@Moravcsik2000Gaulle; @Lieshout2004Gaulle; @Hoffmann2000Comment].
+
+Befitting the economic and political importance of agriculture at the time, as well as the scale of the ambition to create a common and heavily regulated market in agricultural products in the EEC, the Treaty of Rome included a number of provisions relating to the substance and procedure of common agricultural policy (CAP). Despite in many ways forming a subset of trade in goods, agriculture was given its own Title in the Treaty (Articles 38 to 47 TEEC). According to Article 39 TEEC, the CAP sought to achieve a relatively broad array of objectives ranging from increasing productivity ((1)(a)) through ensuring availability and affordability for consumers ((1)(d) and (e)) and fair living standards for producers ((1)(b)).
+
+Admittedly, the path to realizing CAP objectives was charted less clearly than was the case for the customs union and trade in non-agricultural (industrial) goods [@Ludlow2005Making, p. 350]. One obstacle was the emphasis on agriculture's distinctiveness[^agriculture-1] or more simply put, the desire to continue to protect farmers from the vicissitudes of free market competition *while* creating a *European* market for agricultural products.[^agriculture-2] Another, related issue was that the agricultural Treaty provisions were complex, combining mandatory and optional language and a number of more or less vague concepts and measures pointing to different policy possibilities. To begin with, Article 40(2) TEEC offered the decision-makers one of three options – none of which was further defined – for the "common organisation of markets" in agricultural products: common rules on competition, compulsory coordination of national markets or "European market organisation". The next paragraph added that common organisation *may* include any measure required to attain the objectives of Article 39 TEEC and gave a non-exhaustive list of measures such as subsidies and price regulation. In addition, under Article 41 TEEC, CAP measures *could* include vocational training and research under joint financing, as well as "joint measures to promote consumption of certain products".
+
+[^agriculture-1]: See Article 39(2) TEEC.
+
+[^agriculture-2]: See Articles 42 and 44 TEEC.
+
+The procedural workhorse for enacting CAP was Article 43 TEEC, but here too the Treaty drafters sowed ambiguity. Under the second paragraph, the Commission was asked to come up with a plan for replacing national market organisations (on a per-product basis) with one of the forms of common organisation mentioned in Article 40(2) TEEC by 1960. A relatively standard legal basis followed:
+
+> The Council shall, on a proposal from the Commission and after consulting the Assembly, acting unanimously during the first two stages and by a qualified majority thereafter, make regulations, issue directives, or take decisions, without prejudice to any recommendations it may also make.
+
+However, under the third paragraph, the Council was told that it *may* (not *shall*), by QMV, replace national with common market organisation if the new regime (a) offers opposing Member States "equivalent safeguards for the employment and standard of living of the producers concerned" and (b) "ensures conditions for trade within the Community similar to those existing in a national market". There was therefore a general legal basis for CAP rules available under Article 43(2) TEEC and a specific legal basis under Article 43(3) TEEC for replacing national market organisation with additional substantive conditions attached. These two competences created scope for actors to argue not only about whether the specific conditions were met by a legislative proposal, but also whether they needed to be complied with in the first place if ambiguity about whether the proposed rules were directly replacing national market organisation (second paragraph) existed. To make matters considerably more complicated during the transition period, Articles 44 to 46 TEEC detailed what types of trade and subsidy measures and under what conditions may be applied by Member States in the agricultural sector, including the setting of minimum prices for agricultural products.
+
+## Pushing the limits
+
+There were good reasons for the Treaty provisions on agriculture to be convoluted. Member States, and in particular France and Germany, had different preferences over agricultural policy, which prevented them from locking in the Treaty concrete policy choices as was the case with, for example, the liberalization of trade in goods and the establishment of a customs union. Nonetheless, the arrival of Charles de Gaulle to French presidency in 1958 made it abundantly clear that in exchange for agreeing to trade liberalization and common commercial policy (whose foremost benefactor was Germany), France was going to insist on an expensively subsidized CAP that handsomely rewarded the large French agricultural sector [@Moravcsik2000Gaulle; @Ludlow2005Making]. Most of the time, France could count on the support of the Netherlands (for material reasons) and the Commission (for ideological reasons of establishing a common policy) [@Ludlow2005Making, p. 357]. In opposition stood principally Germany which had much less to gain from CAP, was wary of its financing and feared international repercussions, as other GATT members – the US chiefly among them – deplored CAP's subsidization [@Ludlow2005Making, p. 361].
+
+The early watershed moment for agricultural policy came in January 1962. The EEC was meant to be entering the second stage of the transitional period, but France and the Netherlands made this shift conditional on progress on agricultural policy [@Cornish1962Common, p. 72]. As a result, the Council in fact missed the deadline imposed by the Treaty of Rome (31 December 1961) for agreeing on the transition to the second stage under Article 8 TEEC by two weeks while negotiations on the establishment of the CAP were underway.[^agriculture-3] The foundations of the 1962 agricultural package were laid as early as 1958 when the Commission convened the Stresa conference in accordance with Article 43(1) TEEC. The central feature of CAP envisaged at Stresa was the so-called variable levy mechanism. In simplified terms, the Council would decide the price of an agricultural product which would be guaranteed in the EEC (a price floor). A levy amounting to the difference between the agreed EEC price and world price would be charged on imports [@Spoerer2015Agricultural]. The amount of the levy would thus fluctuate as a function of the price floor and world prices.[^agriculture-4]
+
+[^agriculture-3]: The deadline would have been postponed by a year had no agreement been found.
+
+[^agriculture-4]: The formula for calculating levies was in practice more complicated and depended on the product. The prices of grains were among the most important, as the pork, poultry and eggs prices were derived from the price of feedgrain. See @Cornish1962Common [p. 74].
+
+As envisaged in Article 40 TEEC, the initial agreement on the establishment of a common market in agriculture took place on a product-by-product basis. The first tranche of products agreed in January 1962 concerned cereals (grains), pig meat, eggs, poultry (meat), fruit, vegetables and wine and were based on Articles 42 and 43 TEEC.[^agriculture-5] Intra-EEC trade in these products was to be gradually liberalized and protected from imports via the variable levy. The initial agreement did not settle the actual price levels for the various products – this took until December 1964 – but it created a framework which demanded future decisions from the Council in a show of how the CAP, due to how politically controversial it was, would be created incrementally [@Ludlow2005Making, p. 368]. During the transitional period, Member States could enact additional protectionist measures for the benefit of their agricultural industry in cases of market disturbance. Furthermore, the product-specific regulations included provisions on the creation of delegated technical legislation by the Commission and management committees, paving the path to widespread use of the 'comitology' approach for decades to come.
+
+[^agriculture-5]: Regulation No 19 on the progressive establishment of a common organisation of the market in cereals \[1962\] OJ 30/933; Regulation No 20 on the progressive establishment of a common organisation of the market in pig meat \[1962\] OJ 30/945; Regulation No 21 on the progressive establishment of a common organisation of the market in eggs \[1962\] OJ 30/953; Regulation No 22 on the progressive establishment of a common organisation of the market in poultry meat \[1962\] OJ 30/959; Regulation No 23 on the progressive establishment of a common organisation of the market in fruit and vegetables \[1962\] OJ 30/965; Regulation No 24 on the progressive establishment of a common organisation of the market in wine \[1962\] OJ 30/989.
+
+Crucially, the January 1962 package also included agreement on CAP financing.[^agriculture-6] The European Agricultural Guarantee and Guidance Fund (EAGGF or FEOGA in French) covered the cost of guaranteed prices below the world market price, extra-EEC export subsidies and structural investments in the agricultural sector.[^agriculture-7] Its legal basis was much wider than that of the product regulations and included Articles 40, 43 and 199 to 209 TEEC, further demonstrating the looser approach to competence specification in the early years of the EEC (see chapter 3).[^agriculture-8] Under the initial distribution key, Germany, France and Italy each paid 28% of the total EGGF expenditure, while the Netherlands and Belgium paid 7.9% each and Luxembourg 0.2%.[@Cornish1962Common, p. 76]. This would later be adjusted on the basis of imports which increased the German and Dutch share in particular.
+
+[^agriculture-6]: Council Regulation (EEC) No 25 on the financing of the common agricultural policy \[1962\] OJ 30/991.
+
+[^agriculture-7]: However, expenditure on market interventions would far outpace investments, despite the Commission's initial desire to see a more balanced approach. See @Tracy1994Spirit.
+
+[^agriculture-8]: The wide array of legal bases also reflected the fact that the agricultural Treaty provisions did not specify a legal basis for financing. See @Weber1966Financing.
+
+Much of the EU's legislative output prior to the 1990s consisted of agricultural measures, but the extent to which the trigger point dates back to January 1962 is debatable. In a well-known early study of the EEC's legislative output, Caporaso and Pelowski found some evidence that the January 1962 agreement represented a moment of discontinuity [@Caporaso1971Economic]. However, their focus was on both primary and delegated acts, whereas our focus is the use of Treaty legal bases (primary acts). @fig-desc43-early shows the use of the main agricultural legal basis, Article 43 TEEC, in the pre-SEA period of European integration.
+
+```{r agriearlylbs}
+#| label: fig-desc43-early
+#| fig-cap: "Number of times Article 43 TEEC was invoked each year in the adoption of EEC legislation (1958-1986)."
+
+panel_year_lbs_lisb |>
+  filter((lb == "043" & doc_year > 1957 & doc_year < 1987)) |> 
+  mutate(lb = ifelse(lb == "043", "43", lb)) |> 
+  ggplot(aes(x = doc_year, y = n, color = lb)) +
+  geom_line(aes(lty = lb), size = 0.8) +
+  geom_point(aes(shape = lb), size = 1.2) +
+  geom_vline(xintercept = c(1958.5, 1962, 1966), lty = 2) +
+  ggplot2::annotate("text", x = 1959.39, y = 102.56, size = 3,
+           angle = -90, label = "Stresa Conference", fontface = "italic") +
+  ggplot2::annotate("text", x = 1962.99, y = 102.56, size = 3,
+           angle = -90, label = "First CAP Package", fontface = "italic") +
+  ggplot2::annotate("text", x = 1966.99, y = 102.56, size = 3,
+           angle = -90, label = "Luxembourg Compromise", fontface = "italic") +
+  scale_color_grey(end = 0.82, start = 0.35) +
+  scale_x_continuous(breaks = c(1960,1965, 1970, 1975, 1980, 1985)) +
+  scale_y_continuous(n.breaks = 10) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("solid", "twodash")) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.92, 0.93),
+        legend.text = element_text(size = 9))
+```
+
+We can see that the year primary agricultural legislation took off and did not look back was not 1962 but 1966, the year when the EEC entered the third stage of the transitional period – triggering QMV in Article 43 TEEC and elsewhere – and the resolution of the empty chair crisis (Luxembourg compromise). The fact that no acts were adopted on the basis of Article 43 TEEC before the January 1962 package underlines its difficulty and significance. Nonetheless, prior to 1967 the development of agricultural policy remained punctuated and largely took place through marathon Council meetings where concessions on the most politically sensitive elements – such as the setting of price floors – were traded between Member States. It was only in the wake of the Luxembourg compromise that CAP began its growth curve. The scale of the legislative endeavour was concomitant with the objective of building from the ground up a single EEC market in agricultural products with a common subsidization system, particularly one as lavish for farmers as the EEC-era CAP [@Spoerer2015Agricultural].
+
+But before CAP fully took off in the late 1960s, it took centre stage in what has been one of the most important competence crises in the history of the EU. Already in January 1962, French (and Dutch) interest in CAP threatened to derail the EEC's progress to the second transitional stage. Based on the original Treaty schedule, the third stage was meant to begin in January 1966. The 1966 transition carried a major procedural implication: acts across a host of EEC policies – the CAP (Article 43 TEEC) chiefly among them –[^agriculture-9] were supposed to be adopted by the Council by QMV instead of unanimity. The Commission was eagerly anticipating this moment in the hope of catalysing integration [@Hallstein1962United, p. 23]. As of 1965, the governments of most Member States were, by and large, content with the initial bargain reached in the Treaty of Rome and the resulting procedural changes about to take effect.
+
+[^agriculture-9]: But see also, for example, Article 114 TEEC (common commercial policy).
+
+In contrast, France, led by the "sovereigntist" Charles de Gaulle, was both ideologically opposed to further supranationalization of the EEC and, in repeat of 1962, demanded more progress on the CAP.[^agriculture-10] Since 1961 France was putting forward more or less concrete proposals aimed at establishing a “Europe of Nations”, notably as part of the Fouchet Committee created on the initiative of the French. While the French proposals in this regard made no mention of majority voting in the Council, the remaining five EEC Member States suggested gradual introduction of QMV in any potential "European Union" [@Johnson1962De, p. 163], practically mimicking the way the Rome Treaty was already set up in terms of Council decision-making. While plans for an alternative to the EEC turned out to be first and foremost a negotiating tactic [@Ludlow2005Making], the overall pressure put on the EEC system by France in its early years to extract maximum concessions was considerable.
+
+[^agriculture-10]: On the latter point, France was aligned with the Commission. See @Ludlow2005Making.
+
+## The empty chair crisis
+
+The timing of what came to be called the "empty chair" or "agricultural" crisis in the EEC [@Lindberg1965Decision; @Lindberg1966Integration; @Fisher1969Analysis; @Lambert1966Constitutional; @Heathcote1966Crisis; @Deutsch1966Integration; @Weil1967European] was defined not only by the upcoming advance through the transitional period, but also by Regulation No 25 on the financing of the CAP, which established the EAGGF. The transition to common funding was foreseen to be gradual. The EAGGF was to cover one sixth of eligible expenditure for 1962/63, two sixths for 1963/64 and three sixths for 1964/65. By the end of the Rome Treaty transitional period (1 January 1970), all relevant agricultural expenditure was meant to be covered by the EAGGF. But the decision on how to gradually proceed to that target was left to be taken before 1 July 1965, "according to the voting procedure laid down in Article 43 of the Treaty" (Article 5(1)), meaning through unanimous agreement in the Council [@Middelaar2008Spanning]. Of similar importance was the provision that by the same date the Council was to unanimously "draw up rules concerning the revenue of the Fund" (Article 7(2)).
+
+In Spring 1965 the Commission hatched an ambitious plan to not only finance CAP expenditure from the Community budget but at the same time pivot to a system of own-resources – whereby customs duties paid on imports to the EEC would flow to its budget – and strengthen the budgetary powers of the European Parliament. The Commissioners, with President Hallstein leading the way, were fully aware that the package of proposals went far [@Bajon2009European]. Sicco Mansholt, the influential agriculture Commissioner, surmised:
+
+> I admit that this is a heavy programme. One might wonder if it is too heavy. I can only respond by saying: it is not too heavy if the political will for taking decisions exists. We believe this is the case at the moment.
+
+For his part, Hallstein defended in front of his colleagues the appendage of the Parliamentary powers to the issue of financing [@Bajon2009European, p. 111]:
+
+> If we miss this opportunity, everything will be delayed! \[We will have\] enormous difficulties with the governments \[...\]. If the governments are opposed to \[strengthening the EP\], they shall bear the blame \[...\]
+
+Adding the issue of EP powers to the mix was a bold move but one that was calculated and logically linked to the rest of the proposals. In line with Regulation No 25, creating a single agricultural market called for complete financing from the EEC budget.[^agriculture-11] During the transitional period, the EEC budget was financed by Member State contributions but both Regulation No 25 and the Rome Treaty envisaged the Community to obtain own resources. Article 201(1) TEEC mentions in particular "revenue accruing from the common customs tariff when it has been finally introduced".[^agriculture-12] Moreover, Article 201(3) TEEC called for the own-resources system to be ratified domestically by the Member States. In the proposal, the Commission suggested that the EEC budget be financed gradually from 1 July 1967 (and as from 1972 completely) from tariff duties on agricultural imports.
+
+[^agriculture-11]: Recall that in 1964/65 a half of the CAP expenditure was still financed by the Member States.
+
+[^agriculture-12]: The harmonization of agricultural tariffs was lagging behind common tariffs on industrial goods. In the 1965 proposal, the Commission expected a common tariff on agricultural goods by July 1967.
+
+Given that national parliaments were to be called upon anyway as part of domestic ratification, Hallstein calculated it was a good moment to bundle the financing issue with increased budgetary powers for the EP, which would also require a Treaty amendment in need of ratification. The Dutch and German parliaments were at the time expressly calling for a greater degree of democratization of the EEC [@Lambert1966Constitutional, p. 197; @Bajon2018Human, p. 463]. The Commission proposed that if the EP amends the draft budget, the Council could only adopt a different than the amended draft budget by a supermajority of five of the six Member States. Importantly from our theoretical perspective, the Commission did not just propose to hand over power to the Parliament. It also inserted a strengthened role for itself into the proposed amendment of Article 203 [@Lambert1966Constitutional, p. 205]. The five sixths Council majority was only required if the Member States wished to also depart from the Commission position, which was to be formulated after the EP amends the draft budget but before the Council makes a final decision. If the Council agreed with the Commission position on the amended draft budget, the former could act by a qualified majority of four sixths. Although the EP found the proposal insufficient, the Commission stuck to its formula.[^agriculture-13]
+
+[^agriculture-13]: Inside the Commission, Mansholt advocated for an even greater role for the EP – in line with the position of the Dutch parliament – but was overruled by Hallstein and the other Commissioners. The French Commissioner for economic affairs, Robert Marjolin, warned Hallstein in the run-up to the Council negotiations that the proposals were too ambitious and an impasse was on the horizon. See @Bajon2009European [p. 115].
+
+In addition to the Commission presenting an ambitious legislative package France had limited interest in, the Germans, Italians and Dutch were by May 1965 tired of French intransigence on EEC integration in areas other than CAP, especially after France obtained another favourable deal on grain prices in December 1964 [@Ludlow1999Challenging]. The expected French demands were therefore met with more than the usual amount of resistance. In response, after coming to the realization that the gap between France and the trio could not be bridged without one side making fundamental concessions, France pulled its COREPER representative from Brussels on 6 July 1965. As for Charles de Gaulle, he would go on to continue publicly attacking the Community and supranationalism during the subsequent six-month long empty chair crisis [@Warlouzet2009Deadlock], most notably in September 1965:
+
+> \[Following 1 January 1966\] France would be exposed to the possibility of being overruled in any economic matter, whatsoever, and therefore in social and sometimes political matters, and that, in particular, all that has been achieved by French agriculture could be threatened at any moment, without France’s let or leave. Moreover, after this same date, the proposals made by the Commission in Brussels would have to be accepted or rejected in their entirety by the Council of Ministers, without the States being able to change anything, unless by some extraordinary chance, the Six States were unanimous in formulating an amendment.
+
+De Gaulle's opposition to supranationalism was both ideological and tactical. At one point in 1965 he instructed one of his ministers to seek out ways to "deactivate" the supranational elements of the Rome Treaty [@Middelaar2008Spanning, p. 100]. At the same time, France was happy to concur with the Commission when the development of CAP was at stake [@Ludlow2005Making]. Ultimately, other Member States called France's bluff [@Moravcsik2012Charles]. Despite the boisterous rhetoric, the threat of exit from the EEC was not credible. France was if not the biggest then certainly bigger than Germany benefactor of European integration [@Ludlow1999Challenging]. The limits of any destructive tendencies showed among others when France allowed a non-negligible number of acts (see @fig-lux-disc) to pass while the other five Member States were resolutely sticking by EEC institutions during the second half of 1965.
+
+```{r luxcompr}
+#| label: fig-lux-disc
+#| fig-cap: "Number of acts adopted by the Council per month around the empty chair crisis (July 1965 - January 1966). Regression lines show linear trends before, during and after the crisis."
+
+lux_adopted <- acts_data_rich |>
+  mutate(doc_month = str_c(str_sub(date_doc, 1, 7),"-01")) |> 
+  filter(between(as.Date(date_doc),as.Date("1962-01-01"), as.Date("1968-11-01"))) |> 
+  mutate(lux_status = case_when(
+    as.Date(date_doc) < as.Date("1965-07-07") ~ "pre",
+    as.Date(date_doc) > as.Date("1965-07-07") & as.Date(date_doc) < as.Date("1966-01-30") ~ "during",
+    as.Date(date_doc) > as.Date("1966-01-30") ~ "post",
+  )) |>
+  filter(str_detect(authors, "Council")) |> 
+  count(doc_month, lux_status)
+
+lux_adopted_full <- tibble(doc_month = as.character(seq.Date(from = as.Date("1962-01-01"), to = as.Date("1968-11-01"), by = "month"))) |>
+  left_join(lux_adopted) |> 
+  mutate(lux_status = ifelse(doc_month == "1965-07-01", "during", lux_status),
+         lux_status = ifelse(doc_month == "1966-02-01", "post", lux_status)) |> 
+  fill(lux_status) |> 
+  mutate(n = ifelse(is.na(n), 0, n),
+         month = str_sub(doc_month, 6, 7),
+         year = str_sub(doc_month, 1, 4))
+
+lux_adopted_full |>
+  ggplot(aes(x = as.Date(doc_month), y = n)) +
+  geom_point(alpha = 0.11) +
+  geom_smooth(aes(colour = lux_status), method = "lm", se = FALSE, show.legend = FALSE) +
+  geom_vline(xintercept = c(as.Date("1965-06-17"), as.Date("1966-01-15")), lty = 2) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  scale_colour_manual(values = c("grey30", "grey60", "grey60")) +
+  theme_custom() +
+  labs(x = NULL, y = "Number of adopted acts")
+```
+
+Nonetheless, the French retreat from COREPER did at first significantly reduce the Council's legislative output. @fig-lux-disc shows the discontinuity in the number of adopted acts per month around the empty chair crisis. While in an average July, the Council would adopt some ten primary acts, no acts were adopted in July 1965. Although the proximity of the French departure to August – a quiet month for the EU institutional machinery – exaggerates the discontinuity effect to some extent, legislative output remained on the whole below pre- and especially post-crisis average output.
+
+The empty chair crisis ended on 29 January 1966 with agreement on a "final communiqué of the extraordinary session of the Council". On the central point of the availability of a national veto on proposals based on QMV legal bases, France and the other Member States effectively agreed to disagree and move on:
+
+> Where, in the case of decisions which may be taken by majority vote on a proposal of the Commission, very important interests of one or more partners are at stake, the Members of the Council will endeavour, within a reasonable time, to reach solutions which can be adopted by all the Members of the Council while respecting their mutual interests and those of the Community, in accordance with Article 2 of the Treaty.
+>
+> With regard to the preceding paragraph, the French delegation considers that where very important interests are at stake the discussion must be continued until unanimous agreement is reached.
+>
+> The six delegations note that there is a divergence of views on what should be done in the event of a failure to reach complete agreement.
+>
+> The six delegations nevertheless consider that this divergence does not prevent the Community’s work being resumed in accordance with the normal procedure.
+
+However, when it came to decisions on much of agricultural policy,[^agriculture-14] all Member States agreed to make them by "common consent". Additionally, the Luxembourg compromise sought to constrain the Commission's independence in response to a list of French grievances about competence creep and encroachment on national or Council prerogatives. Among others, the Commission was advised to consult the Member States before it makes a "particularly important" proposal; proposals were not to be made public until the Member States received them; and the Council desired greater involvement in the Commission's relations with international organizations.[^agriculture-15] Even if the effects of these statements is open to question, the empty chair crisis undoubtedly hurt the Commission's standing in the EEC. De Gaulle famously[^agriculture-16] did not consider the Commission an equal and the Member States agreed to exclude it from the initial negotiations in the Council on the resolution of the crisis. Walter Hallstein, the only EEC Commission President up to that point and avowed European federalist, clashed publicly with de Gaulle throughout 1965.[^agriculture-17] His term in office expired on 8 January 1966 and France refused to back him to lead the Commission of the three communities (EEC, ECSC, Euratom) unified by the Merger Treaty. He remained in post as a caretaker – the implementation of the Merger Treaty was postponed – until mid-1967 [@Laursen2019Merger].
+
+[^agriculture-14]: The following issues were listed: the financial regulation for agriculture; extensions to the market organization for fruit and vegetables; the regulation on the organization of sugar markets; the regulation on the organization of markets for oils and fats; the fixing of common prices for milk, beef and veal, rice, sugar, olive oil and oil seeds.
+
+[^agriculture-15]: The list and tone of French demands was considerably longer – and included, for example, dissatisfaction with giving Member States a merely advisory role in delegated act procedures – than the wording which other Member States ultimately agreed to.
+
+[^agriculture-16]: In his memoirs, de Gaulle mocked Hallstein's tenure as Commission President: "He was ardently wedded to the thesis of the super-State, and bent all his skilful efforts towards giving the Community the character and appearance of one. He had made Brussels, where he resided, into a sort of capital. There he sat, surrounded with all the trappings of sovereignty, directing his colleagues, allocating jobs among them, controlling several thousand officials who were appointed, promoted and remunerated at his discretion, receiving the credentials of foreign ambassadors, laying claim to high honors on the occasion of his official visits, concerned above all to further the amalgamation of the Six, believing that the pressure of events would bring about what he envisaged". See Charles de Gaulle, *Memoirs of Hope: Renewal 1958-62, Endeavour 1962-* (Weidenfeld and Nicolson 1971), translated by Terence Kilmartin.
+
+[^agriculture-17]: De Gaulle expressed satisfaction with the Luxembourg compromise in his typical style: "The matter was successfully dealt with by the Ministers for Foreign Affairs, away from Brussels, because we expressly acknowledged that political foundations and decisions were a necessary part of a successful economic order, because those foundations and decisions were the purview of states and states alone, and because it was for each government to determine whether the action they proposed taking jointly was compatible with the essential interests of its country \[...\] the application of the majority rule and the associated extension of the Commission’s powers threatened to do away with this reasonable practice through the permanent usurpation of sovereignty". Press conference held by De Gaulle at the Élysée Palace on 21 February 1966.
+
+The lasting effect of the Luxembourg compromise on EU decision-making has been a source of considerable scholarly debate. In the most common account, the Luxembourg compromise had a significant negative effect on the practice of voting in the Council [@Dumoulin2014History, p. 217; @Teasdale1993Life; @Moravcsik1998Choice, p. 310; @Tsebelis2000Legislative]. In this reading, supported by extensive narrative (but anecdotal) evidence as well as cases where a "vital national interest" was invoked to prevent a vote, the empty chair crisis effectively neutralized QMV legal bases and de facto replaced them by unanimity [@Jupille2004Procedural].
+
+On the contrary, a minority has argued that the long-term effects of the Luxembourg compromise have been exaggerated [@Golub1999Shadow; @Sasse1975Regierungen; @Golub2025Informal]. There is little to no evidence that the crisis resulted in (1) fewer Commission proposals with a QMV legal basis;[^agriculture-18] (2) equalization of decision-making speed on proposals with a QMV versus unanimity legal basis; or (3) fewer acts being adopted. In fact, recent archival discoveries reveal that voting in the Council likely took place more frequently than previously assumed in the post-1965 period.[^agriculture-19] If we were to adjudicate whether it was more probable that on average Council decisions took place in the shadow of a vote or a veto (on QMV proposals) by how often votes occurred versus how often the Luxembourg compromise was invoked, the former seem to outnumber the latter.[^agriculture-20]
+
+[^agriculture-18]: On the contrary, the Commission kept pushing – with some exceptions – for voting and kept proposing legislation with a QMV legal basis, consistent with its procedural interests. See @Noel1973Commissions and @Esch1973Legal.
+
+[^agriculture-19]: See @Jupille2004Procedural [p. 85].
+
+[^agriculture-20]: Chatzistavrou identifies only ten cases of the Luxembourg compromise being invoked by a Member State between 1975 and 1981 in EU archival materials and even among those, three ultimately resulted in adoption by a vote. See @Dumoulin2014History [p. 219]. In contrast, according to an internal Commission analysis, there were 30 votes between 1966 and 1975 and at least another 20 by 1981. See @Golub2025Informal.
+
+I contribute here to this literature by looking at the impact of the Luxembourg compromise on legal bases. More specifically, given that agricultural issues were singled out in the compromise text as subject to consensus, we could expect the Council to attempt to inject the standard agricultural legal basis (Article 43 TEEC) into Commission proposals to legally consecrate the move away from QMV.[^agriculture-21] Such a strategy would certainly make sense for France and would be consistent with the idea of finding ways to "deactivate" the supranational elements of the Treaty. At the same time, since the other Member States were opposed to amending or replacing the Treaty of Rome throughout the empty chair crisis,[^agriculture-22] they would face a choice between accommodating France or sticking by what they considered to be the correct legal basis (which may or may not have been at odds with the French view at times).
+
+[^agriculture-21]: We are assuming the Commission would largely keep proposing agricultural acts under the relevant Treaty legal basis, regardless of the Luxembourg compromise. This is reasonable – and borne out by the data – as, first, the Commission has a strategic interest in QMV legal bases, and, second, the compromise was an informal document without formal legal effects.
+
+[^agriculture-22]: French diplomats floated this possibility publicly in the autumn of 1965.
+
+```{r agrilbchangedlux}
+#| label: fig-agrilbs-change
+#| fig-cap: "Proportion of acts proposed on the basis of Article 43 TEEC which were consequentially changed by the Council (1962-1985). Upper panel shows the frequency of adopted unchanged acts."
+
+agri_proposals <- euprops_adopt_long |>
+  filter(str_detect(legalbase, "E043"),
+         withdrawn == "",
+         adoptedlaws != "",
+         !is.na(adopted),
+         adopted < as.Date("1989-01-01")) |>
+  arrange(proposed, adopted) |>
+  distinct(proposed, adopted, adoptedlaws, .keep_all = T) |>
+  select(EUPROPID, proposed, adopted, adoptedlaws, legalbase) |>
+  rename(celex = adoptedlaws,
+         lbs_proposed = legalbase) |>
+  mutate(lbs_proposed = str_replace_all(lbs_proposed, ";", "~~~"),
+         lbs_proposed = str_replace_all(lbs_proposed, "11992E", "11957E")) |>
+  separate_longer_delim(lbs_proposed, "~~~") |>
+  filter(str_detect(lbs_proposed, "^11957E")) |>
+  filter(!str_detect(lbs_proposed, "^11957E042")) |>
+  mutate(lbs_proposed = str_remove(lbs_proposed, "-.*")) |>
+  reframe(
+    date_proposed = unique(proposed),
+    date_adopted = unique(adopted),
+    celex = unique(celex),
+    lbs_proposed = str_c(sort(unique(lbs_proposed)), collapse = "~~~"),
+    .by = EUPROPID
+  )
+
+acts_for_agri_merge <- acts_data_rich |>
+  transmute(celex, lbs_nosuffix) |> 
+  separate_longer_delim(lbs_nosuffix, "~~~") |> 
+  filter(str_detect(lbs_nosuffix, "^11957E")) |> 
+  filter(!str_detect(lbs_nosuffix, "^11957E042")) |>
+  reframe(
+    celex = unique(celex),
+    lbs_nosuffix = str_c(sort(unique(lbs_nosuffix)), collapse = "~~~"),
+    .by = celex
+  )
+
+agri_prop_act <- left_join(
+  agri_proposals,
+  acts_for_agri_merge
+)
+
+agri_prop_act |>
+  filter(!is.na(lbs_nosuffix)) |>
+  mutate(year_adopted = as.integer(str_sub(celex, 2,5))) |>
+  mutate(change = case_when(
+    lbs_proposed == lbs_nosuffix ~ "No change",
+    lbs_nosuffix == "11957E" ~ "Deleted",
+    !str_detect(lbs_proposed, "E028") & lbs_nosuffix == "11957E028" ~ "Changed to 28",
+    !str_detect(lbs_proposed, "E100") & str_detect(lbs_nosuffix, "E100") ~ "Added 100",
+    !str_detect(lbs_proposed, "E235") & str_detect(lbs_nosuffix, "E235") ~ "Added 235",
+    T ~ "Other change"
+  )) |>
+  mutate(cons_change = case_when(
+    lbs_proposed == lbs_nosuffix ~ "0",
+    lbs_nosuffix == "11957E" ~ "1",
+    !str_detect(lbs_proposed, "E100|E235|E028") & str_detect(lbs_nosuffix, "E100|E235|E028") ~ "1",
+    T ~ "0"
+  )) |>
+  count(year_adopted, cons_change, sort = T) |>
+  filter(year_adopted < 1986) |> 
+  mutate(prop = prop.table(n), .by = year_adopted) |> 
+  filter(cons_change == 0) |> 
+  mutate(prop = 1 - prop) |> 
+  ggplot(aes(x = year_adopted, y = prop)) +
+  geom_vline(xintercept = 1965.6, lty = 2, colour = "grey70") +
+  geom_point(alpha = 0.4) +
+  geom_line(colour = "grey20") +
+  ggside::geom_xsidecol(aes(x = year_adopted, y = n), fill = "grey60") +
+  scale_x_continuous(breaks = c(1962, 1966, 1970, 1974, 1978, 1982, 1986)) +
+  theme_custom() +
+  ggside::theme_ggside_bw() +
+  theme(panel.grid.major = element_line(colour = "grey95"),
+        ggside.panel.grid.major = element_line(colour = "grey95"),
+        ggside.panel.grid.minor = element_blank(),
+        ggside.axis.text.y = element_text(size = 6, margin = margin(0,3,0,0))) +
+  labs(x = NULL, y = "Proportion of changed acts in year")
+```
+
+@fig-agrilbs-change shows the proportion of primary agricultural acts whose legal basis was changed by the Council in a way that either deleted the legal basis reference (see above) or added one or more of Articles 28, 100 and 235 TEEC, all of which carried unanimity with them. Consistent with the idea that the Luxembourg compromise hampered procedural supranationalism, the tallest spike in the proportion of amended acts occurred in 1966, right after the empty chair crisis. However, the extent to which this sudden increase can be attributed to the Luxembourg compromise is questionable upon closer inspection.
+
+First of all, there were no procedurally consequential competence amendments in 1967 and 1968. If 1966 signalled the emergence of a new norm or understanding among the Member States, we would expect it to last at least into the immediate future. Second, when we examine which acts had their legal basis changed, we find that they all concerned quality and safety standards applied to the marketing of agricultural products.[^agriculture-23] This was not a new competence disagreement triggered by the Luxembourg compromise, but rather one that dated back to at least October 1962 when Germany submitted to the Council a memorandum on the legal basis of a directive on health standards in fresh meat trade. During negotiations in the Council which lasted until 1964, Germany vehemently disagreed with the position of the Commission – which drafted a nine-page reply about the *lex specialis* nature of Article 43 TEEC[^agriculture-24] – the Parliament and the other five Member States that the legal basis should be Article 43 TEEC.[^agriculture-25] Instead, Germany insisted on using solely Article 100 TEEC (internal market) as the legal basis for this and other acts leading to the harmonization of domestic regulation [@EP1965Rapport]. Both sides rejected the suggestion of the Luxembourg Council presidency to adopt the directive with abstentions and let the other side challenge the act before the ECJ to settle the competence conflict.[^agriculture-26] The idea of deleting the reference to a specific article was also explicitly discussed in the Council and recognized as contrary to both the Council's internal regulations and the case law of the ECJ.[^agriculture-27] The most exotic idea considered by the Luxembourg presidency was adopting two identical acts with different legal bases, one for each side of the argument. Ultimately, as a compromise solution,[^agriculture-28] the Council adopted such directives on the combined legal basis of Articles 43 and 100 TEEC.[^agriculture-29] In 1964, Article 43 TEEC still commanded unanimity and thus there was no procedural discrepancy in this solution, as highlighted during the discussions by Belgian minister Henri Fayat. Not so since 1966 when Article 43 TEEC transitioned formally into QMV and the inclusion of Article 100 TEEC thus changed the decision-making rule to unanimity.
+
+[^agriculture-23]: Council Directive 66/400/EEC of 14 June 1966 on the marketing of beet seed \[1966\] OJ 125/2290; Council Directive 66/401/EEC of 14 June 1966 on the marketing of fodder plant seed \[1966\] OJ 125/2298; Council Directive 66/402/EEC of 14 June 1966 on the marketing of cereal seed \[1966\] OJ 125/2309; Council Directive 66/403/EEC of 14 June 1966 on the marketing of seed potatoes \[1966\] OJ 125/2320; Council Directive 66/404/EEC of 14 June 1966 on the marketing of forest reproductive material \[1966\] OJ 125/2326; Council Directive 66/600/EEC of 25 October 1966 amending the Council Directive of 26 June 1964 on animal health problems affecting intra-Community trade in bovine animals and swine \[1966\] OJ 192/3294; Council Directive 66/601/EEC of 25 October 1966 amending the Council Directive of 26 June 1964 on health problems affecting intra-Community trade in fresh meat \[1966\] OJ 192/3302.
+
+[^agriculture-24]: See COM(63)13 final, 24 January 1963. The amount of attention given to this issue – in terms of both number of meetings and documents drafted – underscores how seriously all major actors took competence definition already in the early years of the EEC. As an aside, the Commission legal basis defence is also interesting for citing a German academic commentary on EEC Treaty provisions, specifically Ernst Wohlfarth, 'Art. 100 EWGV' in Ernst Wohlfarth, Ulrich Everling, Hans Joachim Glaesner and Rudolf Sprung (eds), *Die Europäische Wirtschaftsgemeinschaft* (Franz Vahlen 1960). One of the authors of this commentary, Ulrich Everling, went on to become an ECJ judge in 1980.
+
+[^agriculture-25]: See, among others, COREPER, 'Draft summary of the 292nd meeting', Brussels, 11-13 March 1964 (HICA-H-CM2-1964-172-1). See also documents in archival folder HICA-H-CM2-1964-58-1.
+
+[^agriculture-26]: Council of the EU, R/152/63 (AGRI 52), 25 February 1963.
+
+[^agriculture-27]: Council of the EU, 'Note', R/402/63 (AGRI 122), 21 May 1963, Brussels (HICA-H-CM2-1964-407-1). The full quote reads: "We could first of all consider refraining from specifying one or the other of these articles and limiting ourselves to mentioning all of the provisions of the Treaty. This solution is contrary both to the internal regulations of the Council and to the jurisprudence of the Court of Justice and, consequently, constitutes a formal defect of a nature to vitiate the legality of the acts in question. However, we must admit that in practice the risks involved in this irregularity of form do not appear to be extremely serious. The fact remains that this violation of the letter of the Treaty and of the Court's jurisprudence would constitute a dangerous precedent."
+
+[^agriculture-28]: Germany originally rejected the compromise and kept insisting on Article 100 TEEC for almost another year. See Council of the EU, 'Minutes of the 105th meeting of the Council', 18 June 1963, doc. 916/63.
+
+[^agriculture-29]: See Council Directive 64/433/EEC of 26 June 1964 on health problems affecting intra-Community trade in fresh meat \[1964\] OJ 121/2012.
+
+The EEC archival records are silent on the exact reasons for the German position, although at one point the German minister argued that the use of Article 100 TEEC should be reserved for the third transitional stage.[^agriculture-30] More plausibly, it was a principled position against competence creep,[^agriculture-31] especially since the legal basis disagreement persisted on and off for decades and across a number of legislative files.[^agriculture-32] Either way, the pre-1966 legal basis conflicts demonstrated the anticipatory behaviour of all actors. While in 1964 there was no procedural reason to differentiate between Articles 43 and 100 TEEC, everyone knew this was soon about to change. Any such legislative precedents may have been legally non-binding – and national delegations explicitly reserved their right to change their mind about the appropriate legal basis –[^agriculture-33] but in reality they were difficult to argue against and proved sticky [@Maas1976External, p. 382]. Concretely, even though in June 1963 some delegations encouraged the Commission to submit a new proposal with the amended legal basis (that is, Article 43 TEEC), following transition to the third stage in 1966 the law was again readopted on the joint basis of Articles 43 and 100 TEEC.[^agriculture-34]
+
+[^agriculture-30]: See Council of the EU, 'Minutes of the 105th meeting of the Council', 18 June 1963, doc. 916/63.
+
+[^agriculture-31]: Although one that was also compatible with potentially tampering French demands on developing the CAP in the critical mid-1960s period.
+
+[^agriculture-32]: In the even earlier case of tobacco mildew, the Commission ended up withdrawing the proposal before it could be adopted. Bradley wrote much later: "the Council has systematically added a reference to Article 100, thereby modifying the voting requirement from a qualified majority to unanimity". See @Bradley1988European [p. 392].
+
+[^agriculture-33]: See documents in archival folder HICA-H-CM2-1964-58-1.
+
+[^agriculture-34]: Council of the EU, 'Minutes of the 105th meeting of the Council', 18 June 1963, doc. 916/63.
+
+Looking at the directives to which the Council added Article 100 TEEC in 1966 more broadly, and taking account of the low number of agricultural laws adopted that year, it is possible that the spike in proportion in @fig-agrilbs-change is a statistical anomaly and not a direct consequence of the empty chair crisis. Yet, we cannot rule out that the experience and resolution of the crisis made national governments more amenable to, for example, not antagonizing Germany by reopening the competence conflict regarding Articles 43 and 100 TEEC. At the same time, it remains the case that subsequent competence disagreements were more likely to be driven by clashing procedural and substantive interests over specific issues than by a commitment to legally enacting the wording of the Luxembourg compromise.[^agriculture-35]
+
+[^agriculture-35]: For example, when the issue of harmonization of national laws relating to agriculture resurfaced once again in 1969, Germany was joined by Italy in the pro-Article 100 TEEC camp. See Council of the EU, 24 July 1969, Brussels (HICA-H-CM2-1969-662-1).
+
+As far as CAP was concerned, the Luxembourg compromise at least indirectly facilitated its development. The EEC began passing an increasing volume of agricultural legislation from 1966 onwards. The other facilitating event was the resignation and eventual death of Charles de Gaulle in 1969 and 1970 respectively. Although France's fundamental interests remained largely the same – the UK's accession notwithstanding – agricultural negotiations in the Council became less dramatic in the absence of de Gaulle's shadow [@Laurent1970Milestone]. Soon after de Gaulle's departure the EEC managed to agree on the long-term financing mechanism for the CAP in 1970, and the flagship status of the policy proved itself resilient in the face of numerous economic (e.g. the 1973 oil crisis) and political (notably the UK's demands as a new member) pressures [@Seidel2020Challenges]. Still, there was turbulence, mostly involving the size of the budget the vast majority of which was consumed by CAP subsidies. Germany and the UK assumed the roles of the public critics of the EEC, with both seeking reduction in EEC expenditure – which they were both net contributors to – especially in agriculture. Somewhat ironically, both attempted to invoke the Luxembourg veto and in at least one case each were defeated in a vote [@Leigh1975Germany, p. 488; @Seidel2020Challenges, p. 360].
+
+## Perpetuating institutional friction
+
+The competence conflicts involving Article 43 TEEC were varied. In addition to friction vis-a-vis tariffs (Article 28 TEEC), trade policy (Article 113 TEEC) and harmonization (Article 100 TEEC), a new issue came on the agenda in the 1970s. With the EEC's move into environmental policy (see chapter 7), the institutional actors would occasionally question the creativity required to link environmental objectives to the EEC. Although the questions usually concerned Articles 100 and 235 TEEC, the archives implicate agricultural policy in at least one case. In December 1976, the Commission proposed on the basis of Articles 100 and 235 TEEC a directive aiming to harmonize national laws on bird conservation. Following an opinion of the Parliament, the Commission adapted the proposal and based it instead on Articles 43 and 235 TEEC. The supporting legal argument came from the Commission Legal Service which concluded that insofar as bird conservation affected economic activity, this was largely in the agricultural sector and therefore Article 43 TEEC and not Article 100 TEEC should apply.[^agriculture-36] Nonetheless, the Legal Service admitted that Article 235 TEEC was needed as well, because the directive explicitly aimed at protecting the environment, an objective that could only be brought within the remit of the EEC through the reservoir competence.[^agriculture-37] The Council Legal Service only agreed with respect to Article 235 TEEC but not Article 43 TEEC.[^agriculture-38] The conflict had a political dimension: the Danish government questioned whether the EEC had any competence to adopt conservation legislation. It argued that at most, the EEC could rely on Article 235 TEEC.[^agriculture-39] The Danish pushback against an extensive interpretation of Article 43 TEEC was successful – the directive was adopted solely on the basis of Article 235 TEEC.[^agriculture-40]
+
+[^agriculture-36]: In other words, the Commission was consistent – for decades – in arguing that Article 43 TEEC was *lex specialis* to Article 100 TEEC.
+
+[^agriculture-37]: Commission of the European Communities, 'Analyse juridique', 6 September 1977, Brussels, SEC(77) 3035 (HICA-H-CM2-1979-509-3).
+
+[^agriculture-38]: Council Legal Service, 'Opinion', doc. R/1867/77 (JUR 95) (ENV. 106).
+
+[^agriculture-39]: Council of the EU, R/2048/77, 15 September 1977, Brussels.
+
+[^agriculture-40]: Council Directive 79/409/EEC of 2 April 1979 on the conservation of wild birds \[1979\] OJ L103/1.
+
+Nevertheless, the 1970s and 1980s represented the heyday of agricultural legislation. More than in any other area, in agriculture the EEC was operating a heavily interventionist policy which regulated prices, volumes and tariffs.[^agriculture-41] Additional legislation was required to harmonize health and phytosanitary standards to enable the circulation and marketing of agricultural products throughout the Community. Externally, the provision of food aid added yet more acts to the total. @fig-desc43 shows how all these laws stacked up over time.
+
+[^agriculture-41]: Agriculture was said to be among the EEC's most consistent external positions. See @Dolan1978External.
+
+```{r agrilbsdesc}
+#| label: fig-desc43
+#| fig-cap: "Number of times Article 43 TFEU was invoked each year in the adoption of EU legislation."
+
+panel_year_lbs_lisb |>
+  filter((lb == "043" & doc_year > 1957)) |> 
+  mutate(lb = ifelse(lb == "043", "43", lb)) |> 
+  ggplot(aes(x = doc_year, y = n, color = lb)) +
+  geom_line(aes(lty = lb), size = 0.8) +
+  geom_point(aes(shape = lb), size = 1.2) +
+  annotate_treaties("year") +
+  scale_color_grey(end = 0.82, start = 0.35) +
+  scale_x_continuous(breaks = c(1960,1970,1980,1990,2000,2010,2020)) +
+  scale_y_continuous(n.breaks = 10) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("solid", "twodash")) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.92, 0.93),
+        legend.text = element_text(size = 9))
+```
+
+The pattern of use in the case of Article 43 TEEC (TFEU) is relatively clear. It took the EEC roughly a decade to agree on the fundamental parameters of the CAP which would subsequently enable its extremely rapid legislative growth. The sharp increase in the number of agricultural acts roughly coincides with what has been elsewhere referred to as 'the crisis period of the CAP' (1968-1984) [@Kuhmonen2018Evolution, p. 857]. The legislative bonanza peaked in the 1970s from where it began a steady decline to a new equilibrium of about 30 acts on average a year after 2000. While beyond the scope of this book, it is worth noting that the substance of some of the CAP legislation changed over time as well. Perhaps most (in)famously, in the mid-1980s the EEC started curbing overproduction – itself a pathology of the CAP system – in the dairy sector by introducing production quotas [@Harvey2015Does].
+
+Against the backdrop of an enlarged (and thus costlier) EEC and the start of the Uruguay Round in 1986 – where the US aimed for the elimination or at least significant reduction of agricultural subsidies in Europe – the case for CAP reform was mounting in the late 1980s [@Coleman1999CAP]. The so-called MacSharry reforms of 1992 constituted the first step away from the highly market-distorting price support mechanisms and towards direct support to farmers [@Daugbjerg2003Policy]. Nonetheless, the price of CAP remained high to both consumers and governments, and this was before the impending 'big bang' EU enlargement added significantly to the subsidization demands [@Grant1995Limits]. At the same time, the relative economic importance of the agricultural sector experienced decades of decline, both in terms of employment and share of the economic output. This contrast maintained pressure on the design of the CAP throughout the 1990s and 2000s. Guaranteed prices were gradually phased out in favour of payments to farmers and agricultural prices in the EU were converging in the EU to world levels [@Harvey2015Does]. The most recent package of CAP legislation continued the trend towards a lighter – for historical CAP standards, anyway – regulatory touch with less detailed rules for 2021-2027 and more performance-linked payouts [@Decastro2021Common].
+
+## Treaty amendments
+
+Remarkably compared to other EU policy areas, the text of the agricultural competence changed little over the course of EU history. As seen in @tbl-sim-43, Article 43 TEEC did not change at all during the otherwise highly consequential SEA and Maastricht Treaty revision rounds. The Amsterdam change in the similarity value merely reflects the renumbering of Treaty articles.[^agriculture-42] The only substantive change to Article 43 TFEU occurred during the Lisbon revision, but even then the modifications were minimal, as reflected by the high similarity value for this amendment round. The Treaty finally removed the historical references (e.g. organization of the initial Stresa conference) and added an explicit mention to common fisheries policy alongside agriculture.
+
+[^agriculture-42]: Symbolically, Article 43 TEEC became again Article 43 during the Lisbon revision.
+
+```{r simtab43}
+#| label: tbl-sim-43
+#| tbl-cap: "Similarity of the agriculture legal basis to previous Treaty iterations."
+#| tbl-cap-location: bottom
+
+simtab43 <- make_treaty_sim_tab(celex_regex = "(57|92)E043|(97|02)E037|08E043",
+                                celex_label = "12008E043",
+                                start = "Rome")
+
+bind_rows(simtab43) |>
+  select(-Policy) |> 
+  rename(` ` = Article) |> 
+  style_treaty_sim_tab()
+```
+
+Nonetheless, two procedurally important changes were enacted to the agriculture legal basis by the Lisbon Treaty. Most significantly, the EP's role was upgraded from consultation to codecision (ordinary legislative procedure). Under Article 43(2) TFEU, the OLP applies to the establishment of the common organisation of agricultural markets and "other provisions necessary for the pursuit of the objectives of the common agricultural policy and the common fisheries policy". However, the Member States carved out from this general legal basis "measures on fixing prices, levies, aid and quantitative limitations and on the fixing and allocation of fishing opportunities", which are governed by QMV in the Council on a proposal of the Commission, without any involvement of the Parliament (Article 43(3) TFEU). It is perhaps revealing that the Member States reserved for themselves complete freedom from the EP when it comes to making decisions about concrete economic value, be it in agriculture (Article 43(3) TFEU) or external tariffs (Article 31 TFEU).
+
+We might expect that the near total absence of Treaty amendments to the agricultural competence means that Article 43 TFEU (and its predecessors) were implicated in relatively few procedural conflicts. In reality, changes to other legal bases – and creation of new ones – as well as an evolving political environment meant that Article 43 TFEU can be found in a good number of court disputes. In case 68/86, the UK and Denmark sued the Council for adopting a directive harmonizing the use of hormones in livestock farming on the basis of Article 43 TEEC alone. In case 131/86, the UK challenged the Council's adoption of a directive on laying hens in battery cages. In both cases, the two countries complained, among others, that the Council used to adopt this type of legislation on the joint basis of Articles 43 and 100 TEEC, a practice which can be broadly traced back to the original German complaint about agricultural harmonization made in 1962 (see above).[^agriculture-43] As visible in @fig-agri43100, many acts were adopted on this joint legal basis prior to 1990.
+
+[^agriculture-43]: But note that what started out as a German position became a useful precedent to completely different countries over time. The long-run equilibrium embodied by the joint legal basis of Articles 43 and 100 TEEC was not sustained by only one – or the same – country.
+
+```{r combinedagri}
+#| label: fig-agri43100
+#| fig-cap: "Number of acts based on the combined legal basis of Articles 43 and 100 TEEC."
+
+acts_data_rich |> 
+  mutate(lb_43_100 = str_detect(lbs_lisbon, "^12008E043~~~12008E115$"),
+         lb_43 = str_detect(lbs_lisbon, "^12008E043$")) |> 
+  summarise(
+    lb_43_100 = sum(lb_43_100, na.rm = T),
+    lb_43 = sum(lb_43, na.rm = T),
+    .by = doc_year
+  ) |> 
+  ggplot(aes(x = doc_year)) +
+  geom_vline(xintercept = 1988, lty = 2, colour = "grey20") +
+  geom_line(aes(y = lb_43_100)) +
+  ggplot2::annotate("text", label = "Judgment in case 68/86", x = 1990.2, y = 12,
+           angle = -90, fontface = "italic", color = "grey20") +
+  scale_x_continuous(n.breaks = 10) +
+  theme_custom() +
+  labs(x = NULL, y = NULL)
+```
+
+In the judgments, the Court rejected the argument that past practice would bind the Council to reusing the same legal bases and confirmed the appropriateness of Article 43 alone, while allowing the annulment application on a procedural irregularity.[^agriculture-44] Given that the combined legal basis was never used again after the judgment (other than for codification of an existing law), it might be tempting to think that it was the ruling that caused this shift. However, the Court's importance rested more than anything in confirming the majority's opinion in the Council.[^agriculture-45] Around the time of the agreement on the Single European Act (1986), the Council simply decided that it would no longer accord a veto right to each Member State by including Article 100 TEEC when it came to agricultural harmonization. It is very likely that this collective decision in the Council took place in response to frustration with obstructive Member States such as the UK. But it is notable that this was a purely informal institutional change – the SEA did not amend Article 43 TEEC whatsoever, which might otherwise formally justify a shift in legislative practice.[^agriculture-46] Against the backdrop of changing political dynamics among the Member States, the Council abandoned a long-standing (legalized but still informal) break on supranationalism in the form of the twin competence.[^agriculture-47]
+
+[^agriculture-44]: See case 68/86 *United Kingdom of Great Britain and Northern Ireland v Council of the European Communities* \[1988\] ECLI:EU:C:1988:85; case 131/86 *United Kingdom of Great Britain and Northern Ireland v Council of the European Communities* \[1988\] ECLI:EU:C:1988:86.
+
+[^agriculture-45]: It also made it easier for the Commission to apply the same reasoning and win in case C-11/88 *Commission of the European Communities v Council of the European Communities* \[1988\] ECLI:EU:C:1989:583.
+
+[^agriculture-46]: Nor was the creation of alternative formal institutions – such as Article 100A TEEC – used for substitution.
+
+[^agriculture-47]: This conclusion is broadly consistent with the frequently encountered argument that SEA embodied a fundamental move away from the Luxembourg compromise. However, as explained above, the competence conflict over agricultural harmonization pre-dates the empty chair crisis. In addition, the Treaty revision did not touch either Article 43 TEEC or Article 100 TEEC, which means that any shift in the behaviour of actors cannot be attributed to a change in formal institutions. It is still possible to argue that in addition to the formal changes introduced by the SEA, the negotiations also yielded a more informal, political agreement on unblocking the shadow of QMV (although any such agreement was clearly not unanimous; otherwise, the UK and Denmark would not have brought the case to the ECJ).
+
+The scope of Article 43 TEEC received a further boost from the Court in case C-131/87. In a similar vein to the previous disputes, Article 100 TEEC was leveraged in conjunction with Article 113 TEEC for the adoption of a directive on import inspections on animals and meat.[^agriculture-48] The Commission alleged that the act should have been adopted on Article 43 TEEC instead. At the forefront of the Council position were again the UK and Denmark, two countries which displayed the most interest in resisting the supranationalization of agricultural lawmaking in the late 1980s. The Court agreed with the Commission and ruled that the legislation should be based on Article 43. It found that the competence extended to situations where international trade in agricultural products was at stake, regardless of the existence of Article 113 TEEC. This was another competence matrix where the introduction of the SEA made no textual difference, yet legislative practice shifted in the same direction as in the case of acts previously based on Articles 43 and 100 TEEC. This shift was accompanied by an increased judicialization of Commission supranational entrepreneurship: once the choice of legal basis began to matter more broadly following SEA revisions, there appears to have been a spillover to litigation of also those competences which were in fact not affected by SEA. Article 43 TEEC was a leading benefactor of this dynamic.
+
+[^agriculture-48]: Council Directive 87/64/EEC of 30 December 1986 amending Directive 72/461/EEC on health problems affecting intra-Community trade in fresh meat and Directive 72/462/EEC on health and veterinary inspection problems upon importation of bovine animals and swine and fresh meat from third countries \[1987\] OJ L34/52.
+
+Theoretically more predictable competence disputes resulted from the creation of the cooperation procedure by the SEA and its extension during the Maastricht revision round. This procedural change gave the Parliament an incentive to challenge the use of the agricultural competence which only offered the EP consultation, especially where agricultural legislation came in contact with environmental (Article 130S TEEC) and internal market issues (Article 100A TEEC). In joined cases C-164/97 and C-165/97, the Parliament called into question the use of Article 43 TEEC for forest protection legislation and suggested Article 130S as an alternative. In the pre-Maastricht era, this line of legislation included Article 235 TEEC as a legal basis (in addition to Article 43), indicating that in the past the Council deemed it related to not only agriculture but also the environment. Despite the Commission siding with the Council against the Parliament's position, the Court ruled that the regulations in question should have been based on Article 130S and therefore entail the cooperation procedure.[^agriculture-49]
+
+[^agriculture-49]: Joined cases C-164/97 and C-165/97 *European Parliament v Council of the European Union* \[1999\] ECLI:EU:C:1999:99. The Parliament's point of view did not prevail in other competence cases involving agriculture brought in 1997. See case C-189/97 *European Parliament v Council of the European Union* \[1999\] ECLI:EU:C:1999:366; case C-209/97 *Commission of the European Communities v Council of the European Union* \[1999\] ECLI:EU:C:1999:559; case C-269/97 *Commission of the European Communities v Council of the European Union* \[2000\] ECLI:EU:C:2000:183.
+
+After 2000, inter-institutional disputes over the agricultural competence largely dried up. Several factors played a part in this development. First, it was still true even after the Amsterdam and Nice revisions that the agricultural competence remained textually unchanged, which we suspect is one of the variables influencing legal basis litigiousness. Second, the relative salience of agricultural policy was in decline, especially following the conclusion of the Uruguay Round. Third and most important, most agricultural competence conflicts were settled in the 1980s and 1990s and a new equilibrium – under which Article 43 TFEU was afforded a good amount of latitude in EU policy-making – emerged. Crucially, this new equilibrium was, unlike prior to the SEA period, actively monitored by the Commission and enforced by the ECJ. The Council may have been tempted on more than one occasion to add a unanimity legal basis to an agricultural act to satisfy the preferences of a sovereigntist government, but whereas the Commission would have likely let it get away with it pre-SEA, the new judicialized governance of EU competences since SEA prevented such backsliding.
+
+Procedural conflicts concerning agriculture were to some extent revived by the Treaty of Lisbon. As could be expected, the main question posed by the Lisbon amendments was how to delineate paragraphs two and three of Article 43 TFEU. The significant difference between the two paragraphs was the EP having a codecision role under one and no role under the other. The issue was clearly illustrated in joined cases C‑124/13 and C‑125/13 brought by the Parliament and the Commission against Council Regulation (EU) No 1243/2012 on cod stocks planning. The Council adopted this measure under the simpler procedure provided by Article 43(3) TFEU (without the Parliament), deviating from the proposal's Article 43(2) TFEU. The question the Court needed to tackle was the relative scope of the two provisions. It focused its interpretation on the word 'necessary' appearing in Article 43(2) TFEU and framed the problem as one of whether a 'policy choice' is being made in the contested act:
+
+> \[...\] measures which entail a policy choice reserved to the EU legislature because the measures are necessary for the pursuit of the objectives of the common policies for agriculture and fisheries must be adopted on the basis of Article 43(2) TFEU \[...\]
+
+Following an appraisal of the contents of Regulation No 1243/2012, the ECJ came to the conclusion that the Council was indeed making "a policy choice having a long-term impact on the multi-annual recovery plan for cod stocks" and annulled the act due to having the wrong legal basis.
+
+The Court came to the opposite conclusion in case C-113/14 concerning the fixing of intervention prices in agricultural markets. Germany, supported by the UK and Czechia,[^agriculture-50] sought annulment of parts of Regulation (EU) No 1308/2013 establishing a common organisation of the markets in agricultural products and Council Regulation (EU) No 1370/2013 on fixing certain aids and refunds related to the common organisation of the markets in agricultural products. The ECJ applied its doctrine on "policy choices" but also made a number of clarifications. It specified that "Article 43(3) TFEU \[...\] measures are principally technical and are intended to be taken in order to implement provisions adopted on the basis of Article 43(2) TFEU".[^agriculture-51] However, the Court rejected that it established a "hierarchy" between the two legal bases – as suggested by the Commission – in favour of the broader Article 43(2) TFEU. The Court found in favour of Germany and annulled parts of the contested regulations, requiring their re-adoption on the basis of Article 43(3) TFEU.
+
+[^agriculture-50]: Curiously, the Council, even though formally acting as one of the defendants, put forward arguments similar to those of the applicant.
+
+[^agriculture-51]: Case C-113/14 *Federal Republic of Germany v European Parliament and Council of the European Union* \[2016\] ECLI:EU:C:2016:635, para 55.
+
+Finally, an earlier case demonstrated the potential international dimension of the contested delineation of the two legal bases in Article 43 TFEU. In joined cases C-103/12 and C-165/12, the Commission and Parliament complained about the Council's recourse, contrary to the Commission's proposal, to Article 43(3) TFEU when granting fishing opportunities to Venezuela off the coast of French Guiana. The Court agreed. It found that the granting of opportunities to Venezuela was not merely a technical implementing measure, but instead – among others because the offer was conditional on compliance with conservation norms – an "autonomous decision which must be made having regard to the policy interests of the European Union pursued through its common policies, in particular its common fisheries policy".[^agriculture-52] The procedural consequences of the choice between the two paragraphs of Article 43 TFEU in this case were mediated through Article 218 TFEU. Concretely, the change from paragraph three to paragraph two translated into the EP moving from being consulted to providing consent to the international agreement. The measure was re-adopted without any changes to substance.
+
+[^agriculture-52]: Joined cases C-103/12 and C-165/12 *European Parliament and European Commission v Council of the European Union* \[2014\] ECLI:EU:C:2014:2400, para 79.
+
+As we have already seen in this chapter, the agricultural competence, similar to the trade and internal market ones, came into regular contact with the final legal basis explored in-depth in this book, the reservoir competence of Article 352 TFEU. As we shall see, the viability of the procedure implied by that legal basis inevitably ended up conditioning the interpretation of the scope of the sectoral competences – if the reservoir clause became practically unusable, the pressure increased on making provisions like Article 43 TFEU "work" if needed.

@@ -1,0 +1,694 @@
+# Internal Market {#sec-market}
+
+```{r initialim}
+source(here::here("code/globals.R"))
+
+load(here::here("data/acts_data_rich.RData"))
+load(here::here("data/text/title/celex_titles.RData"))
+
+procedural_lbs <- readxl::read_excel(here::here("data/manual/procedural-legal-bases.xlsx"))
+
+lbs_lisbon_rows <- acts_data_rich |>
+  separate_rows(lbs_lisbon, sep = "~~~")
+
+load(here::here("data/proposals.RData"))
+
+proposals_lbs_n_year <- proposals |>
+  separate_rows(lbs_lisbon, sep = "~~~") |>
+  count(doc_year, lbs_lisbon) |>
+  drop_na()
+
+proposals114 <- proposals_lbs_n_year |>
+  filter(str_detect(lbs_lisbon, "114"))
+```
+
+For many, the EU is nearly synonymous with the idea of a market, be it "common", "single" or "internal".[^market-1] While the EEC possessed from the start competences to promote the free movement of goods, services, capital and workers, it was also given a more general power to "approximate" national laws that affect the common market, echoing what in the US context is known as the Interstate Commerce Clause.[^market-2] The original Article 100 TEEC (later, modified, Article 94 TEC and Article 115 TFEU) read in full as follows:
+
+[^market-1]: Of note is the scorn former ECJ judge Pierre Pescatore expressed towards the linguistic transition from a "common" market to an "internal" market initiated by the Single European Act. See @Pescatore1987Some [p. 18]. In reality, the EEC sometimes used the term "internal market" already before the SEA, though it was not Treaty language and as such tripped up translators. For example, Council Regulation No 2306/70 relating to agricultural subsidies spoke in French of the "marché intérieur" in milk products which was translated as "domestic market" in English. The subsequent amending Regulation No 2681/72 corrected this to "internal market".
+
+[^market-2]: Article I, Section 8, Clause 3 of the United States Constitution states that the Congress "shall have \[p\]ower \[...\] \[t\]o regulate Commerce \[...\] among the several States \[...\]". For comparisons of the EU and US systems on this point, see also @Luif2014Division; @Genschel2011How; @Parsons2023Why.
+
+> The Council shall acting unanimously on a proposal from the Commission, issue directives for the approximation of such provisions laid down by law, regulation or administrative action in Member States as directly affect the establishment or functioning of the common market.
+>
+> The Assembly and the Economic and Social Committee shall be consulted in the case of directives whose implementation would, in one or more Member States, involve the amendment of legislation.
+
+Article 100 TEEC was given a broad remit. The EEC was to be capable of overriding any form of national regulatory instrument ("law, regulation or administrative action") with an objective that was liable to be construed expansively by actors so inclined – plenty of national regulation could be interpreted to "affect the establishment or functioning of the common market".[^market-3] Yet the provision fell short of the ambition of earlier drafts in one critical respect. The Spaak Report, drafted in June 1956, which served as the foundation for the negotiation of the Treaty of Rome, envisaged that the harmonization clause would be governed by QMV starting with the second stage of the transitional period.[^market-4] As early as October 1956, the drafts under discussion in the intergovernmental common market negotiation committee spoke of harmonization as governed solely by unanimity.[^market-5] QMV was only retained for the more limited, distortion-remedying procedure which became Article 101 TEEC.
+
+[^market-3]: @Anschutz1972Harmonization [p. 4] spoke of an article "broad in its aims and in its form" whose "scope \[...\] cannot be determined exactly at this time".
+
+[^market-4]: Information Service of the High Authority of the European Community for Coal and Steel, 'The Brussels Report on the General Common Market', June 1956, Luxembourg, p. 14. This early draft of what later became Article 100 TEEC also mentioned French preoccupations with harmonizing welfare policies as a priority. See @Bertrand1956European. This part of the provision was largely split off into Articles 117 and 119 TEEC.
+
+[^market-5]: Report from the meeting of the Common Market Group of 15 and 16 October 1956, Brussels, 24 October 1956, CM03.NEGO1.01-00240.001. From the written records it does not appear that any Member State was invested in ensuring Article 100 TEEC transitions to QMV in the second or third stage, as in the case of agriculture and international trade. The Belgian delegation worried about constitutional implications of harmonization measures and the Dutch viewed approximation as difficult and in need of prioritizing external tariffs. The text of the first paragraph was effectively finalized by early January 1957.
+
+The broad scope of Article 100 TEEC -- and its potential abuse -- were constrained in three ways. First, the common market needed to be affected "directly" by national regulation to warrant EEC action. This was a soft constraint, in the sense that it could be interpreted away by the Commission when proposing legislation, by the Council when adopting it, and by the Court of Justice if called upon to review the law. Unlike the first, the second and third constraints were much less open to interpretation. The choice of legal instrument [@Hurka2021Legal; @Williams2019effect] was limited to directives, which give Member States more latitude in policy implementation [@Dickson2011Directives; @Konig2014Ministerial; @Craig2009Legal; @Ballestar2021Transposition; @Zhelyazkova2022Customisation]. Most importantly, as already mentioned, the Council was deciding on common market harmonization by unanimity, unlike on much of agriculture, trade policy and freedom of movement. The European Parliament was at the outset given a minor role, not even having to be consulted on all legislation.
+
+In some sense setting the tone for EU integration -- not only with the kind of language the EU is often mocked for -- the first ever law to emanate from Article 100 TEEC was a directive on "colouring matters authorized for use in foodstuffs intended for human consumption", adopted in October 1962.[^market-6] Despite the broad scope of Article 100 TEEC, the first issue it was invoked to regulate was not some grand barrier to the functioning of the common market but food colouring.[^market-7] Such a piecemeal and technical approach might seem obvious in hindsight, but it was not preordained by the Treaty of Rome -- rather it was a conscious choice on the part of the Commission and the Council. Vogelaar observed in the mid-1970s that the most technical measures, such as the harmonization of methods of production, were the most likely to be adopted [@Vogelaar1975Approximation, p. 225].
+
+[^market-6]: Council Directive (EEC) on the approximation of the rules of the Member States concerning the colouring matters authorized for use in foodstuffs intended for human consumption \[1962\] OJ 115/2645. Note that it was not numbered as is customary nowadays. The Directive was also based on Article 227(2) TEEC because its application was extended to French overseas departments (Article 14 of the Directive).
+
+[^market-7]: From a competence perspective, food standards came to be a divisive issue, however. See @Eckert1967Die.
+
+It was more generally the case that many governments harboured reservations about a competence which explicitly targeted the adaptation of national laws. At the same time, in the absence of other legal bases capable of bringing about economic policy convergence, stretching Article 100 TEEC to its limits offered a means to an end. The enthusiasm for harmonizing measures in the Commission to some extent reflected this tension. Hans von der Groeben and Wilhelm Haferkamp, two German Commissioners successively in charge of the common market between 1967 and 1973 tended to underline the important role harmonization should play in European integration. In contrast, following the appointment of the Dane[^market-8] Finn Olav Gundelach to the post there was an attempt to downplay harmonization, including by dropping all mention of the word from the Commission's internal organizational chart – the Directorate General for the Internal Market and Harmonization of Laws was no longer [@Vogelaar1975Approximation, p. 222].
+
+[^market-8]: Alongside the UK, Denmark has been traditionally one of the chief critics of the perceived encroachment on national sovereignty and regulatory standards of European harmonization.
+
+```{r intmarketproposals}
+#| label: fig-early-115
+#| fig-cap: "Number of Commission proposals invoking Article 100 TEEC prior to 1987."
+
+proposals_lbs_n_year |>
+  filter(str_detect(lbs_lisbon, "115"), doc_year < 1987) |>
+  ggplot(aes(x = doc_year, y = n)) +
+  geom_col() +
+  scale_x_continuous(breaks = c(1960, 1965, 1970, 1975, 1980, 1985)) +
+  theme_custom() +
+  labs(x = NULL, y = "Number of Commission proposals invoking Article 100 TEEC")
+```
+
+Despite the anti-harmonization rhetoric, @fig-early-115 shows that Commission proposals invoking Article 100 TEEC were steadily increasing most years between 1960 and 1980 (and so were the number of adopted acts, see below). The proposals were targeting the technical standards for an ever-increasing array of products, from pharmaceuticals to motor vehicles, and even policies far outside the traditional scope of Article 100 TEEC, such as bird conservation.[^market-9]
+
+[^market-9]: Proposal for a Council Directive on bird conservation, COM(1976)0676.
+
+One of the emblematic (sets of) proposals of this early era was the ambitious idea to harmonize company law in the Community. The policy discussions were accompanied by a competence dispute over whether Article 54 or 100 TEEC should apply [@Scholten1967Company]. In contrast to Article 54 which entailed QMV in the Council, Article 100 required unanimity. The issue was debated vigorously both among legal scholars and the legislators [@Scholten1967Company; @Fikentscher1965proposed; @Lutter1966Die]. Consistent with our theoretical framework, the Commission argued for a broad reading of Article 54 TEEC despite the rather restrictive wording of the scope of the relevant legal basis.[^market-10] In contrast, opponents insisted that sweeping harmonization of company law could only be carried out under Article 100 TEEC and therefore in the shadow of Member States' vetoes [@Scholten1967Company, p. 391]. The first directive on this topic was adopted on the basis of Article 54 TEEC, but its scope felt considerably short of the Commission's ambitions,[^market-11] while other company law initiatives became deadlocked [@Vogelaar1975Approximation].
+
+[^market-10]: Article 54(3)(g) TEEC read: "The Council and the Commission shall carry out the duties devolving upon them under the preceding provisions, in particular \[...\] by coordinating to the necessary extent the safeguards which, for the protection of the interests of members and others, are required by Member States of companies or firms within the meaning of the second paragraph of Article 58 with a view to making such safeguards equivalent throughout the Community;".
+
+[^market-11]: Council Directive 68/151/EEC of 9 March 1968 on co-ordination of safeguards which, for the protection of the interests of members and others, are required by Member States of companies within the meaning of the second paragraph of Article 58 of the Treaty, with a view to making such safeguards equivalent throughout the Community.
+
+Nowhere was the perception of the broad remit of Article 100 TEEC as negative as in the UK. Already in the run-up to the accession to the EEC, the impact of harmonization on British sovereignty was discussed. The UK government's 1967 white paper on legal and constitutional implications of EEC membership stated that Articles 99 and 100 TEEC can only give rise to legislation in the economic and financial domains.[^market-12] This assumption was interpreted as underpinning UK accession to the EEC and thus leveraged by the Select Committee on European Communities of the House of Lords to criticize the EEC's harmonization activity under Article 100 TEEC as exceeding the economic domain.[^market-13] The view of the Select Committee was that
+
+[^market-12]: White Paper of May 1967 on Legal and Constitutional Implications of UK Membership of the European Communities, cmnd. 3301.
+
+[^market-13]: See 22nd Report of the Committee, 18 April 1978, H.L. (1977-78) 131.
+
+> action taken under Article 100 should be of a normal character; if the Council proposes to act under Article 235 it should become at once apparent that it is doing something extraordinary.
+
+This elicited a response from the editors of the Europhile academic journal *Common Market Law Review*. The editors considered the Select Committee's interpretation of Article 100 overly restrictive[^market-14] and pointed to a common incongruence[^market-15] in Euroskeptic reasoning [@CMLR1978Editorial]. If, as critics alleged, the EEC was lacking in democratic oversight, then surely they would "actively promote an increase in the powers of the European Parliament" [@CMLR1978Editorial, p. 392], knowing full well that a majority of the UK's political establishment opposed the EP's empowerment.
+
+[^market-14]: See also @Pipkorn1983Draft.
+
+[^market-15]: It is arguably perfectly legitimate to oppose the transfer of legislative power from national capitals to the EU. It is somewhat more difficult to argue against such a transfer on the grounds of a perceived democratic deficit of the EU, which the critic simultaneously refuses to alleviate.
+
+## Introduction of QMV
+
+The entry into force of the SEA on 1 July 1987 left Article 100 TEEC untouched, yet it still caused a seismic shift in the regulation of the internal market. The SEA introduced a new provision to the TEEC, Article 100A:
+
+> 1.  By way of derogation from Article 100 and save where otherwise provided in this Treaty, the following provisions shall apply for the achievement of the objectives set out in Article 8a. The Council shall, acting by a qualified majority on a proposal from the Commission in co-operation with the European Parliament and after consulting the Economic and Social Committee, adopt the measures for the approximation of the provisions laid down by law, regulation or administrative action in Member States which have as their object the establishment and functioning of the internal market.
+>
+> 2.  Paragraph 1 shall not apply to fiscal provisions, to those relating to the free movement of persons nor to those relating to the rights and interests of employed persons.
+>
+> 3.  The Commission, in its proposals envisaged in paragraph 1 concerning health, safety, environmental protection and consumer protection, will take as a base a high level of protection.
+>
+> 4.  If, after the adoption of a harmonization measure by the Council acting by a qualified majority, a Member State deems it necessary to apply national provisions on grounds of major needs referred to in Article 36, or relating to protection of the environment or the working environment, it shall notify the Commission of these provisions.
+>
+>     The Commission shall confirm the provisions involved after having verified that they are not a means of arbitrary discrimination or a disguised restriction on trade between Member States.
+>
+>     By way of derogation from the procedure laid down in Articles 169 and 170, the Commission or any Member State may bring the matter directly before the Court of Justice if it considers that another Member State is making improper use of the powers provided for in this Article.
+>
+> 5.  The harmonization measures referred to above shall, in appropriate cases, include a safeguard clause authorizing the Member States to take, for one or more of the non-economic reasons referred to in Article 36, provisional measures subject to a Community control procedure.
+
+The new internal market legal basis had none of the succinctness of the original Article 100. Pierre Pescatore, a prominent ECJ judge, EU law intellectual and one of the negotiators of the Rome Treaty, hated the way Article 100A specifically and the SEA more generally were drafted.[^market-16] The Treaty amendments were replete with cross-references ("renvois" in French) which added to their already high level -- in Pescatore's view, anyway -- of ambiguity. But it would now be possible to legislate by qualified majority and with greater involvement of the European Parliament.
+
+[^market-16]: "As a whole, the Act is the worst piece of drafting I have come across in my practice of European affairs, in this respect marking a sharp contrast with the original Treaty known for its sober and precise legal wording." See @Pescatore1987Some, p. 15.
+
+It is hard to disagree with the assessment that the new internal market legal edifice was confusing. While Article 100 TEEC retained the term "common market", Article 100A utilized the new idea of an "internal market" whose scope differed to some extent. As confirmed by Ehlermann, a high ranking Commission official who took part in the SEA negotiations, the "internal market" terminology was a vehicle the Commission used to push a "radical" agenda aimed at the "complete removal of all physical, technical and fiscal barriers within the Community".[^market-17] Although this goal was compatible with the "common market" as defined in the Treaty of Rome, in practice there was disagreement among the Member States over exactly how much integration a "common market" required.[^market-18] Defining the new concept of an "internal market" as "an area without internal frontiers in which the free movement of goods, persons, services and capital is ensured" (Article 8A) was one way of trying to tackle the various national barriers that persisted in the existing "common market" [@Fligstein1996How, p. 12].
+
+[^market-17]: See @Ehlermann1987Internal [p. 364]. The Commission published a White Paper in June 1985 that served as the technocratic manifesto behind the internal market agenda. See European Commission, 'Completing the Internal Market, White Paper from the Commission to the European Council', COM(85) 310 final, Brussels, 14 June 1985.
+
+[^market-18]: Some would argue the disagreement was inherent in the way the Treaties attempted to conceptualize the "market". See @Krarup2022Market [p. 686].
+
+There is perhaps no greater testament than Article 100A to the fact that the Delors Commission[^market-19] was more concerned with the political objective of advancing European integration [@Sandholtz1989Recasting, p. 96; @Jabko2006Playing; @Ross1995Jacques, p. 32] than legal purism, much to the annoyance of the likes of Pierre Pescatore.[^market-20] To begin with, the much more straightforward solution of simply amending Article 100 TEEC was rejected in the intergovernmental negotiations.[^market-21] Then, apart from using the new concept of an "internal market" -- while leaving the "common market" in Article 100 TEEC in place -- the birth of Article 100A(1) necessitated a plethora of ambiguously worded carve-outs and caveats [@Ehlermann1987Internal, p. 381; @Streit1995Economic, p. 19]. First, it was to only apply, similarly to Article 235 TEEC (352 TFEU) in a subsidiary manner, by way of exception where other provisions of the Treaty, in particular Article 100 TEEC, did not take precedence. At the same time, Article 100A was puzzlingly meant to be the go-to legal basis for implementing the internal market harmonization agenda envisaged by Article 8A. Second, harmonization concerning fiscal matters, free movement of persons and workers' rights was explicitly taken out of the scope of the new provision. These areas were considered politically too sensitive by Member States for majority voting [@Ehlermann1987Internal, p. 387]. Third, because the free market was no longer the only political game in town[^market-22] -- especially in light of the rise of environmental politics since the 1970s -- Member States were given leeway to retain national regulations subject to the conditions listed in Article 100A(4) (or 100A(5) on a provisional basis),[^market-23] even after the Commission was made to pay more attention to non-market policy objectives in its proposals (paragraph three).[^market-24] The particularly tortured paragraph four [@Flynn1987How] was exceptionally drafted by the European Council itself [@Ehlermann1987Internal, p. 389] to accommodate not only the Member States most opposed to the loss of the veto, notably the UK and Denmark [@Moravcsik1991Negotiating, p. 39; @Garrett1992International, p. 546; @Ehlermann1987Internal, p. 389], but also Germany.[^market-25]
+
+[^market-19]: According to Ross, Fligstein and Mara-Drita, Jacques Delors took the job of Commission president on the condition that at least one of three large projects to reinvigorate the EU took place: institutional reform, monetary union or the internal market programme. See @Ross1995Jacques and @Fligstein1996How.
+
+[^market-20]: Baquero Cruz noted Pescatore's willingness to err on the side of the purity of European law even in the face of the many political and practical obstacles to its realization. See @Baquerocruz2018Some.
+
+[^market-21]: See @Ehlermann1987Internal \[p. 381\]. According to Ehlermann, the French Socialist government was a staunch supporter of the Commission's initial proposal to amend Article 100 TEEC. The Commission President at the time, Jacques Delors, was a French Socialist who served in the government just a year before the Milan IGC opened in June 1985. See also @Moravcsik1991Negotiating [p. 39].
+
+[^market-22]: Not everyone welcomed the extension of an internal market competence to non-market objectives. The debate between neoliberals and the rest was real and particularly vigorous in Germany. See @Streit1995Economic \[p. 19\] and @Ehlermann1995Comment. It is therefore not surprising that Helmut Kohl was among those insisting on the derogation in Article 100A(4). See @Moravcsik1998Keynote [p. 23].
+
+[^market-23]: See also Article 100B introduced by SEA.
+
+[^market-24]: The Commission's ability to at once sell both free-marketeers and interventionists on the internal "market" was part of its integration strategy. See @Jabko2006Playing.
+
+[^market-25]: See @Moravcsik1998Keynote [p. 23]. Far from abandoning the Luxembourg Compromise in internal market matters, Article 100A(4) can be argued to have codified it, albeit in a less intergovernmental manner, involving the Commission and the Court. Nonetheless, invocation of (some) overriding national interests, subject to conditions, was given a Treaty basis, whereas the original 1966 Luxembourg Compromise had no legal standing (it was only written down in a press release). See chapter 6.
+
+Ultimately, the convoluted drafting, constructive ambiguity [@Jupille2007Contested, p. 303; @Jupille2006Legal, p. 17] and caveats were the "price to pay" for a reform of the legislative procedure for internal market harmonization in the presence of considerable preference heterogeneity among the Member States. As much as some actors attempted to channel the spirit of the 1950s,[^market-26] the era of "permissive consensus" was nearing its end as European integration was becoming increasingly politicized and contested [@Hooghe2009Postfunctionalist]. In return, the main achievement was the introduction of qualified majority decision-making in the Council, as well as more involvement of the European Parliament through the so-called "cooperation" procedure [@Crombez1996Legislative; @Earnshaw1995Cooperation].
+
+[^market-26]: The Dooge Committee, consisting of government representatives, was meant to follow in the footsteps of the Spaak Committee -- which prepared the Treaty of Rome -- and lay ground for what became the SEA Treaty reform. However, it could not reach consensus even on a relatively general negotiation programme, with Denmark and Greece insisting on the attachment of written reservations. Pierre Pescatore was once again dismayed at the "Spaak 2" moniker occasionally given to the Dooge Committee. See @Pescatore1987Some.
+
+Two additional constraints of Article 100 TEEC were relaxed in Article 100A: there was no longer a requirement for domestic measures to "directly affect" the common (internal) market to qualify for harmonization; and the choice of EU legal instrument was not limited to directives.[^market-27] As regards the first of these, it is perhaps a testament to the fickle ways of politics that in an attempt to place limits on the internal market competence, the ECJ effectively reintroduced the original wording through its case law. In the second judgment on a long-standing tobacco advertising dispute between Germany and the EU, the ECJ conditioned the use of Article 100A (Article 95 TEC) by finding that
+
+[^market-27]: Instead, the text of the first paragraph refers to "measures" which are generally accepted to comprise all types of EU law acts mentioned in what is today Article 288 TFEU.
+
+> differences between the laws, regulations or administrative provisions of the Member States \[must be\] such as to obstruct the fundamental freedoms and thus have a direct effect on the functioning of the internal market.[^market-28]
+
+[^market-28]: Case C-380/03 *Federal Republic of Germany v European Parliament and Council of the European Union* \[2006\] ECLI:EU:C:2006:772, para 37.
+
+Bringing back the notion of a "direct effect" on the internal market came in the wake of the Court already requesting in the first *Tobacco Advertising* ruling that distortions of competition resulting from disparate national laws must be "appreciable" before the EU can legislate on the basis of Article 100A.[^market-29] Weatherill criticized the use of such adjectives as ineffective in terms of restraining the remit of the internal market competence [@Weatherill2011Limits].
+
+[^market-29]: Tobacco Advertising case, 1998, para 109.
+
+Before continuing with the history of the internal market legal bases, I estimate the effect of the SEA on the use of Article 100 TEEC (Article 115 TFEU). For this purpose I leverage the so-called synthetic control method [@Abadie2003Economic; @Abadie2010Synthetic; @Abadie2015Comparative]. In essence, this method helps us explore in quantitative terms a hypothetical scenario in which an event -- in this case the entry into force of the SEA -- does not occur. Without going into the technical details, the key contribution of the method consists of constructing a "synthetic" (counterfactual) trend that we can compare with the actually observed trend. This synthetic trend is estimated from similar units that were not affected by the event of interest.[^market-30] In our case, we estimate a synthetic trend for how many times Article 115 TFEU would have been invoked as a legal basis were it not for the SEA (and its introduction of Article 114 TFEU). The synthetic trend is extrapolated from observing the use of other legal bases -- namely those that were not directly affected by the SEA, such as Article 43 TFEU (agriculture) -- in the same period.
+
+[^market-30]: In more statistical language, these units were not "treated".
+
+```{r intmarketlbsynth}
+#| label: fig-synth-115
+#| fig-cap: "Comparison of the observed and synthetic trend in the usage of the original internal market legal basis (today Article 115 TFEU) around the entry into force of the SEA. The y-axis shows the number of times the legal basis was (or would have been) used in a given year."
+
+panel_year_lbs_lisb <- lbs_lisbon_rows |>
+  mutate(lb = case_when(str_detect(lbs_lisbon, "E352") ~ "352",
+                        str_detect(lbs_lisbon, "E043") ~ "043",
+                        str_detect(lbs_lisbon, "E207") ~ "207",
+                        str_detect(lbs_lisbon, "E108") ~ "108",
+                        str_detect(lbs_lisbon, "E031") ~ "031",
+                        str_detect(lbs_lisbon, "E121") ~ "121",
+                        str_detect(lbs_lisbon, "E217") ~ "217",
+                        str_detect(lbs_lisbon, "E042") ~ "042",
+                        str_detect(lbs_lisbon, "E100") ~ "100",
+                        str_detect(lbs_lisbon, "E053") ~ "053",
+                        str_detect(lbs_lisbon, "E052") ~ "052",
+                        str_detect(lbs_lisbon, "E050") ~ "050",
+                        str_detect(lbs_lisbon, "E113") ~ "113",
+                        str_detect(lbs_lisbon, "E046") ~ "046",
+                        str_detect(lbs_lisbon, "E192") ~ "192",
+                        str_detect(lbs_lisbon, "E114") ~ "114",
+                        str_detect(lbs_lisbon, "E115") ~ "115",
+                        T ~ "Other")) |> 
+  count(lb, doc_year) |>
+  arrange(doc_year, lb)
+
+panel_year_lbs_lisb <- panel_year_lbs_lisb |>
+  right_join(expand(panel_year_lbs_lisb, doc_year, lb)) |>
+  replace_na(list(n = 0)) |>
+  arrange(doc_year, lb)
+
+library(tidysynth)
+
+lbs_synth <-
+
+  panel_year_lbs_lisb |>
+  filter(!lb %in% c("114", "031", "046","050","052","053","100"),
+         between(doc_year, 1975, 1993)) |>
+
+  synthetic_control(outcome = n,
+                    unit = lb,
+                    time = doc_year,
+                    i_unit = "115",
+                    i_time = 1987,
+                    generate_placebos = T
+                    ) |>
+
+  generate_predictor(time_window = 1975:1986,
+                     mean_n = mean(n, na.rm = TRUE),
+                     median_n = median(n, na.rm = TRUE),
+                     ) |>
+  generate_predictor(time_window = 1986,
+                     n_1986 = n) |>
+
+  generate_weights(optimization_method = "Nelder-Mead",
+                   optimization_window = 1980:1987,
+                   margin_ipop = .001,
+                   sigf_ipop = 3,
+                   bound_ipop = 1
+  ) |>
+
+  generate_control()
+
+synth115 <- grab_synthetic_control(lbs_synth)
+
+synth115 |>
+  rename(`Observed 115` = real_y,
+         `Synthetic 115` = synth_y) |> 
+  pivot_longer(cols = -time_unit, names_to = "trend", values_to = "nlbs") |> 
+  mutate(trend = factor(trend, levels = c("Synthetic 115","Observed 115"))) |> 
+  ggplot(aes(x = time_unit, y = nlbs, color = trend)) +
+  geom_line(aes(lty = trend), size = 1) +
+  geom_point(aes(shape = trend), size = 2) +
+  geom_vline(show.legend = FALSE,
+             xintercept = 1987,
+             lty = 2,
+             color = "grey10") +
+  ggplot2::annotate(geom = "text",
+           x = 1987+0.5,
+           y = Inf,
+           size = 3.3,
+           color = "grey10",
+           angle = -90,
+           hjust = 0,
+           label = "SEA") +
+  scale_color_grey(start = 0.82, end = 0.35) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("twodash", "solid")) +
+  scale_x_continuous(breaks = c(1975, 1978, 1981, 1984, 1987, 1990, 1993)) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.92, 0.93),
+        legend.text = element_text(size = 9))
+```
+
+@fig-synth-115 visualizes the temporal comparison between the synthetic Article 115 TFEU and how it was actually employed around the time of the SEA. We can very clearly see the transformative impact of the Treaty revision on the use of the original internal market legal basis. Whereas in 1986, before SEA entered into force, Article 115 TFEU was utilized as a legal basis `r synth115$real_y[synth115$time_unit==1986]` times, in 1988 the number was `r synth115$real_y[synth115$time_unit==1988]`. According to our synthetic estimate, we would have expected Article 115 TFEU to have been invoked `r round(sum(synth115$synth_y[synth115$time_unit %in% c(1988:1993)], na.rm = T), 0)` times between 1988 and 1993; the actual number was `r sum(synth115$real_y[synth115$time_unit %in% c(1988:1993)], na.rm = T)` times.[^market-31] Although the SEA revision did not alter a single word in Article 115 TFEU, its function as a legal basis was radically reduced almost overnight.
+
+[^market-31]: With the synthetic control method, it is important that the pre-event counterfactual trend roughly corresponds to the actually observed one. That is the case here.
+
+It would be quite the counterintuitive outcome if the SEA drastically decreased internal market harmonization. But that did not transpire, in spite of Article 115 TFEU being left by the wayside (at least for the time being). As shown in @fig-115v114, the EU more than made up for that decrease by immediately deploying Article 114 TFEU to adopt harmonization legislation. In part, this swift shift was due to 45 existing legislative proposals that were originally based on Article 115 TFEU being directly switched over to Article 114 TFEU, as evidenced in Commission records.[^market-32]
+
+[^market-32]: Commission of European Communities, 'Survey of proposals pending before the Council on 30 June 1987 for which the entry into force of the Single European Act involves a change of legal basis and/or procedure', COM/87/393 final, 7 August 1987, Brussels.
+
+```{r intmarketlbsdesc}
+#| label: fig-115v114
+#| fig-cap: "Number of times Articles 114 and 115 TFEU were invoked each year in the adoption of EU legislation."
+
+# plot
+panel_year_lbs_lisb |> 
+  filter((lb == "114" & doc_year > 1986) | (lb == "115" & doc_year > 1957)) |> 
+  ggplot(aes(x = doc_year, y = n, color = lb)) +
+  geom_line(aes(lty = lb), size = 0.8) +
+  geom_point(aes(shape = lb), size = 1.2) +
+  annotate_treaties("year") +
+  scale_color_grey(end = 0.82, start = 0.35) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_x_continuous(breaks = c(1960,1970,1980,1990,2000,2010,2020),
+                     limits = c(NA, 2026)) +
+  scale_linetype_manual(values = c("solid", "twodash")) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.98, 0.94),
+        legend.text = element_text(size = 9))
+
+panel_year_type_lbs_lisb <- lbs_lisbon_rows |>
+  mutate(lb = case_when(str_detect(lbs_lisbon, "E352") ~ "352",
+                        str_detect(lbs_lisbon, "E114") ~ "114",
+                        str_detect(lbs_lisbon, "E115") ~ "115",
+                        T ~ "Other")) |>
+  count(lb, doc_type, doc_year) |>
+  arrange(doc_year, lb, doc_type)
+
+panel_year_type_lbs_lisb <- panel_year_type_lbs_lisb |>
+  right_join(expand(panel_year_type_lbs_lisb, doc_year, doc_type, lb)) |>
+  replace_na(list(n = 0)) |>
+  arrange(doc_year, lb)
+
+doc_type_perc114 <- panel_year_type_lbs_lisb |>
+  filter(lb == "114", doc_year > 1986, doc_type != "Recommendation") |> 
+  group_by(doc_year) |> 
+  mutate(perc = round(n/sum(n)*100)) |> 
+  ungroup() |> 
+  select(-n,-lb) |> 
+  pivot_wider(names_from = doc_type, values_from = perc)
+
+regs114perc1988 <- round(mean(doc_type_perc114$Regulation[doc_type_perc114$doc_year %in% c(1988:1993)]))
+decs114perc1988 <- round(mean(doc_type_perc114$Decision[doc_type_perc114$doc_year %in% c(1988:1993)]))
+regs114perc2009 <- round(mean(doc_type_perc114$Regulation[doc_type_perc114$doc_year > 2008]))
+decs114perc2009 <- round(mean(doc_type_perc114$Decision[doc_type_perc114$doc_year > 2008]))
+```
+
+The immediate, complete and permanent substitution of Article 115 for Article 114 TFEU from 1988 onwards is on the one hand a logical consequence of the possibilities afforded by QMV in the Council and, on the other hand, a somewhat baffling outcome given how much time and political capital was invested into constraining and distinguishing the scope of Article 114 TFEU during the SEA negotiations. There are too many possible reasons to explore in detail why the legislative practice did not reflect the negotiation disagreement over Article 114 TFEU, but perhaps most importantly the Commission and a qualified majority of the Member States were now able to override a minority of dissenters, something that was not possible in the unanimity-requiring Treaty negotiations. This episode in any case highlights how the interaction between "constitutional" (Treaty-making) and "normal" (legislative) politics [@Farrell2007Introduction; @Jupille2004Procedural] can often yield unexpected results.[^market-33]
+
+[^market-33]: In a similar vein, see @Tsebelis1998History. Tsebelis discusses the extent to which Member States, the Commission and Parliament were aware of the practical effects of the so-called "conditional" agenda-setting power of the Commission, that is Treaty provisions -- notably Article 149 TEEC -- allowing the Council to amend proposals only by unanimity (where they could be adopted by QMV). See also @Hallstein1962United [p. 36].
+
+Moreover, the legislator made use of their new-found ability to use legal instruments other than directives. Recall that Article 100 TEEC constrained the choice of legal instrument to directives,[^market-34] so by definition Member States were afforded some room for manoeuvre when it came to internal market harmonization. Between 1988 and 1993, regulations formed `r regs114perc1988` % and decisions `r decs114perc1988` % of acts adopted on the basis of Article 114 TFEU (the rest being directives). But the domination of directives for internal market harmonization declined further. Since 2009, the average share of regulations stands at `r regs114perc2009` % and decisions `r decs114perc2009` % for Article 114 TFEU legislation.
+
+[^market-34]: Though we should note that on one occasion, Article 100 TEEC was used to support -- in clear contradiction of its wording -- a decision concluding an international agreement. See Council Decision 78/923/EEC of 19 June 1978 concerning the conclusion of the European Convention for the protection of animals kept for farming purposes.
+
+As successful as the introduction of Article 114 TFEU was, @fig-115v114 reveals also the rapid decline in internal market legislation in 1993 when the Treaty of Maastricht entered into force. The only change to the legal basis on this occasion was switching out the cooperation procedure for the newly introduced codecision procedure, but this was a relatively minor shift in practical terms. Article 115 TFEU also underwent a slight adjustment in that the Parliament and the Economic and Social Committee now had to be consulted on all legislation under this legal basis, regardless of whether Member States needed to amend their national laws to comply with a harmonization directive. This change was relatively inconsequential, since the Commission and the Council already allowed for more consultation to take place than prescribed by the Treaties. Most critically, the Maastricht Treaty did not do away with the unanimity requirement in Article 115 TFEU, nor did it address the common/internal market discrepancy brought about by the SEA.
+
+The clue to the drastic decrease in internal market harmonization lies in a different SEA provision. Article 8A set 31 December 1992 as the deadline for the internal market agenda. This deadline was inspired by a similar approach of the Rome Treaty towards establishing a customs union and common market, and more generally the idea that without time pressure, incentives to delay harmonization would be too great.[^market-35] It worked -- by 1994 the vast majority of the internal market legislative agenda set out in the 1985 Commission White Paper was adopted by the Council and the Parliament. This legislative bonanza remains to this day a largely unparalleled feat of concerted EU law-making action.
+
+[^market-35]: At the same time, it is difficult to imagine how the deadline could be practically enforced if missed. Article 7a contained less detail about the process of achieving its objective than Article 8 TEEC and yet even the Treaty of Rome arguably fell short of creating a common market (which largely motivated the addition of Article 7a in the first place).
+
+While the procedural move to QMV under Article 100A made it easier to pass legislation, the drop in harmonization in 1994 shows that in itself the new procedure was not a sufficient condition for increased legislative activity. The political commitment -- formalized in Article 8A which became subsequently Article 7A -- to relatively swiftly implement the internal market agenda was at least as important.[^market-36] The Commission, while driving the agenda, recognized the temporal limits of the political commitment.[^market-37] We can see this manifest empirically in a decrease in the transmission of new proposals based on Article 100A towards the end of the internal market window. Whereas in 1990 and 1991 the Commission published in total `r sum(proposals114$n[proposals114$doc_year %in% c(1990:1991)])` new proposals, in 1993 and 1994 it was only `r sum(proposals114$n[proposals114$doc_year %in% c(1993:1994)])`.
+
+[^market-36]: A declaration attached to SEA stated expressly that "\[t\]he Conference wishes by means of the provisions in Article 8 A to express its firm political will to take before 1 January 1993 the decisions necessary to complete the internal market defined in those provisions, and more particularly the decisions necessary to implement the Commission's programme described in the White Paper on the Internal Market".
+
+[^market-37]: Although it should be noted that a declaration appended to SEA also stated that "\[s\]etting the date of 31 December 1992 does not create an automatic legal effect".
+
+## Internal market unlimited
+
+That is unlikely to be the full story, however. Another factor that dampened the initial enthusiasm around Article 100A was the growing perception that the reach of this provision was becoming too encompassing, especially in an atmosphere of growing politicization of EU integration.[^market-38] Procedural differentiation that began with the SEA and included the empowerment of the Parliament jump-started inter-institutional court disputes regarding the choice of legal basis. Eight cases raising the actual or potential use of Article 100A as legal basis were lodged before the ECJ between 1988 and 1995. It was the best known and most consequential of these that raised most alarm among the Member States. In *Titanium Dioxide*,[^market-39] the Court found that a waste directive should have been based on Article 100A instead of Article 130S, the environmental legal basis requiring unanimity in the Council. This was a major victory for the Commission, which initiated the legal challenge, and the Parliament whose role under Article 130S before Maastricht was restricted to that of consultation.
+
+[^market-38]: See @Hooghe2009Postfunctionalist.
+
+[^market-39]: Case C-300/89 *Commission of the European Communities v Council of the European Communities (Titanium Dioxide)* \[1991\] ECLI:EU:C:1991:244.
+
+In addition to a vague reference to the need to protect democratic participation,[^market-40] the Court justified a generous reading of Article 100A in *Titanium Dioxide* on the ground that environmental objectives (Article 130R) could have been validly pursued on this legal basis rather than the specific legal basis created therefor by SEA (Article 130S).[^market-41] On the one hand, the Court pointed to the third paragraph of Article 100A which stipulated that the Commission "in its proposals envisaged in paragraph 1 concerning health, safety, environmental protection and consumer protection, will take as a base a high level of protection".[^market-42] On the other hand, the Court conveniently "forgot" to mention the subsidiary nature of Article 100A which opens with "by way of derogation from Article 100 and save where otherwise provided in this Treaty". This *lex specialis* principle was thus expressly built into Article 100A and raised in *Titanium Dioxide* by the defending Council, but the Court chose to ignore the argument [@Wachsmann1993Case].
+
+[^market-40]: The so-called 'democratic deficit' of the EU and the role of the European Parliament in law-making were a hot topic in the 1990s. See @Andersen1996European. The ECJ, with its penchant for European federalism and teleological interpretation, must have been interested in testing the limits of the argument that direct democratic representation through the Parliament should take precedence over the arcane system of competences instituted by the Member States in the Treaties.
+
+[^market-41]: In the view of one Council Legal Service official, the Council lost the case because it did not change the predominantly internal market framing of the law to an environmental one. See @Jupille2004Procedural [p. 145].
+
+[^market-42]: It is more broadly interesting that the third paragraph of the internal market competence -- whose purpose was substantive rather than procedural -- came to be regularly employed as a more or less overt justification for why a measure could be based on Article 114 TFEU, which was implicitly to the detriment of a sectoral legal basis (such as on the environment or health) with a more stringent legislative procedure. For just one such example, see the Commission's proposal for a Directive of the European Parliament and of the Council on the approximation of the laws, regulations and administrative provisions of the Member States relating to the advertising and sponsorship of tobacco products, 31 May 2001, COM/2001/0283 final.
+
+Most legal commentators appreciated the gravity of the Court's ruling [@Robinson1992Legal; @Bradley1992Larret; @Sadeleer1993La; @Wyatt1993European, p. 371]. Barnard questioned the ECJ's disregard for the *lex specialis* component of Article 100A and asked "how much further is \[it\] willing to go?" [@Barnard1991Where]. Even more robustly, Crosby found it "disconcerting" that the Court acted on what he perceived were its own procedural preferences and concluded that "insufficient respect is being paid to the rule of law" and that "Article 100a is being misused" [@Crosby1991single]. Barents saw the judgement as undermining the principle of conferred powers and a first step towards a general EU competence centred around the concept of the internal market [@Barents1993Internal].
+
+A ruling like *Titanium Dioxide* poses an interesting empirical question. On the one hand, an expansive interpretation -- in this case of Article 114 TFEU -- should make it easier to fit more measures under this legal basis. On the other hand, the "Masters of the Treaties" (Member States) might find the ECJ's assertiveness antagonising and refuse to play along. After all, the EU has no way of compelling the Member States to adopt, vote on or even just consider the Commission's proposals.[^market-43] If the former hypothesized effect prevails over the latter in legislative practice -- as one might assume given the rarity of legislative overrides [@Larsson2021Political] -- we would expect to see the EU adopt more laws on the "treated"[^market-44] legal basis and vice versa in the aftermath of the ruling in question.
+
+[^market-43]: We can think of the Member States' ability to procrastinate on EU laws as a sort of unlimited right of filibuster.
+
+[^market-44]: By "treated" I mean that the legal basis received an expansive interpretation from the ECJ.
+
+I investigate this hypothesis using again the synthetic control method. Whereas the hypothesis leads us to expect *Titanium Dioxide* to have had a positive effect on the number of acts adopted on Article 114 TFEU,[^market-45] we should expect the opposite effect following the 1993 judgement on Council Directive 91/156/EEC on waste[^market-46] where the ECJ backtracked on the expansive interpretation in *Titanium Dioxide*. In the *Waste Directive* case,[^market-47] the Council was again defending its choice of Article 130S and the unanimity requirement, while the Commission and the EP argued for Article 100A and the cooperation procedure. Despite being substantively very similar to the *Titanium Dioxide* -- both cases concerned directives about waste and a conflict between the same legal bases -- the ECJ and even the same judge-rapporteur[^market-48] reached the opposite conclusions in the two cases.[^market-49] The Court found in *Waste Directive* that Article 100A is not appropriate as a legal basis where the measure "has only the incidental effect of harmonizing market conditions within the Community".[^market-50] This interpretation reduced the scope of Article 114 TFEU and therefore we would expect it to have a negative effect on the adoption rate of legislation relying on this legal basis.
+
+[^market-45]: See also @Somsen1992Case. Somsen speculated in the aftermath of *Titanium Dioxide* that extended recourse to Article 100A "may lead to an improvement in the rate of adoption and quality of Community environmental directives".
+
+[^market-46]: For drafting history see @Jupille2004Procedural [p. 153].
+
+[^market-47]: Case C-155/91 *Commission of the European Communities v Council of the European Communities* \[1993\] ECLI:EU:C:1993:98.
+
+[^market-48]: Manfred Zuleeg was the judge-rapporteur in both cases. Interestingly, his nominating country, Germany, was deemed to have been dissatisfied with some of his positions contravening the policy preferences of the Kohl government and his mandate was not renewed. See @Baudenbacher2019Judicial [p. 390].
+
+[^market-49]: See @Barents1993Internal. See also @Wachsmann1993Case.
+
+[^market-50]: The judgement in the *Waste Directive* case was subsequently confirmed in case C-187/93. See @Geradin1993legal.
+
+```{r titaniumdioxidesynth}
+#| label: fig-114synth-dioxide
+#| fig-cap: "Comparison of the observed and synthetic trend in the usage of the QMV internal market legal basis (today Article 114 TFEU) in light of early ECJ case law concerning its scope. The y-axis shows the number of times the legal basis was (or would have been) used in a given year."
+
+lbs_synth <-
+
+  panel_year_lbs_lisb |>
+  filter(between(doc_year, 1988, 1997)) |>
+
+  synthetic_control(outcome = n,
+                    unit = lb,
+                    time = doc_year,
+                    i_unit = "114",
+                    i_time = 1991,
+                    generate_placebos = T
+                    ) |>
+
+  generate_predictor(time_window = 1988:1997,
+                     mean_n = mean(n, na.rm = TRUE),
+                     median_n = median(n, na.rm = TRUE),
+                     ) |>
+  generate_predictor(time_window = 1990,
+                     n_1990 = n) |>
+
+  generate_weights(optimization_method = "Nelder-Mead",
+                   optimization_window = 1988:1991,
+                   margin_ipop = .001,
+                   sigf_ipop = 3,
+                   bound_ipop = 1
+  ) |>
+
+  generate_control()
+
+synth114_titanium <- grab_synthetic_control(lbs_synth) |>
+  mutate(pct_change = round(real_y/synth_y * 100 - 100, 0))
+
+synth114_titanium |>
+  rename(`Observed 114` = real_y,
+         `Synthetic 114` = synth_y) |> 
+  pivot_longer(cols = c(-time_unit,-pct_change), names_to = "trend", values_to = "nlbs") |> 
+  mutate(trend = factor(trend, levels = c("Synthetic 114","Observed 114"))) |> 
+  ggplot(aes(x = time_unit, y = nlbs, color = trend)) +
+  geom_line(aes(lty = trend), size = 1) +
+  geom_point(aes(shape = trend), size = 2) +
+  geom_vline(xintercept = c(1991,1993), lty = 2, color = "grey10") +
+  ggplot2::annotate(geom = "text",
+           x = 1991-0.19,
+           y = 0,
+           size = 3.3,
+           color = "grey10",
+           angle = 90,
+           hjust = 0,
+           fontface = "italic",
+           label = "Titanium Dioxide") +
+  ggplot2::annotate(geom = "text",
+           x = 1993-0.19,
+           y = 0,
+           size = 3.3,
+           color = "grey10",
+           angle = 90,
+           hjust = 0,
+           fontface = "italic",
+           label = "Waste Directive") +
+  scale_color_grey(start = 0.82, end = 0.35) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("twodash", "solid")) +
+  scale_x_continuous(breaks = c(1988:1997)) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL,
+       fill = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.92, 0.93),
+        legend.text = element_text(size = 9))
+```
+
+The comparison between the observed and synthetic (counterfactual) use of Article 114 TFEU around the time of the *Titanium Dioxide* and *Waste Directive* rulings is consonant with the hypothesis that ECJ rulings enlarging (constraining) the scope of a legal basis increase (reduce) legislative output relying on the treated competence. In the wake of *Titanium Dioxide*, which made it easier to include environmental issues under Article 100A, the adoption rate of internal market harmonization measures went up -- by `r synth114_titanium$pct_change[synth114_titanium$time_unit==1992]`% compared to the counterfactual in 1992 and `r synth114_titanium$pct_change[synth114_titanium$time_unit==1993]`% in 1993. Conversely, in the two years following the *Waste Directive* judgement, which insisted on a sufficient amount of internal market substance in the legislation to justify relying on Article 100A, the use of this competence decreased substantially. The usage of Article 100A was `r synth114_titanium$pct_change[synth114_titanium$time_unit==1994]`% of the counterfactual in 1994 and `r synth114_titanium$pct_change[synth114_titanium$time_unit==1995]`% in 1995.
+
+Nonetheless, we should see these changes in legislative output in the previously outlined context, namely the conclusion of the internal market agenda in 1993 and increasing politicization of European integration around the Maastricht Treaty. Assuming the ECJ is mindful of the political temperature among the other institutions -- in particular the Council [@Ovadek2021Supranationalism; @Larsson2016Judicial] -- these political drivers of legislative output would have been at least partially accounted for in the Court's backtracking on Article 100A in the first place. Moreover, the Maastricht Treaty introduced the cooperation procedure for the environmental legal basis, thus removing the procedural incentive to use the internal market legal basis.[^market-51] In practice, data on adopted legislation in the period 1992 -- 1995 reveals that any substitution effect resulting from this procedural change was negligible,[^market-52] suggesting other considerations played a more important role.
+
+[^market-51]: The impending Maastricht change led Jupille to suggest the Court's backtracking judgement in *Waste Directive* was a "clever sop" thrown to the Member States, as the difference between the internal market and environmental legal bases would no longer be procedurally relevant. See @Jupille2004Procedural [p. 153]. Somsen argued the ECJ was anticipating the procedural change already in *Titanium Dioxide*. See @Somsen1992Case.
+
+[^market-52]: Ten acts based on what is today Article 192 TFEU were adopted in 1994, but only one the following year. Meanwhile, the use of Article 114 TFEU dropped from 38 acts in 1993 to seven and two in 1994 and 1995 respectively.
+
+Successful though as it may have been,[^market-53] the 1985-1993 harmonization push did not lead to the "completion" -- a highly elusive goal to begin with [@Howarth2010Ever] -- of the internal market. In 1996-97, the Commission developed, with the Member States' endorsement and complementary to work on the Economic and Monetary Union, an action plan[^market-54] to further improve the functioning of what increasingly came to be referred to as, in yet another linguistic turn, the "single" market [@Mortelmans1998Common]. A deadline was once again imposed -- 1 January 1999 -- but unlike with the SEA, neither the terminology nor the date was reflected in the Amsterdam Treaty.
+
+[^market-53]: There is some empirical evidence that the internal market agenda increased competition and firms' productivity through the removal of non-tariff barriers, though integration in the markets for services was much weaker. See @Bottasso2001Market and @Badinger2007Has.
+
+[^market-54]: The four priority areas identified were, paraphrasing: enforcement and effectiveness of rules, tax-related market distortions, sectoral barriers, labour mobility and consumer rights.
+
+Apart from replacing the cooperation procedure with the codecision procedure, the most consequential amendments to what became after renumbering Article 95 TEC (from here on simply Article 114 TFEU) concerned the ability of Member States to individually derogate from internal market harmonization.[^market-55] To begin with, the scope of the derogation in Article 114(4) TFEU was extended from only acts adopted by the Council by QMV to any harmonization measure adopted by the Council or the Commission. Given that the legal basis of Article 114(1) TFEU refers to adoption by codecision -- where the Commission does not adopt acts -- the implication of this redrafting was that Member States could now also derogate (subject to the same conditions) from implementing and delegated acts and regardless of the voting rule.
+
+[^market-55]: See @Dougan2000Minimum [p. 870]. Although it is noteworthy that the ECJ rejected an attempt to attribute Member States requests to derogate from harmonization a suspensive effect. See Case C-319/97 Criminal proceedings against Antoine Kortas.
+
+In addition, a new ground for derogation was established around the idea of "new scientific evidence" and "a problem specific to \[a\] Member State":
+
+> 5.  Moreover, without prejudice to paragraph 4, if, after the adoption by the Council or by the Commission of a harmonisation measure, a Member State deems it necessary to introduce national provisions based on new scientific evidence relating to the protection of the environment or the working environment on grounds of a problem specific to that Member State arising after the adoption of the harmonisation measure, it shall notify the Commission of the envisaged provisions as well as the grounds for introducing them.
+
+The revision of the derogation provisions did not arise from extensive negative experience of the Member States -- it was only triggered twice between 1987 and 1994.[^market-56] While it could be argued that the non-use of the derogation in Article 114 TFEU is evidence of the shortcomings of an otherwise desired or necessary source of national discretion, the more likely interpretation is that the expansion of the derogation in the Amsterdam Treaty was merely a further expression of some governments' -- including Germany's -- jitters around the possibility of domestic regulatory standards being eroded through EU market integration [@Moravcsik1998Keynote, p. 23; @Hug2002View, p. 459], which was already present during SEA.[^market-57] But in contrast to SEA, there was no corresponding procedural trade-off that would have made the adoption of new EU legislation easier, as was the case with the introduction of QMV. The derogation provisions in paragraphs four and five of Article 114 TFEU led in total to the adoption of 39 Commission decisions between 1994 and 2023. The summary of the decisions in @tbl-derogations shows that the derogation procedure has been mainly used by a handful of countries and that the Commission has been mostly sympathetic to their requests. While it is true that the countries that pushed most for the expansion of the derogations in Treaty negotiations -- notably Germany and Denmark -- have also invoked them the most, the addition of paragraph five has not been much of a success in observable terms. The Commission has so far rejected almost all requests based on Article 114(5) TFEU, which likely reinforced countries' preference for paragraph four.
+
+[^market-56]: Both derogation requests, the first introduced by Germany in 1991 and the second by Denmark in 1992, concerned the prohibition of pentachlorophenol on health grounds. Both were accepted by the Commission, even though in the case of Denmark an infringement procedure was originally initiated. See Commission Decisions 94/783/EC and 96/211/EC.
+
+[^market-57]: And in theory, the mere existence of a differentiating provision institutionalizing the possibility of national derogation could have a deterrent effect on the (ab)use of the internal market competence.
+
+```{r derogations114}
+#| label: tbl-derogations
+#| tbl-cap: Commission decisions on derogation requests under paragraphs four and five of Article 114 TFEU and predecessors by notifying country.
+
+library(modelsummary)
+
+derogations114 <- readxl::read_excel(here::here("data/manual/commission-derogations-114.xlsx")) |>
+  filter(!is.na(accepted))
+
+derogs_low_cntry <- count(derogations114, country) |>
+  filter(n < 3)
+
+derogations114 |>
+  mutate(country = ifelse(country %in% derogs_low_cntry$country, "Other", country),
+         accepted = ifelse(accepted == 1, "accepted", "rejected")) |> 
+  mutate(country = fct_infreq(country),
+         country = fct_relevel(country, "Other", after = Inf)) |> 
+  modelsummary::datasummary(
+    formula = country + 1 ~ paragraph * accepted * N + 1 * (N + Percent()),
+    sparse_header = TRUE
+  )
+```
+
+The changes introduced to Article 114 TFEU in the Amsterdam Treaty turned out to be the last significant amendment of this legal basis. The negotiation of the Treaty of Nice, despite picking up the unfinished business from the Amsterdam agenda, left the new wording untouched. That this was a satisfactory long-term equilibrium for the Member States was further confirmed by the Lisbon Treaty[^market-58] whose only innovation was to remove Article 114 TFEU from underneath the hierarchy of Article 115 TFEU by deleting from the first sentence "\[b\]y way of derogation from Article \[115\] \[...\]".[^market-59] As we have already seen in @fig-115v114, the symbolic reordering of the legal bases would merely reflect what came true in practice as soon as Article 114 TFEU entered the fold with the SEA -- that the QMV legal basis permanently displaced the original internal market legal basis.
+
+[^market-58]: The unratified Treaty establishing a Constitution for Europe, namely Article III-172, also confirmed the Amsterdam wording of the internal market legal basis, despite the introduction of a new terminology of European law.
+
+[^market-59]: The symbolism was reinforced by the renumbering of the QMV internal market legal basis ahead (Article 95 TEC became Article 114 TFEU) of the unanimity legal basis (Article 94 TEC became Article 115 TFEU).
+
+Speaking of Article 115 TFEU, the Lisbon Treaty finally put an end to the coexistence of the terms "common" and "internal" market in the two legal bases. In addition to Article 115 TFEU now applying to the "internal" market, a subjugating clause was inserted at its beginning: "Without prejudice to Article 114 \[...\]". That was as much simplification of the internal market competences as the Treaty-makers could muster so far. The continued existence of Article 115 TFEU can be credibly defended -- despite the different wording of its substantive scope from Article 114 TFEU, which, however, seems to have no practical consequence [@Kellerbauer2019EU, p. 1257] -- only on the ground of the carve-out in Article 114(2) TFEU which precludes the adoption of harmonizing measures relating to "fiscal provisions", "free movement of persons" and "the rights and interests of employed persons".[^market-60]
+
+[^market-60]: Though it would have been more straightforward for Article 114(2) TFEU to simply say that these areas follow a procedure requiring unanimity in the Council, and that only directives can be adopted than maintaining both Articles 114 and 115 TFEU.
+
+```{r simtab114}
+#| label: tbl-sim-114
+#| tbl-cap: "Similarity of internal market legal bases to previous Treaty iterations."
+#| tbl-cap-location: bottom
+
+source(here::here("code/treaties-arts-textsim.R"))
+
+simtab115 <- make_treaty_sim_tab(celex_regex = "(57|92)E100(?=[_])|(97|02)E09[4]|08E11[5]",
+                                 celex_label = "12008E115",
+                                 start = "Rome")
+
+simtab114 <- make_treaty_sim_tab(celex_regex = "(57|92)E100(?=[A])|(97|02)E09[5]|08E11[4]",
+                                 celex_label = "12008E114",
+                                 start = "SEA")
+
+bind_rows(simtab115, simtab114) |>
+  select(-Policy) |> 
+  rename(` ` = Article) |> 
+  style_treaty_sim_tab()
+```
+
+@tbl-sim-114 shows the similarity of the two internal market legal bases, as they changed between Treaty revisions. Although this simple measure is not sufficient to fully replace a careful reading and manual comparison of Treaty provisions, it helps us keep an overview of the evolution of legal bases through Treaty amendments and highlight moments where potentially significant departures in the Treaty text occurred. In the case of the internal market competences, we can clearly see that the only significant change to Article 114 TFEU was occasioned by the Amsterdam Treaty, while relatively minor amendments to Article 115 TFEU were introduced by the Maastricht and Lisbon Treaties.
+
+## Appreciable distortions
+
+Although the Treaty text of Article 114 TFEU changed little past the entry into force of the Amsterdam Treaty, doctrinal scholars identified the influence of the ECJ's ruling in *Tobacco Advertising* as a pivotal development in the interpretation of the internal market legal basis [@Hervey2001Community; @Usher2001Case; @Howells2002Federalism; @Weatherill2002Commissions]. The case concerned a German challenge of a near total ban on advertising and sponsorship of tobacco products enacted by Directive 98/43/EC on the basis of internal market legal bases, chiefly Article 114 TFEU.[^market-61] The internal market legal basis deprived Germany of a veto and was argued to have circumvented the prohibition on health policy harmonization in Article 152(4) TEC. Moreover, cross-border trade in tobacco advertising was minimal, raising the question whether it was legitimate for the EU to take recourse to harmonization of almost purely domestic activities, whatever the intrinsic merits of the underlying policy objective [@Hervey2001Smoke; @Crosby2002New].
+
+[^market-61]: The Directive was controversial and took six years to agree. Weiler used the example of Directive 98/43/EC to illustrate the difficulty of choosing from among several potentially suitable legal bases, and the question of which legal basis was appropriate featured prominently in the negotiations. See @Weiler1997Division and @Nicola2005Constitutionalizing.
+
+In October 2000, the ECJ, somewhat surprisingly, annulled the directive. The Court expressly rejected the notion that Article 114 TFEU became "unlimited" [@Barents1993Internal]:
+
+> 83\. \[...\] To construe \[Article 114 TFEU\] as meaning that it vests in the Community legislature a general power to regulate the internal market would not only be contrary to the express wording of the provisions cited above but would also be incompatible with the principle \[...\] that the powers of the Community are limited to those specifically conferred on it.
+
+The Court thus responded to long-standing concerns around the intrusion of the internal market competence into other policy domains [@Close1978Harmonisation] by imposing additional requirements on the use of Article 114 TFEU. Where this legal basis was intended to be exercised to prevent future obstacles in the internal market, the EU legislator was to ensure that "the emergence of such obstacles is likely" and that the measure is "designed to prevent them" (para 86).[^market-62] More importantly, if the harmonization purports to eliminate distortion of competition, the distortion should be "appreciable" (para 106).[^market-63] Although we can find legal discussion of whether trade obstacles should be a precondition for recourse to internal market harmonization as early as the 1970s [@Vogelaar1975Approximation], it took the ECJ another 25 years to explicitly address this subject in a ruling.
+
+[^market-62]: On the first point, the ECJ could point to its judgement in case C-350/92 *Spain v Council* where the fact that harmonization of medicinal certification could prevent "likely" obstacles to free movement was deemed an appropriate justification for the measure (para 35).
+
+[^market-63]: These themes were not completely new but the Court took a clearer position on them in *Tobacco Advertising* than at any point before. In the *Waste Directive* case the ECJ pointed out the "incidental" harmonizing effect of the legislation, which was employed as a justification for the non-use of Article 114 TFEU. See @Geradin1993legal [p. 424].
+
+The Court's ruling defied expectations in two ways. First, the ECJ leans traditionally federalist and seemingly constraining one of the most important EU competences is ideologically incongruous. Second, the Court tends to side with the majority, but in this case it ruled in favour of the solitary plaintiff, Germany, against a broad coalition of the Commission, the Parliament, the Council and several Member States (see chapter 9). At the same time, the constraining effect of the ruling should not be overstated. The Court left the door open for the adoption of a similar harmonizing measure on the basis of Article 114 TFEU in the future, provided that it was better justified.[^market-64]
+
+[^market-64]: A modified tobacco-advertising measure was in fact promptly re-adopted. See Directive 2003/33/EC of the European Parliament and of the Council of 26 May 2003 on the approximation of the laws, regulations and administrative provisions of the Member States relating to the advertising and sponsorship of tobacco products \[2003\] OJ L152/16. Germany challenged also the new measure, but, despite the second case being to some extent a replay of the first, the Court rejected Germany's action the second time around. See case C-380/03 *Federal Republic of Germany v European Parliament and Council of the European Union* \[2006\] ECLI:EU:C:2006:772.
+
+Still, in view of preceding case law, the tenor of *Tobacco Advertising* had more in common with the doveish approach in the *Waste Directive* ruling than the more hawkish *Titanium Dioxide*. But what, if any, was its impact on legislative output? We have previously seen that the legislative trend in the use of Article 114 TFEU appeared to respond to the direction of the Court's interpretation (increase following *Titanium Dioxide*, decrease following *Waste Directive*), which should lead us to expect the additional requirements laid down in *Tobacco Advertising* to inhibit the adoption of internal market measures.
+
+```{r tobaccoadvsynth}
+#| label: fig-114synth-tobacco
+#| fig-cap: "Comparison of the observed and synthetic trend in the usage of the QMV internal market legal basis (today Article 114 TFEU) in light of the ECJ’s ruling in Tobacco Advertising. The y-axis shows the number of times the legal basis was (or would have been) used in a given year."
+
+# synthetic control method
+# model object
+lbs_synth <-
+
+  panel_year_lbs_lisb |>
+  filter(between(doc_year, 1997, 2003)) |>
+
+  synthetic_control(outcome = n,
+                    unit = lb,
+                    time = doc_year,
+                    i_unit = "114",
+                    i_time = 2000,
+                    generate_placebos = T
+                    ) |>
+
+  generate_predictor(time_window = 1997:2003,
+                     mean_n = mean(n, na.rm = TRUE),
+                     median_n = median(n, na.rm = TRUE),
+                     ) |>
+  generate_predictor(time_window = 1999,
+                     n_1999 = n) |>
+
+  generate_weights(optimization_method = "Nelder-Mead",
+                   optimization_window = 1997:1999,
+                   margin_ipop = .001,
+                   sigf_ipop = 3,
+                   bound_ipop = 1
+  ) |>
+
+  generate_control()
+
+synth114_tobacco <- grab_synthetic_control(lbs_synth) |>
+  mutate(pct_change = round(real_y/synth_y * 100 - 100, 0))
+
+synth114_tobacco |>
+  rename(`Observed 114` = real_y,
+         `Synthetic 114` = synth_y) |> 
+  pivot_longer(cols = c(-time_unit,-pct_change), names_to = "trend", values_to = "nlbs") |> 
+  mutate(trend = factor(trend, levels = c("Synthetic 114","Observed 114"))) |> 
+  ggplot(aes(x = time_unit, y = nlbs, color = trend)) +
+  geom_line(aes(lty = trend), size = 1) +
+  geom_point(aes(shape = trend), size = 2) +
+  geom_vline(xintercept = c(2000), lty = 2, color = "grey10") +
+  ggplot2::annotate(geom = "text",
+           x = 2000-0.11,
+           y = 0,
+           size = 3.3,
+           color = "grey10",
+           angle = 90,
+           hjust = 0,
+           fontface = "italic",
+           label = "Tobacco Advertising") +
+  scale_color_grey(start = 0.82, end = 0.35) +
+  scale_shape_manual(values = c(19, 15)) +
+  scale_linetype_manual(values = c("twodash", "solid")) +
+  scale_x_continuous(breaks = c(1997:2003)) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL,
+       fill = NULL) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.80, 0.95),
+        legend.text = element_text(size = 9))
+```
+
+Contrary to our expectation, @fig-114synth-tobacco shows that the rate of adoption of Article 114 TFEU following the *Tobacco Advertising* ruling increased rather than decreased, both in absolute terms and relative to a synthetic counterfactual. There are at least two possible explanations for this. First and most obviously, it is possible that the additional motivation required by the Court for harmonization measures posed in practice little difficulty for the legislator to satisfy. It took the Commission only seven months following the annulment of the original law to propose an amended version of the advertising ban that would pass the ECJ's criteria.[^market-65] Alternatively, a possible constraining effect of *Tobacco Advertising* was counterbalanced (and outweighed) by some other, difficult-to-observe positive effect on legislative output, such as increased willingness of the political actors to further harmonize the internal market in this period.
+
+[^market-65]: See Case C-380/03 *Federal Republic of Germany v European Parliament and Council of the European Union* \[2006\] ECLI:EU:C:2006:772.
+
+The fluctuation in the use of Article 114 TFEU in the years since does not reveal any obvious patterns or impacts of Treaty reforms in the 2000s. As shown again in @fig-114trend-2001, the highest number of internal market measures adopted in any one year was recorded in 2009. It is not immediately clear what drove the rush to adopt so many measures before the entry into force of the Lisbon Treaty on 1 December 2009. The most likely explanation is that the legislator was trying to wrap up work and avoid changing the legal bases of as many acts as possible, as this would create additional burden for EU actors (especially the Commission) and in some cases could trigger questions about the appropriate competence under the new Treaty regime. From a purely procedural-political perspective, Article 114 TFEU was hardly impacted by the Lisbon amendments. Yet, all internal market acts completed in 2009 -- a record number of them[^market-66] -- were adopted by 30 November.
+
+[^market-66]: The number of acts would be unusually high even if a package of 11 codifiying directives regulating forestry and agricultural tractors was not adopted on 13 July 2009.
+
+```{r trend114recent}
+#| label: fig-114trend-2001
+#| fig-cap: "Number of times Article 114(1) TFEU has been invoked since 2001. The horizontal dashed lines indicate pre- and post-Lisbon averages."
+
+recent114 <- panel_year_lbs_lisb |>
+  filter(lb == "114",
+         doc_year > 2000) |>
+  mutate(prelisbon = ifelse(doc_year < 2010, "Pre", "Post")) |>
+  group_by(prelisbon) |>
+  mutate(avg_lis114 = mean(n)) |>
+  ungroup() |>
+  mutate(prelisbon = ifelse(doc_year == 2010, NA, prelisbon))
+
+recent114 |>
+  ggplot(aes(x = doc_year, y = n)) +
+  annotate_treaties("year", xadjust = 0.5) +
+  geom_line(linewidth = 0.8, aes(color = prelisbon)) +
+  geom_point(size = 1.6, aes(color = prelisbon)) +
+  geom_line(aes(x = doc_year,
+                y = avg_lis114,
+                color = prelisbon),
+             lty = 2,
+            show.legend = FALSE) +
+  scale_color_grey(end = 0.75, start = 0.05, na.value = "grey50",
+                   breaks = ~ .x[!is.na(.x)]) +
+  scale_x_continuous(breaks = c(2000,2005,2010,2015,2020,2025),
+                     limits = c(2001, 2025)) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(title = NULL, caption = NULL,
+       x = NULL, y = NULL,
+       color = NULL,
+       lty = NULL,
+       shape = NULL) +
+  theme_custom()
+
+recent114 <- drop_na(recent114)
+```
+
+The Lisbon Treaty era has been similarly marked by considerable year-on-year fluctuation in the adoption of internal market measures. The spiky nature of the trend in @fig-114trend-2001 suggests that work on harmonization involves legislative spurts -- including package deals -- followed by relative lulls, rather than a steady increase or constant rate of new measures. The post-Lisbon yearly average of `r round(unique(recent114$avg_lis114[recent114$prelisbon=="Post"]),1)` is lower but comparable to `r round(unique(recent114$avg_lis114[recent114$prelisbon=="Pre"]),1)` average acts per year in the pre-Lisbon period.
+
+Despite the lack of growth in the number of acts invoking Article 114 TFEU, legal scholars have pointed out that its deployment in some of the most important acts adopted by the EU in recent years raises question marks. Term-defining legislation on digital markets and services was adopted on the sole legal basis of Article 114 TFEU despite considerable implications for competition law.[^market-67] It has been argued that the Digital Markets Act, in particular, should have been based on Article 103 TFEU[^market-68] as the more specific (*lex specialis*) legal basis.[^market-69] If used in conjunction with Article 114 TFEU, there would be no procedural difference from Article 114 TFEU. But if used alone, the EP would only be consulted on the legislation rather than co-decide. That the Commission does not even attempt to propose such acts on the basis of Article 103 TFEU – which offers the Commission a more advantageous procedure from a purely rationalist perspective – potentially suggests that it values the additional democratic legitimation conferred by greater involvement of the Parliament. I investigate this hypothesis more systematically in chapter 8.
+
+[^market-67]: See, in particular, Regulation (EU) 2022/2065 of the European Parliament and of the Council of 19 October 2022 on a Single Market for Digital Services and amending Directive 2000/31/EC (Digital Services Act) \[2022\] OJ L277/1 and Regulation (EU) 2022/1925 of the European Parliament and of the Council of 14 September 2022 on contestable and fair markets in the digital sector and amending Directives (EU) 2019/1937 and (EU) 2020/1828 (Digital Markets Act) \[2022\] OJ L265/1.
+
+[^market-68]: Article 103(1) TFEU stipulates that "\[t\]he appropriate regulations or directives to give effect to the principles set out in Articles 101 and 102 shall be laid down by the Council, on a proposal from the Commission and after consulting the European Parliament". In the absence of specification of a Council decision-making rule, the default – QMV – applies.
+
+[^market-69]: See @Engel2024Licence. Engel argues that specialized legal bases, which should have precedence over more general ones such as Article 114 TFEU both by the virtue of established legal principles and the specific wording of the internal market competence, have been marginalized in the post-Lisbon era.
+
+An additional legal argument levied against the stretching of Article 114 TFEU in the direction of enforcement[^market-70] and competition law resides in Protocol No 27 on the internal market and competition. Such protocols have equivalent legal status as the EU Treaties to which they are annexed.[^market-71] Protocol No 27 stipulates that "the Union shall, if necessary, take action under the provisions of the Treaties, including under Article 352 \[TFEU\]" to ensure that competition is not distorted. As a consequence, it has been argued that legislation such as the Digital Markets Act should have been more appropriately based on Article 352 TFEU instead of Article 114 TFEU, with dramatic implications for the applicable procedure [@Lamadriddepablo2021Why; @Engel2024Licence].
+
+[^market-70]: A related issue with Article 114 TFEU in the digital field is that it is being used to create new and sometimes far-reaching powers of oversight and enforcement which have been traditionally seen as part of competition law. In this vein, internal market overreach has also been alleged in the creation of EU agencies on the basis of Article 114 TFEU. See @Vancleynenbreugel2014Meroni. See also case C-217/04 *United Kingdom of Great Britain and Northern Ireland v European Parliament and Council of the European Union* \[2006\] ECLI:EU:C:2006:279.
+
+[^market-71]: See Article 51 TEU.
+
+While internal market measures can generate external impacts of their own accord [@Damro2012Market; @Damro2015Market; @Bradford2020Brussels], the EU's competence to conduct a common commercial policy has historically been a more direct route to international influence. The next chapter switches focus from the EU's regulation of internal trade between Member States to international trade with countries and blocs outside it.

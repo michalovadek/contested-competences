@@ -1,0 +1,836 @@
+# Institutional Structure, Actors and Preferences {#sec-institutions}
+
+The study of institutions is predicated on the idea that 'institutions matter' [@Lowndes2013Why]. Institutions shape interactions between actors in predictable ways. They supply incentives for actors to behave one way or another and provide the framework within which actors seek to realize their preferences. This chapter runs through the key institutions, actors and preferences in the context of EU competences. It draws on the theory of procedural politics which offers a systematic lens for analysing strategic interactions between the main EU actors [@Jupille2004Procedural].
+
+In keeping with the rest of the book, the focus of this chapter is on what actors might do with respect to competence institutions in 'everyday politics' [@Farrell2007Introduction; @Farrell2007Conclusion; @Hix2002Constitutional] rather than when institutions are explicitly the object of negotiations (as in intergovernmental conferences) [@Beach2005Dynamics]. Nonetheless, the chapter also covers how the core institutions evolve over time as a function of Treaty revisions, because changes to the institutional system can affect institutional preferences and opportunities for competence contestation.
+
+```{r chapterglob}
+source(here::here("code/globals.R"))
+```
+
+## Institutional structure
+
+The core aspects of the EU's institutional structure are defined in the Treaties (nowadays chiefly the TEU and TFEU). They define who the key actors in the system are – the EU 'institutions' and specifically the Commission, the Council, the Parliament and the Court – what competences they have and how these should be exercised. My focus is on arguably the most important type of competences: the power to create new legally binding rules (EU legislation). Such competences are defined in individual Treaty provisions called legal bases whose text nowadays tends to follow a relatively standardized formula. Take, for example, Article 79(4) TFEU:
+
+> The European Parliament and the Council, acting in accordance with the ordinary legislative procedure, may establish measures to provide incentives and support for the action of Member States with a view to promoting the integration of third-country nationals residing legally in their territories, excluding any harmonisation of the laws and regulations of the Member States.
+
+The paragraph defines who exercises the competence (the Parliament and the Council), following which procedure (ordinary legislative also known as codecision), the type of output ('measures'), the substantive scope of the competence ('incentives and support ... in their territories'), and any restrictions (excluding harmonization of national laws). Although some legal bases are structured differently, most contain the basic information necessary for the competence to be exercised. Nonetheless, the explicit information does not give us the full competence picture. For one, we would need to look at how the ordinary legislative procedure works to understand the distribution of power among the actors. This would reveal that the Commission, which is not mentioned in the legal basis, has an important role to play by drafting the initial proposal.[^institutions-1] Similarly, the mention of 'measures' lacks precision. The Treaties do not define what 'measures' are, but they are understood by the legal community to cover any of the legal instruments listed in Article 288(1) TFEU:
+
+[^institutions-1]: Even after looking at Article 294 TFEU which describes the ordinary legislative procedure, we would not know about the informal practices – notably trilogues – which de facto amend the formal procedure.
+
+> To exercise the Union's competences, the institutions shall adopt regulations, directives, decisions, recommendations and opinions.
+
+Since the legal basis does not restrict the type of output to any one particular legal instrument, it is assumed that the legislators are free to choose the most appropriate one from this list. Most contestation, however, concerns the substantive scope of a measure rather than its legal form. The policy objectives defined in legal bases tend to be vague [@Garben2017Competence]. Many possible policy measures can be argued to promote the integration of third-country nationals. During the legislative process, actors advance arguments regarding why a certain measure (or its part) is covered by the substantive scope of a legal basis. What is more, a proposed law can be frequently construed as being covered by more than just one legal basis. Jupille calls this situation 'jurisdictional ambiguity'. For example, we could think of migrant integration measures which could also fall under Article 79(2)(b) TFEU:
+
+> 2\. \[...\] the European Parliament and the Council, acting in accordance with the ordinary legislative procedure, shall adopt measures in the following areas: \[...\]
+>
+> \(b\) the definition of the rights of third-country nationals residing legally in a Member State, including the conditions governing freedom of movement and of residence in other Member States;
+
+How does the legislator choose when multiple competences are available? The Treaty framework offers no guidance on how to select a legal basis. As a result, the choice is largely left to persuasion and bargaining among the main institutional players. Actors have preferences over legal bases as a function of their attributes.[^institutions-2] In general, the Commission and the Parliament prefer more supranational legal bases than the Council. The 'supranationality' of a competence is primarily determined by the procedure attached to it. There are two main dimensions here: the degree to which the Parliament is involved in the decision-making and the degree of consensus required in the Council for the adoption of the legislation. I return to actors and their preferences later in this chapter.
+
+[^institutions-2]: The focus of this book is on the procedural implications of legal basis choices, but there is also the related question of how a law will be framed and who will get to decide. In certain situations, actors will have preferences over, for example, whether the Commission's health or internal market department drafts a regulation about food-safety related trade barriers. See also @Rauh2021One.
+
+Despite the absence of constitutional guidance on how competences are meant to be exercised beyond the attributes of a legal basis and generally applying legal principles – the interaction of which can be a separate source of ambiguity – the ECJ established in the 1980s some guardrails for competence contestation. By requiring that the choice of legal basis is amenable to judicial review,[^institutions-3] the Court narrowed the playing field and defined the parameters of what constitutes relevant arguments in the competence selection process. Perhaps most importantly, the judicialization of this process prevented the usurpation of the 'power to determine powers' by the most powerful actor, the Council.
+
+[^institutions-3]: Case 45/86 *Commission of the European Communities v Council of the European Communities* \[1987\] ECLI:EU:C:1987:163, para 11.
+
+So far I have talked about the institutional structure as something static, but this would be an oversimplification. The EU's Treaty framework evolved substantially over the decades and with it the menu of competences on offer to the actors. Although the language describing competences in Treaty articles became more standardized over time, the basic idea of the Treaty enumerating all the decision-making powers available to the actors was present from the 1951 Treaty of Paris establishing the European Coal and Steel Community. Many competences found in the TFEU today can be traced back all the way to the Treaty of Rome signed in 1957, such as the power to enact harmonization measures to complete the single market (originally Article 100 TEEC, today Articles 114 and 115 TFEU).
+
+While successive rounds of Treaty amendments left few of the key legal basis attributes untouched, the institutionally most important changes concerned the applicable decision-making procedure. The procedure determines the distribution of power among the actors. Most obviously, the influence of the Parliament is going to be considerably lower when it has the power to be consulted on legislation compared to when it acts as a co-legislator with the Council. The institutional structure has contained at any given point multiple procedures. Some of them persisted since the creation of the EEC, others vanished and completely new ones were created. In total, abstracting from the procedural minutiae, there have been `r nrow(proc_rank_theory)` distinct legislative procedures, each of which can be summarized as a combination of the EP's involvement and the Council's decision rule (see @tbl-proc-present).
+
+```{r procpresent}
+#| label: tbl-proc-present
+#| tbl-cap: "Summary of main legislative procedures."
+#| tbl-cap-location: bottom
+
+proc_present_tab <- proc_rank_theory |>
+  mutate(procedure = str_replace(procedure, "vote", "QMV"),
+         procedure = str_replace(procedure, "consult", "consultation")) |> 
+  select(procedure) |> 
+  separate_wider_delim(procedure, delim = "-", names = c("Parliament", "Council")) |> 
+  mutate(Parliament = fct_relevel(Parliament, "codecision", "cooperation", "consent", "consultation", "none")) |> 
+  arrange(Parliament) |> 
+  mutate(Procedure = c(
+    "Parliament codecides with Council (QMV)",
+    "Parliament codecides with Council (unanimity)",
+    "Parliament cooperates with Council (QMV)",
+    "Parliament consents, Council adopts by QMV",
+    "Parliament consents, Council adopts by unanimity",
+    "Parliament is consulted, Council decides by QMV",
+    "Parliament is consulted, Council decides by unanimity",
+    "Parliament is not involved, Council decides by QMV",
+    "Parliament is not involved, Council decides by unanimity"
+  )) |> 
+  mutate(Example = c(
+    "Article 50 TFEU",
+    "Article 42 TEC",
+    "Article 100A(1) TEEC",
+    "Article 218(6)(a)(iii) TFEU",
+    "Article 19(1) TFEU",
+    "Article 23(2) TFEU",
+    "Article 77(3) TFEU",
+    "Article 31 TFEU",
+    "Article 42(4) TEU"
+  ))
+
+tinytable::tt(proc_present_tab) |>
+  tinytable::style_tt(align = "l", alignv = "m")
+```
+
+While many of these procedures have received extensive attention in the scholarly literature [@Tsebelis1994Power; @Moser1996European; @Crombez1996Legislative; @Crombez1997Co; @Tsebelis2001Legislative], it is worth briefly summarizing them here. 'Unanimity' means that all Member States have to agree to not oppose a measure considered in the Council.[^institutions-4] Abstaining is compatible with the unanimity requirement.[^institutions-5] The qualified majority requirement under the Lisbon Treaty comprises two conditions when the Council is voting on a proposal of the Commission or the High Representative for Foreign Affairs and Security Policy. First, 55% of the Member States must vote in favour. Second, the Member States in favour must represent at least 65% of EU population.[^institutions-6] Any blocking minority must consist of at least four Member States. As a general rule, the Parliament as an institution makes decisions by a simple majority of votes cast in the plenary.
+
+[^institutions-4]: In other words, under the unanimity rule every Member State holds a veto.
+
+[^institutions-5]: As per Article 238(4) TFEU, '\[a\]bstentions by Members present in person or represented shall not prevent the adoption by the Council of acts which require unanimity'.
+
+[^institutions-6]: In the past, these two conditions coalesced in a system whereby each Member State's vote in the Council was weighted based on a scheme agreed during Treaty negotiations. These weights were only imperfectly correlated with population size. For example, under Article 205 TEC, Italy's vote had the same weight as Germany's despite its population being over 20 million people smaller.
+
+The codecision procedure brings the Council and the Parliament into repeated interaction for the adoption of a Commission proposal. While the formal procedure allows for a number of possibilities, the codecision process is nowadays mostly governed by an informal practice developed over the years. First, the Parliament and the Council prepare separately their positions on the Commission proposal, suggesting amendments where desired.[^institutions-7] Second, the three political institutions come together in 'trilogues' where they negotiate how the original proposal should be amended. Third, the compromise text agreed through trilogues needs to be formally adopted by the Parliament and the Council.
+
+[^institutions-7]: It is almost never the case that the Commission proposal would go unamended in the codecision procedure.
+
+Under the consultation procedure, the Parliament is asked to provide an opinion on a Commission proposal, which frequently includes a list of suggested amendments. Crucially, the Council as the adopting institution is free to ignore this opinion. The now-extinct cooperation procedure gave the EP opinion more teeth. If the Parliament's demands were ignored by the Council and the Commission, the Council had to decide by unanimity rather than qualified majority. The consent procedure formally gives the Parliament only a yes or no vote on a measure adopted by the Council.[^institutions-8]
+
+[^institutions-8]: The Council is the final mover in this procedure – it acts after obtaining the Parliament's consent.
+
+One constant across all the legislative procedures is that each one is initially triggered by a Commission proposal, which gives it a privileged standing in the institutional system.[^institutions-9] The codecision procedure has undergone small changes following its inception in the Maastricht Treaty and is since the Treaty of Lisbon officially called the 'ordinary legislative procedure'. Its unanimity variant was abolished during the Lisbon revision, as was the cooperation procedure. In addition, @tbl-proc-present subsumes under 'QMV' the rare cases when the Council decides by a different majority rule.
+
+[^institutions-9]: Including the High Representative of the Union for Foreign Affairs and Security Policy. In a limited number of cases, Member States can initiate a procedure. Nowadays, these exceptions exist almost exclusively in the CFSP domain. Before the abolishment of the pillar structure, Member States could also draft proposals in justice and home affairs matters.
+
+I have already alluded to the fact that the incidence of the various procedures fluctuated over the course of Treaty revisions. Throughout this book I focus on the major rounds of Treaty revisions which most impacted the institutional competence landscape. Following the establishment of the EEC in 1958 (Rome), the most significant amendments were implemented in 1987 (SEA), 1993 (Maastricht), 1999 (Amsterdam), 2003 (Nice) and 2009 (Lisbon).[^institutions-10] The changes to the Treaties were negotiated as part of so-called intergovernmental conferences (IGCs) where Member States, assisted by EU institutions [@Falkner2002How], come together with the explicit intention of modifying the existing constitutional text [@Slapin2008Bargaining]. The appearance of IGCs has been historically uneven: it took nearly 30 years for the Single European Act to revise the original Treaty of Rome, while the subsequent 20 years saw four IGCs alter Treaty texts. It has now been nearly 20 years since the last IGC which led to the adoption of the Lisbon Treaty.
+
+[^institutions-10]: The Treaties were amended more times than that (e.g. by the Merger Treaty, signed in 1965). Each accession also affected the number of Member States' votes in the Council.
+
+Longitudinal studies of EU law need to contend with the changes brought about by IGCs. To get a sense of how these changes affected competences and procedures, I coded the EP's involvement and Council's decision rule for each legal basis under every iteration of the two main Treaties (TFEU and TEU),[^institutions-11] including when procedural changes were phased in under the same Treaty regime (e.g. during the transitional period in the 1960s).
+
+[^institutions-11]: See also @Biesenbender2011Dynamics.
+
+```{r procovertime}
+#| label: fig-procs-time
+#| fig-cap: "Evolution of the relative prevalence of the EU's legislative procedures. Q stands for qualified majority, U for unanimity."
+
+arts_lbs <- readxl::read_excel(here::here("data/manual/treaties-arts.xlsx")) |>
+  filter(treaty %in% c("Amsterdam", "ECSC", "Euratom", "Lisbon",
+                       "Maastricht", "Merger", "Nice", "Rome", "SEA")) |> 
+  mutate(across(where(is.character), ~str_squish(.))) |> 
+  mutate(across(everything(), ~na_if(.,"NA")))
+
+procs_years <- arts_lbs |>
+  mutate(until_year = case_when(
+    is.na(until_year) & treaty %in% c("Rome", "SEA") ~ "1993",
+    T ~ until_year
+  )) |> 
+  filter(treaty %in% c("Rome", "SEA", "Maastricht", "Amsterdam", "Nice", "Lisbon")) |> 
+  filter(COM_role %in% c("proposal", "recommendation", "0")) |> 
+  transmute(
+    celex, treaty, from_year, until_year,
+    ep_procedure = case_when(
+      EP_role %in% c("consultation","opinion") ~ "consultation",
+      EP_role %in% c("0") ~ "none",
+      EP_role %in% c("cooperation") ~ "cooperation",
+      str_detect(EP_role, "codecision|OLP") ~ "codecision",
+      str_detect(EP_role, "assent|consent") ~ "consent",
+      T ~ NA
+    ),
+    council_procedure = case_when(
+      Council_role %in% c("dec_unanimity") ~ "U",
+      Council_role %in% c("dec_QMV", "dec_majority") ~ "Q",
+      str_detect(Council_role, "vote") ~ "Q",
+      T ~ NA
+    )
+  ) |> 
+  filter(!is.na(council_procedure)) |> 
+  filter(!is.na(ep_procedure)) |> 
+  rowwise() |> 
+  mutate(year = list(seq(from_year, until_year))) |> 
+  unnest(year) |> 
+  mutate(procedure = str_c(ep_procedure, "-", council_procedure)) |> 
+  count(year, procedure) |> 
+  group_by(year) |> 
+  mutate(prop = prop.table(n)) |> 
+  ungroup() |> 
+  mutate(procedure = fct_infreq(procedure, ordered = T)) 
+
+procs_years |>
+  ggplot(aes(x = year, y = prop)) +
+  geom_col(aes(fill = procedure, color = procedure), show.legend = TRUE) +
+  annotate("point", x = 2034, y = 0.5, color = "white") +
+  annotate_vertical(c(1962, 1966, 1970), xaxis = "year", label = "") +
+  annotate_treaties("year", y = 0.98) +
+  scale_x_continuous(breaks = c(1960, 1970, 1980, 1990, 2000, 2010, 2020)) +
+  scale_y_continuous(expand = c(0,0)) +
+  scale_fill_grey(start = 0.8, end = 0.2) +
+  scale_color_grey(start = 0.8, end = 0.2) +
+  theme_custom() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(0.92, 0.5),
+        legend.text = element_text(size = 7),
+        legend.key.spacing.y = unit(9.1, "mm"),
+        legend.key.size = unit(2.6, "mm"),
+        axis.line.x.bottom = element_blank()) +
+  labs(x = NULL, y = "Proportion in year", fill = NULL, color = NULL)
+```
+
+@fig-procs-time visualizes the share of competences using each procedure for every year since 1958. One immediately notable time trend is the growth of procedural diversification after SEA. Prior to 1987 there were only four major procedures for making secondary law in the EEC, even though their respective proportions shifted during the transitional period. The Maastricht Treaty period (roughly 1994-1998), with eight different major law-making processes, was the most procedurally rich in the history of European integration. The eventual elimination of the cooperation procedure in favour of codecision took the number down to seven where it stayed since: although the marginal COD-unanimity procedure was retired completely, consent-QMV entered the fray at Lisbon. The degree of procedural diversification matters not only because it affects overall institutional complexity, but also because it influences the likelihood of contestation. When there are few procedures, it is less likely that actors have an incentive to argue for their preferred institutional alternative, whereas the opposite is true when there are many distinct procedures.
+
+The main thrust of procedural change has been towards increasing the involvement of the EP – at first through the cooperation procedure, then through codecision – and increasing the use of majority decision-making in the Council. Whereas in 1958 more than a half of all available legal bases required unanimous agreement of the Member States and gave at most a consultative role to the EP, since the Lisbon Treaty the same two, most intergovernmental, procedures account for just over 20% of EU competences. Nonetheless, there still remain legal bases which envisage no involvement of the Parliament. In practice, the Council has on many occasions given the Parliament an opportunity to express its views even when it was not procedurally obligated to do so.
+
+The supranationalization of the institutional structure has been gradual – every Treaty revision increased the involvement of the Parliament and decreased the prevalence of Member State veto rights. Nowadays, codecision (QMV) applies in over 40% of legal bases, up from 14% when it was first introduced by the Maastricht Treaty. When we look at the two procedural components separately (@fig-procs-breakdown), we can see that unanimity was the more common decision rule at the outset of the EEC, but this shifted in favour of QMV by the end of the transitional period. Subsequent Treaty revisions slowly increased the share of QMV further. One limitation of this quantitative description is that not all competences are equally consequential. For example, introducing the cooperation procedure to internal market harmonization in 1987 was a momentous development with far-reaching implications for European integration. The fact that Article 114(1) TFEU is governed by QMV is of much greater general importance than, say, Article 118 TFEU concerning language arrangements for intellectual property rights being subject to unanimity.
+
+```{r procsbreakdown}
+#| label: fig-procs-breakdown
+#| fig-cap: "Evolution of the relative prevalence of procedural actor roles in the Treaties."
+#| fig-height: 8
+
+ep_procs <- procs_years |>
+  separate_wider_delim(procedure, delim = "-", names = c("EP", "Council")) |> 
+  summarise(prop = sum(prop),
+            .by = c(year, EP)) |> 
+  mutate(EP = fct_relevel(EP, c("codecision","none","consultation","consent","cooperation"))) |> 
+  ggplot(aes(x = year, y = prop)) +
+  geom_line(aes(lty = EP, color = EP)) +
+  scale_x_continuous(n.breaks = 10) +
+  scale_color_grey(end = 0.6) +
+  theme_custom() +
+  theme(legend.text = element_text(size = 9),
+        legend.key.size = unit(5, "mm"),
+        legend.key.spacing.y = unit(2, "mm"),
+        legend.box.spacing = unit(0, "mm"),
+        plot.subtitle = element_text(margin=margin(0,0,10,0), hjust = 1, size = 9, face = "bold")) +
+  labs(x = NULL, y = "Proportion", lty = NULL, color = NULL,
+       subtitle = "Parliament involvement")
+
+con_procs <- procs_years |>
+  separate_wider_delim(procedure, delim = "-", names = c("EP", "Council")) |> 
+  summarise(prop = sum(prop),
+            .by = c(year, Council)) |> 
+  mutate(Council = ifelse(Council == "Q", "QMV", "unanimity")) |> 
+  mutate(Council = fct_relevel(Council, c("QMV","unanimity"))) |> 
+  ggplot(aes(x = year, y = prop)) +
+  geom_line(aes(lty = Council, color = Council)) +
+  scale_x_continuous(n.breaks = 10) +
+  scale_color_grey(end = 0.6) +
+  theme_custom() +
+  theme(legend.text = element_text(size = 9),
+        legend.box.spacing = unit(0, "mm"),
+        legend.key.spacing.y = unit(50, "mm"),
+        legend.key.size = unit(5, "mm"),
+        plot.subtitle = element_text(margin=margin(0,0,10,0), hjust = 1, size = 9, face = "bold")) +
+  labs(x = NULL, y = "Proportion", lty = NULL, color = NULL,
+       subtitle = "Council decision rule")
+
+ep_procs / con_procs
+```
+
+Since the entry into force of the Lisbon Treaty the EU has entered a period of institutional stability which looks set to become the longest in its history [@Doerfler2017Constitutional]. The Member States' experience of failing to ratify the Constitutional Treaty in 2005 and subsequently struggling to ratify the Lisbon Treaty [@Beach2012Constitutional] has dramatically reduced their willingness to open the Treaties for re-negotiation. Considering in addition the increased politicization of the EU, we are unlikely to see significant changes to the institutional structure in the course of the 2020s.
+
+According to Jupille, institutional stability should have implications for competence contestation [@Jupille2004Procedural; @Jupille2006Legal]. Alterations to the institutional structure create new opportunities for actors to try and shift the institutional balance in their favour. However, as the newly available legal basis games play out and the ECJ settles the jurisdictional boundaries of new or amended competences, contestation should gradually decrease. The nearly 20 years of the Lisbon Treaty regime will enable us to observe whether this hypothesized stabilization effect takes place in a context with more procedural diversity – and thus theoretically more incentives for actors to contest – than the previously most stable Treaty of Rome period (see chapter 8).
+
+## Institutionalization of competence contestation
+
+Competence contestation is an inherently legal phenomenon. Competences are legal rules determining the distribution of power in a system. It is therefore not surprising that the arguments most commonly deployed in disputes between actors are highly legalized and draw on the expertise of institutional lawyers seeking to establish an objective legal 'truth'. Leino-Sandberg's description of her experience as a lawyer advising on competences helps to paint the picture of legalization:
+
+> Questions concerning competence and legal basis are routinely treated as a domain reserved for lawyers, as if they were \[...\] objective in nature, and as such somehow separate from policy making. EU lawyers frequently address questions relating to the EU competence to act and what kind of measures it can take. When working as a legal advisor for a Member State government and solving competence problems before national parliamentary committees, I was often faced with the difficulty of giving a clear-cut answer to a legal basis question. Outcomes of EU discussions on the choice of legal basis were hard to anticipate, no matter how objective they were claimed to be.[^institutions-12]
+
+[^institutions-12]: @LeinoSandberg2017Institutional [217].
+
+At the same time, questions about who holds power and in what proportion relative to others are among the most political there are [@Ovadek2019Curious]. They are also ideological: actors' beliefs about the desirability of European integration can play an important part in competence contestation. There is therefore tension between the legalized nature of competences and the need to resolve conflicts with reference to legal arguments on the one hand, and the political interests driving these conflicts with their associated bargaining logics of dispute resolution, on the other [@Jacque2013Role; @Ovadek2019Apolitical]. In other words, while the legal logic pulls conflicts into the domain of legal argumentation and ultimately court litigation, the political logic pulls them into multidimensional negotiations where they can be resolved through bargaining.
+
+Due to the vagueness of many competences and the absence of meta-rules on how disagreements are meant to be resolved, the EEC was faced with the question of whether and to what degree competence contestation will become institutionalized. As we shall see in later chapters, the Commission's Legal Service became involved in competence disputes early on. It suited the Commission's supranational vision to bolster the importance of EEC rules. Even where Member States may have been challenging the applicability of a given competence, it would strengthen the overall institutional structure if they did so with reference to legal arguments derived from EEC rules and principles. At a time when France openly suggested the development of an alternative and more intergovernmental system (the Fouchet plan),[^institutions-13] the relevance and permanence of the Treaties could not be taken for granted. The institutionalization of competence contestation within the existing institutional structure would represent a success for the Commission. Institutionalization – which is aided by legalization – has been all the more important for the supranational actors due to the absence of other sources of authority traditionally associated with governments, notably coercion and popular representation.[^institutions-14]
+
+[^institutions-13]: In addition, there were three other alternative venues for European cooperation, all of which incomparably more intergovernmental and less far-reaching than the EEC: the European Free Trade Area led by the UK, the Council of Europe and the Organisation for European Economic Co-operation.
+
+[^institutions-14]: The fragility of the EU architecture, including the possibility for Member States to simply act outside it, explains why the Commission has been often seen pushing for legalization. For example, in the 1960s the Commission repeatedly "expressed its concerns about the irregularity of relations between the Community and Algeria". In a 1968 communication, the Commission warned that "\[i\]t would be dangerous not to find a solution to the problem at hand, as the temptation to resort to an informal arrangement would then be very strong, perpetuating uncertainty and leading to unpredictable developments.". See Commission of European Communities, 'Definition of a transitional regime applicable to Algeria', COM(68) 275 final, Brussels, 2 May 1968.
+
+In the first decade of the EEC, the main actor opposing institutionalization was France. France under Charles de Gaulle was vocally critical about supranational procedures, in particular the loss of Member State veto under some legal bases. Its most radical counter-institutional attempt to contest the EEC's competences came in July 1965 when the government recalled its representatives from the Council in what came to be known as the "empty chair crisis" [@Lambert1966Constitutional; @Lindberg1966Integration]. The crisis was resolved six months later with France returning to the Council and continuing in the business of legislative politics, but it left a dent in decision-making modes in the form of the Luxembourg compromise. Under the compromise – which in reality was an agreement to disagree – France insisted on the existence of a veto when 'vital national interests' were at stake even in cases covered by QMV (see chapter 6).
+
+Contesting competences in the first decades of the EEC was therefore marked by partial institutionalization. Most ordinary conflicts about the choice of legal basis in a legislative file involved exchanges of legal opinions between the Commission and the Member States. While these opinions would delineate the set of acceptable outcomes, it would be very rare for one legal position to persuade all other (disagreeing) actors. Resolution would ultimately be found through political bargaining and compromise, even if couched in legalistic language. A Member State or the Commission might drop its opposition to the use of a legal basis in exchange for gains on policy substance or another issue entirely.[^institutions-15] The next chapters will examine this dynamic between law and politics empirically.
+
+[^institutions-15]: Package deals or log-rolling are more generally a common phenomenon in EU legislative politics. See @Koenig2009Why; @Kardasheva2013Package.
+
+The incomplete institutionalization of competence contestation early on could also be glimpsed in the degree of attention to detail when it came to specifying legal bases, both in terms of their Treaty drafting and when referenced in legislation. Drafting of legal bases became standardized over time, peaking in the most recent Lisbon iteration of the Treaty. The Treaty of Rome contained many competences – or provisions invoked as competences in practice – which did not contain all the elements which we nowadays associate with a legal basis. Article 155 TEEC empowered the Commission to, among others, "formulate recommendations or deliver opinions on matters dealt with in this Treaty, if it expressly so provides or if the Commission considers it necessary".[^institutions-16] When it came to deploying legal bases, it was common to encounter imprecision and inconsistency in the pre-SEA era. In addition to the Council outright deleting specific Treaty references when it did not want to commit to a certain provision, we can find instances in legislative archives of the legal basis being completely omitted or forgotten;[^institutions-17] variation in the formulation of the legal basis reference; the use of 'et seq' when listing Treaty articles[^institutions-18] (how many 'seq'?); and not referring to the actual legal basis but only to the policy objective in a given area.[^institutions-19] With greater institutionalization of competence use and disputes, imprecisions and inconsistencies in references to legal bases became much rarer. In the same vein, actors' practices and mutual relations – such as the Commission explaining its choice of legal basis in an annex to a legislative proposal – became increasingly formalized over time.[^institutions-20]
+
+[^institutions-16]: Such a general power for the Commission to make recommendations has in the meanwhile disappeared from the Treaties.
+
+[^institutions-17]: See e.g. Proposal for a Council Decision establishing the Standing Veterinary Committee, 15 September 1965, COM(65)322 final.
+
+[^institutions-18]: See e.g. Proposal for a Council Regulation concerning suspension of the application of Article 14 and modification of Article 18 of Regulation 160/66/EEC of 27 October 1966, 25 April 1967, COM/1967/0187 final.
+
+[^institutions-19]: See e.g. Second Council Directive 77/91/EEC of 13 December 1976 on coordination of safeguards which, for the protection of the interests of members and others, are required by Member States of companies within the meaning of the second paragraph of Article 58 of the Treaty, in respect of the formation of public limited liability companies and the maintenance and alteration of their capital, with a view to making such safeguards equivalent \[1977\] OJ L26/1.
+
+[^institutions-20]: See Interinstitutional Agreement between the European Parliament, the Council of the European Union and the European Commission on Better Law-Making \[2016\] OJ L123, point 25.
+
+Conspicuous by its absence in the early years of competence contestation was litigation. Even though actors disagreed, in some cases profoundly, about the scope of various legal bases – from Article 43 TEEC (agriculture) through Article 100 TEEC (internal market) to Article 113 TEEC (trade) – there was no litigation of these issues until the *ERTA* case in 1970 and still relatively little after until 1986.[^institutions-21] One reason why there was less litigation in this period is that the Parliament had no power to initiate it (see below in detail). Nonetheless, the Commission, the Council and the Member States had unrestricted power to begin annulment proceedings against legislation any of them believed was based on the wrong legal basis or beyond EEC competence. Yet, with the exception of the *ERTA* case and a few requests for Court opinions on international agreements, the Commission in particular hesitated to call on the ECJ to resolve competence disputes, despite the Council clearly having the upper hand as the actor with the final word on both the process and substance of legislation.[^institutions-22]
+
+[^institutions-21]: Setting aside some early litigation of the use of High Authority powers under the ECSC Treaty.
+
+[^institutions-22]: There were also virtually no cases brought by the Member States which Maas explained by Member States fearing that a court ruling could undermine the practice of unanimity: "In the past it was several times proposed that in case of doubt measures should be adopted under Article 43 i.e. by means of a qualified majority; any Member State which opposed this could then turn to the Court in order to find out whether it was in the right. But this suggestion was never followed up, not so much because this would have been in conflict with the so-called Luxembourg Accords, but because the Member States concerned which wished to abide by the unanimity procedure did not wish to run the risk of finding themselves in the wrong." See @Maas1976External [382].
+
+The hesitation is best illustrated by the case which ultimately triggered the judicialization of competence disputes. Between 1971 and 1986, the Commission proposed measures implementing unilateral trade concessions – the so-called Generalized System of Preferences (GSP) – on the basis of the trade legal basis, Article 113 TEEC. The Council consistently deleted any specific reference to a Treaty article in the legal basis because some Member States insisted that the measures served development objectives and were not covered by the trade competence and therefore would have required also the use of the reservoir competence, Article 235 TEEC. The practical consequence of the legal ambiguity was that the Council decided by consensus instead of QMV as required by Article 113 TEEC.
+
+It is unclear why it took the Commission 15 years to finally challenge the Council's behaviour which was clearly legally dubious.[^institutions-23] The general theoretical backdrop is that the Commission is a strategic supranational entrepreneur – it chooses carefully the cases in which it opts to push for institutional supranationalism [@Beach2005Dynamics; @Hodson2013Little]. Still, one would expect this case to be suitable for such entrepreneurship earlier rather than later. First, the practice of deleting specific Treaty references was undermining formal institutions from which the Commission generally draws its power (more power than the Member States in any case), and not only GSP measures were affected. Second, by deciding by consensus instead of the Commission-preferred QMV, the Member States were shrinking the set of winning measures the Commission could propose. Third, the Commission had an ally on the issue in the Parliament which was explicitly calling on the other actors to refer to the exact legal bases being invoked.[^institutions-24] Fourth, the Court's landmark decisions in the 1960s and 1970s largely leaned towards more supranationalism whenever it was given a choice. The Commission must have been aware that the odds of winning the case, at least as far as the institutional dimension was concerned, would be in its favour.[^institutions-25]
+
+[^institutions-23]: That deleting specific Treaty references in cases of internal disagreement in the Council was a dubious practice was recognized by some Member States in COREPER discussions as early as 1960. Still, the practice persisted into the late 1980s when it was stopped by the Court.
+
+[^institutions-24]: See, for example, European Parliament, 'Resolution on the legal basis and procedures for certain legal acts relating to the Community's fisheries policy' \[1978\] OJ C163/41, point 4: "\[The European Parliament\] ... \[s\]tresses that it regards the failure to indicate the exact Treaty Articles on which a Community Act is based as an infringement of an essential procedural requirement for legal acts of the Community".
+
+[^institutions-25]: Even though the 1973 *Massey-Ferguson* ruling contained mixed signals about the ECJ's willingness to establish criteria for defining competences and specifically the practice of adding Article 235 TEEC to sectoral legal bases. See case 8/73 *Hauptzollamt Bremerhaven v Massey-Ferguson GmbH* \[1973\] ECLI:EU:C:1973:90.
+
+Nonetheless, it is possible to also envisage the reasons militating against an action for annulment against any of the measures adopted by the Council in the 15-year period. First, the Commission was probably mostly satisfied with the substantive outcomes it was obtaining through the suboptimal procedure. Litigation could sour the 'frenemy' relationship the Commission was cultivating with the Member States. Second, in the 1970s, the Commission was slowly expanding the scope of Article 113 TEEC through requests for opinions on international agreements.[^institutions-26] It may have been wary of overly irritating the Member States by bringing too many cases at once. Third and relatedly, the Commission perhaps did not see enough upside in winning the GSP case to warrant investing in it. That calculation changed conspicuously soon after political agreement on the SEA,[^institutions-27] which was about to bring more procedural diversity to the institutional structure and expanded the reach of QMV to more competences, in particular the new internal market harmonization legal basis of Article 100A TEEC. If the Council could simply fudge the competence definition and decide by consensus anyway, this would now negatively affect not only the Commission's but also the Parliament's legislative powers (through the new cooperation procedure) and simultaneously harbour the potential to derail the Commission's ambitious single market agenda (see chapter 4).
+
+[^institutions-26]: Most closely related to the GSP dispute was Opinion 1/78.
+
+[^institutions-27]: The Commission brought the case on 17 February 1986 which happens to be the same day on which 9 out of 12 Member States officially signed the SEA in Luxembourg. Political agreement on the text of SEA had already been reached in December 1985.
+
+### Legal basis doctrine
+
+The Court's decision in case 45/86 marked a turning point in the institutionalization of competence contestation. The ECJ established the basic rules of the legal basis game. The most long-lasting component of this ruling made it clear that actors' – in particular the Council's – legal basis choices were from now being taken in the shadow of judicial review:
+
+> 11. It must be observed that in the context of the organization of the powers of the Community the choice of the legal basis for a measure may not depend simply on an institution’s conviction as to the objective pursued but must be based on objective factors which are amenable to judicial review.
+
+Although the Court ruled on competence questions before, this was the first time the Court tackled the legal basis issue with urgency [@Steenbergen1987Case; @Arnull1987Legal]. When a company questioned the addition of Article 235 TEEC to a customs law in a preliminary reference procedure in the 1970s, the ECJ took a relaxed approach to the Council's frivolous use of unanimity-conferring legal bases.[^institutions-28] As Member States are not particularly good at enforcing rules against each other and are instinctively consensus-seeking, the insistence of a minority on adding Article 100 or 235 TEEC to a law's legal basis was liable to derail the use of QMV on many policy issues. In case 45/86, the Court became much more cognizant of this problem.[^institutions-29] It is highly unlikely to be coincidental that it began taking legal basis choices more seriously just as the SEA was about to enter into force [@Bradley1988European].
+
+[^institutions-28]: See case 8/73 *Hauptzollamt Bremerhaven v Massey-Ferguson GmbH* \[1973\] ECLI:EU:C:1973:90.
+
+[^institutions-29]: In paragraph 13, the Court ruled that "\[i\]t follows from the very wording of Article 235 that its use as the legal basis for a measure is justified only where no other provision of the Treaty gives the Community institutions the necessary power to adopt the measure in question".
+
+Yet, the establishment of an ECJ doctrine regarding the choice of legal basis was not strictly connected to the procedural changes resulting from SEA.[^institutions-30] In case 45/86 the Commission brought an action against the Council for adopting regulations on unilateral trade preferences without specifying a legal basis.[^institutions-31] In familiar fashion, the Commission argued that Article 113 TEEC alone should have been used (entailing QMV), while the Council claimed that implicitly Articles 113 and 235 TEEC were used as legal bases (entailing unanimity) due to the development policy aspect of unilateral tariff concessions. The Council also admitted that the absence of a specific reference had to do with disagreement among Member States. The Court agreed with the Commission (and the Advocate General) and annulled the disputed regulations (although their effects were maintained). The importance of the procedural dimension to legal basis choices was highlighted by the Court:[^institutions-32]
+
+[^institutions-30]: Neither Article 113 nor Article 235 TEEC were amended by SEA. A dedicated legal basis for development policy was only created by the Maastricht Treaty (Article 130W).
+
+[^institutions-31]: Council Regulation 3599/85 of 17 December 1985 applying generalised tariff preferences for 1986 in respect of certain industrial products originating in developing countries \[1985\] OJ L352/1 and Council Regulation 3600/85 of 17 December 1985 applying generalised tariff preferences for 1986 in respect of textile products originating in developing countries \[1985\] OJ L352/107.
+
+[^institutions-32]: The implication of procedural importance was that legislation based on the 'wrong' legal basis where the alternative would have entailed the same procedure would be considered merely a formal defect by the ECJ and therefore not lead to annulment. That does not mean there were not other elements of legal bases that made them worth clashing over, such as possible restrictions on type of legal instrument (e.g. only directives allowed) or better alignment with policy position (e.g. environmental protection versus internal market framing). However, the Court's doctrine effectively cast conflicts without a procedural dimension outside its purview.
+
+> 12. In this case, the argument with regard to the correct legal basis was not a purely formal one, since Articles 113 and 235 of the EEC Treaty entail different rules regarding the manner in which the Council may arrive at its decision. The choice of the legal basis could thus affect the determination of the content of the contested Regulations.
+
+The ECJ's new doctrine could not be obviously based on the Treaties, as the choice of legal basis was left unregulated by its drafters. Nonetheless, the Court managed to connect its ruling to Article 190 TEEC, which stated that "Regulations, Directives and Decisions of the Council and of the Commission shall state the reasons on which they are based". The requirement to motivate legislation was construed as both applying to the choice of legal basis and being "amenable" to judicial review. The Commission argued that Article 190 TEEC was additionally infringed because the Council did not indicate the specific Treaty provision which served as the legal basis. The Court would only address this argument in a later decision, but it helped establish the connection between the Treaty-derived duty to state reasons and the new obligations on the actors created by the Court.
+
+Due to the subsidiary nature of Article 235 TEEC – it could only apply where specific powers were not available – the ECJ's review focused on whether the contested measures were fully covered by the scope of Article 113 TEEC. More specifically, the key question was whether "the aims pursued by the regulations with regard to development-aid policy go beyond the scope of the common commercial policy".[^institutions-33] As in previous and subsequent judgments,[^institutions-34] the Court defended an 'evolutionary' approach to Article 113 TEEC:
+
+[^institutions-33]: Case 45/86 *Commission of the European Communities v Council of the European Communities* \[1987\] ECLI:EU:C:1987:163, para 15.
+
+[^institutions-34]: See, for example, Opinion 1/78 *International Agreement on Natural Rubber* \[1979\] ECLI:EU:C:1979:224.
+
+> 17. The link between trade and development has become progressively stronger in modern international relations. \[...\]
+>
+> <!-- -->
+>
+> 19. In defining the characteristics and the instruments of the common commercial policy in Article 110 et seq., the Treaty took possible changes into account. Accordingly, Article 110 lists among the objectives of the commercial policy the aim of contributing "to the harmonious development of world trade", which presupposes that commercial policy will be adjusted in order to take account of any changes of outlook in international relations. Likewise, Articles 113 to 116 provide not only for measures to be adopted by the institutions and for the conclusion of agreements with non-member countries but also for common action "within the framework of international organizations of an economic character", an expression which is sufficiently broad to encompass the international organizations which might deal with commercial problems from the point of view of a development policy.
+> 20. \[...\] It would no longer be possible to carry on any worthwhile common commercial policy if the Community were not in a position to avail itself also of means of action going beyond instruments intended to have an effect only on the traditional aspects of external trade. A "commercial policy" understood in that sense would be destined to become nugatory in the course of time \[...\]
+
+The Court's position boils down to the argument that because international trade policy had become more about trade facilitation over time, the scope of the EEC's trade competences needed to evolve in step. Many of the ECJ's landmark rulings are known for this type of teleological reasoning, but at the crux the Court is answering questions of broader concern to institutional designers, namely: how much slack should an institutional structure allow? What types of developments can be subsumed under existing constitutional wording and what types require a revision? These questions are inherently political, as any answer will depend on an underlying set of beliefs about what is 'right' in both a policy and a procedural sense. The ECJ's underlying view in case 45/86 and many others is that it is 'right' for the EU to have the necessary powers to act, which in turn informs the expansive interpretation of the competence in Article 113 TEEC. At the same time, the Court does not see the absence of an explicit conferral of the power to make trade legislation with development objectives through a Treaty amendment as precluding it from construing broadly the existing competence.
+
+With the benefit of knowing how the legal basis case law developed further, it is worth highlighting that in the *GSP* case the Court does not dispute the development-aid objectives of the disputed measures. An alternative line of argument pointing to the conclusion the ECJ wished to reach could have emphasized that unilateral trade preferences were first and foremost about facilitating more trade and therefore should belong within the scope of the EEC's commercial policy competences. Such an analysis would be no more scientific than the Court's argument about the need for the trade competence to include development-aid considerations, but an interpretation that constrains the scope of the contested measure rather than expands the scope of the competence could appear less 'activist'.
+
+The flurry of rulings which followed case 45/86 attested to the new reality of judicialized competence contestation being "destined to become an ingrained habit" [@Bradley1988European, p. 402]. In cases 281/85 and 6/88 several Member States objected to the Commission’s interpretation of its powers in the social and fisheries domains respectively. The UK brought two actions in 1986 alone against directives concerning the use of hormones in livestock farming and protection of laying hens kept in battery cages. Both cases complained about the Council abandoning its previous practice of using Article 43 TEEC in conjunction with Article 100 TEEC, thereby removing the UK’s veto. The Court rejected the notion that past legal basis choices would bind future legislative action, whatever the similarities between the old and new measures.[^institutions-35]
+
+[^institutions-35]: Case 131/86 *United Kingdom of Great Britain and Northern Ireland v Council of the European Communities* \[1988\] ECLI:EU:C:1988:86, para 29.
+
+By this point the ECJ began refining a key element of its emerging legal basis doctrine. In case 68/86, the Court briefly looked at whether the aim and content of the contested directive corresponded to the scope of the competence which was alleged to be insufficient by the UK and Denmark (Article 43 TEEC). While its analysis of this correspondence was limited to only a few paragraphs in this case, this 'method' was to become the centrepiece of future decisions about the choice of legal basis. In the same case the Court also made for the first time use of recitals in the preamble to argue that the objectives of the measure in question and common agricultural policy were aligned [@Wainwright1996Techniques; @Klimas2008Law]. This was an invitation for political actors to begin framing laws strategically through preambles in a way to fit under their preferred legal basis (and by extension, procedure) [@Jupille2004Procedural].
+
+Although not all cases were directly linked to Treaty changes introduced by SEA or Maastricht, the importance of the choice of legal basis was well and truly established by the early 1990s. Between 1986 and 1991 the ECJ ruled on 22 cases involving a legal basis question. Commentators, including future ECJ president Koen Lenaerts, recognized that the Court of Justice was essentially fulfilling the role of a constitutional court by deciding how powers among EU institutions should be divided in edge cases [@Lenaerts1991Some; @Mischo1990Un].
+
+Inevitably, some of the cases arriving before the Court called for difficult choices. The next step in the development of the ECJ doctrine came in one such case commonly known as *Titanium Dioxide*.[^institutions-36] Since before the EEC even had any environmental competences, it had been enacting measures implementing various specific environmental policy objectives on the basis of Articles 100 and 235 TEEC (see chapter 7). One of these goals was combating pollution caused by waste from the titanium dioxide industry.[^institutions-37] A directive furthering harmonization in this area was proposed by the Commission in 1983 on the twin legal basis. Following the entry into force of the SEA in 1987, the Commission changed the legal basis to Article 100A, thus switching the applicable procedure from EP consultation and Council unanimity to cooperation and QMV.[^institutions-38] The Council rejected the new, EP-supported legal basis and instead adopted the act on the basis of Article 130S which provided for consultation and unanimity. The Commission asked the Court to adjudicate the dispute.[^institutions-39]
+
+[^institutions-36]: Case C-300/89 *Commission of the European Communities v Council of the European Communities* \[1991\] ECLI:EU:C:1991:244.
+
+[^institutions-37]: See Council Directive 78/176/EEC of 20 February 1978 on waste from the titanium dioxide industry.
+
+[^institutions-38]: The question which legal basis was appropriate for environmental initiatives post-SEA quickly gained academic attention. While Krämer, a Commission official, favoured the use of Article 100A, Vandermeersch leaned towards Article 130S. See @Kraemer1988Single; @Vandermeersch1987Single.
+
+[^institutions-39]: Jupille discusses the procedural politics of waste regulation in detail. In particular, he found that the substantive framing of the legislation preferred by the Commission and the Council completely reversed as a consequence of the procedural changes introduced by SEA. See @Jupille2004Procedural [140].
+
+In their submissions, the parties referenced a 'centre of gravity' approach to establishing the appropriate legal basis. The Council and the Commission disagreed, however, on what the main purpose (centre of gravity) of the contested legislation was. The ECJ agreed that both environmental and internal market components were present but rejected the possibility of a combined legal basis:
+
+> 19. Under the cooperation procedure, the Council acts by a qualified majority where it intends accepting the amendments to its common position proposed by the Parliament and included by the Commission in its re-examined proposal, whereas it must secure unanimity if it intends taking a decision after its common position has been rejected by the Parliament or if it intends modifying the Commission’ s re-examined proposal. That essential element of the cooperation procedure would be undermined if, as a result of simultaneous reference to Articles 100a and 130s, the Council were required, in any event, to act unanimously.
+> 20. The very purpose of the cooperation procedure, which is to increase the involvement of the European Parliament in the legislative process of the Community, would thus be jeopardized. As the Court stated in its judgments in *Isoglucose* that participation reflects a fundamental democratic principle that the peoples should take part in the exercise of power through the intermediary of a representative assembly.
+> 21. It follows that in the present case recourse to the dual legal basis of Articles 100a and 130s is excluded and that it is necessary to determine which of those two provisions is the appropriate legal basis.
+
+In merely three paragraphs that followed, the ECJ justified a generous reading of Article 100A TEEC, notably by finding that environmental objectives (Article 130R) could have been validly pursued on this legal basis rather than the specific legal basis created for that purpose (Article 130S).[^institutions-40] On the one hand, the Court could point to Article 100A(3) which stipulated that the Commission "in its proposals envisaged in paragraph 1 concerning health, safety, environmental protection and consumer protection, will take as a base a high level of protection". On the other hand, the Court omitted mention of the subsidiary nature of Article 100A – despite the Council explicitly raising it – which opens with "by way of derogation from Article 100 and save where otherwise provided in this Treaty". The generally known *lex specialis* principle was thus expressly built into Article 100A, but the Court chose to ignore it in *Titanium Dioxide* [@Wachsmann1993Case].
+
+[^institutions-40]: According to an interview with a Council Legal Service official, the Council lost the case because it did not change the predominantly internal market framing of the law to an environmental one. See @Jupille2004Procedural [145].
+
+Although the academic reception of the ruling ranged from welcoming [@Somsen1992Case] to scathing [@Crosby1991single; @Wyatt1993European, p. 371], most commentators realized the gravity of what transpired in the case [@Robinson1992Legal; @Bradley1992Larret; @Sadeleer1993La]. Barnard questioned the Court's derogation from the principle of *lex specialis* and asked "how much further is the Court of Justice willing to go"[@Barnard1991Where]. Crosby considered that the Court simply acted on its own procedural preferences (which he found "disconcerting") and concluded that
+
+> Insufficient respect is being paid to the rule of law. Article 100a EEC is being misused. If this trend is reversed the gain will be the Community's.[^institutions-41]
+
+[^institutions-41]: See @Crosby1991single.
+
+Somsen speculated that extended recourse to Article 100A "may lead to an improvement in the rate of adoption and quality of Community environmental directives" [@Somsen1992Case]. However, he also considered the political context in which the Court ruled:
+
+> If, as is widely believed, the Treaty is to be amended so as to extend qualified majority voting to the whole field of the environment in any event, then the judgment merely anticipates this change. The fact remains, however, that the ruling de facto extends majority voting to the vast majority of environmental acts, a change which the Intergovernmental Conference would certainly not have endorsed without discussion.
+
+Barents equated the *Titanium Dioxide* ruling with a near-downfall of the principle of conferred powers and a first step towards a general EU competence centred on the "internal market unlimited" [@Barents1993Internal]. Moreover, Barents did not perceive the "centre of gravity" approach as imposing much legal stricture at all on the choice of legal basis:
+
+> The theory of the principal objective thus offers a considerable flexibility for subjecting the choice of a legal basis to the political preferences of the institution concerned. It reflects the point of view that the main function of a legal basis is to provide an instrument to attain certain policy objectives.[^institutions-42]
+
+[^institutions-42]: @Barents1993Internal [p. 102].
+
+And he was not alone in viewing this doctrinal test with suspicion. Bradley described it as "more of a literary image than a legal concept".[^institutions-43] Writing in 1988, Krämer contested the viability of the choice criterion before it was even fully embraced by the Court:
+
+[^institutions-43]: See @Bradley1992Larret [615].
+
+> \[...\] distinctions according to the main emphasis or primary objective of a provision are scarcely practical on a legal level, i.e., do not lead to useful delimitation criteria. Justifications can ultimately be found for any measure, including justifications tailored to the respective provisions of the Treaty.[^institutions-44]
+
+[^institutions-44]: See @Kraemer1988Single [683].
+
+What could have motivated the Court to adopt an interpretation that observers considered far-reaching at best and violating the rule of law at worst? As pointed out by Somsen, the ECJ may have been "anticipating" the expansion of supranational procedures in the then ongoing IGC (which would later result in the Maastricht Treaty) [@Somsen1992Case]. Increasing democratic legitimacy of the EU was one of the objectives of the IGC, and the Court would have been well-aware of the fact when it ruled in favour of the Commission and the Parliament in mid-1991. Both actors pointed out in their submissions that the cooperation procedure was more democratic, and the Court also highlighted this aspect in its justification for rejecting a dual legal basis.
+
+The saga did not end with *Titanium Dioxide*. Two years later – with the Maastricht Treaty ratified at that point by everyone bar Denmark – the Court was backtracking somewhat on the expansive approach to Article 100A.[^institutions-45] On the same day as the ECJ handed down its *Titanium Dioxide* decision, the Commission brought an action for annulment (case C-155/91) against another procedurally contested act, the 1991 Waste Directive.[^institutions-46] The Council was again defending its choice of Article 130S and the unanimity requirement, while the Commission and the EP argued for Article 100A and the cooperation procedure. Although the latter two actors were full of confidence on the back of their win in the substantively very similar *Titanium Dioxide* case, the ECJ changed tack. The Court held that
+
+[^institutions-45]: Proving some legal commentators wrong in the process. See, notably, @Barents1993Internal.
+
+[^institutions-46]: For drafting history see @Jupille2004Procedural [153].
+
+> 19. \[...\] recourse to Article 100a is not justified where the measure to be adopted has only the incidental effect of harmonizing market conditions within the Community.[^institutions-47]
+> 20. That is the case here. The harmonization provided for in Article 1 of the directive has as its main object to ensure, with a view to protecting the environment, the effective management of waste in the Community, regardless of its origin, and has only ancillary effects on the conditions of competition and trade.
+
+[^institutions-47]: Case C-155/91 *Commission of the European Communities v Council of the European Communities* ECLI:EU:C:1993:98
+
+The ECJ – in fact the same judge-rapporteur, Manfred Zuleeg[^institutions-48] – thus reached the exact opposite conclusions in the span of two years in two cases juxtaposing the environmental and internal market competences.[^institutions-49] Three legal-political factors might point to an explanation. First, the Council was more careful to draft the Waste Directive using environmental rather than internal market terminology. Second, the criticism following *Titanium Dioxide,* and the fact that the Council showed resistance to applying Article 100A TEEC widely, would make another supranational-leaning judgment more costly for the Court.[^institutions-50] Third, the distinction between Article 100A and Article 130S was soon to become much less important, as the Maastricht Treaty (then on verge of ratification) would extend the cooperation procedure to environmental policy. Jupille suggested in this vein that the judgment was a "clever sop" thrown to the Member States.[^institutions-51]
+
+[^institutions-48]: As a side note, Zuleeg's nominating country, Germany, was deemed to have been dissatisfied with some of his positions and thought they contravened the policy preferences of the Kohl government. His mandate was not renewed. See @Baudenbacher2019Judicial [390].
+
+[^institutions-49]: See @Wachsmann1993Case. The Court subsequently confirmed the *Waste Directive* judgment in case C-187/93. See @Geradin1993legal.
+
+[^institutions-50]: To this point we could add that Euroscepticism started to make headway in political discourse during the ratification process of the Maastricht Treaty with France only narrowly ratifying it in a referendum, Denmark first rejecting the Treaty in a 1992 referendum (then approving it a year later), and the opening of a deep rift within the Conservative Party in the UK. See @Hooghe2009Postfunctionalist.
+
+[^institutions-51]: @Jupille2004Procedural [153].
+
+The legal basis doctrine was quickly reaching a variety of policy areas. In the years subsequent to the waste litigation, the Court ruled on disputes concerning common commercial policy,[^institutions-52] the Working Time Directive,[^institutions-53] deposit-guarantee schemes,[^institutions-54] development cooperation,[^institutions-55] telecommunications,[^institutions-56] culture,[^institutions-57] and agriculture.[^institutions-58] Both the Court's judgments and institutional choices involved in a number of legislative and policy initiatives, from air transport [@Close1990External] and research [@Elizalde1992Legal] to education [@Lenaerts1994Education], social policy [@Kenner1997distinctive] and the new third pillar competences [@MuellerGraff1994Legal], were noticed by legal scholars at the time.
+
+[^institutions-52]: Case C-360/93 *European Parliament v Council of the European Union* \[1996\] ECLI:EU:C:1996:84.
+
+[^institutions-53]: Case C-84/94 *United Kingdom of Great Britain and Northern Ireland v Council of the European Union* \[1996\] ECLI:EU:C:1996:431.
+
+[^institutions-54]: Case C-233/94 *Federal Republic of Germany v European Parliament and Council of the European Union* \[1997\] ECLI:EU:C:1997:231.
+
+[^institutions-55]: Case C-268/94 *Portuguese Republic v Council of the European Union* \[1996\] ECLI:EU:C:1996:461.
+
+[^institutions-56]: Case C-271/94 *European Parliament v Council of the European Union* \[1996\] ECLI:EU:C:1996:133; Case C-22/96 *European Parliament v Council of the European Union* \[1998\] ECLI:EU:C:1998:258.
+
+[^institutions-57]: Case C-22/96 *European Parliament v Council of the European Union* \[1998\] ECLI:EU:C:1999:81.
+
+[^institutions-58]: Case C-209/97 *Commission of the European Communities v Council of the European Union* \[1999\] ECLI:EU:C:1999:559; Case C-269/97 *Commission of the European Communities v Council of the European Union* \[2000\] ECLI:EU:C:2000:183.
+
+The next doctrinal milestone came in the well-known *Tobacco Advertising* case, which again delved into the potency of Article 100A as a legal basis for harmonization measures.[^institutions-59] In the *Waste Directive* case the ECJ pointed out the "incidental" harmonizing effect of the environmental legislation, which immediately created the issue of finding a threshold for when Article 100A is meant to apply [@Geradin1993legal, p. 424]. In *Tobacco Advertising*,Germany complained that internal market harmonization was being enacted in an area where barely any cross-border trade existed. The disputed directive[^institutions-60] provided for a near complete ban on advertising and sponsorship of tobacco products, but only a small part of these activities took place across the borders of EU Member States [@Hervey2001Community]. Moreover, Germany objected to the use of Articles 57, 66 and 100A as legal bases (all of which related to the internal market), as it alleged that the objective of the measure was in fact the protection of health, the legal basis for which (Article 129) excluded harmonization [@Usher2001Case].
+
+[^institutions-59]: Case C-376/98 *Federal Republic of Germany v European Parliament and Council of the European Union* \[2000\] ECLI:EU:C:2000:544.
+
+[^institutions-60]: Weiler used the draft Tobacco Advertising directive as a case study to illustrate the problems of choosing a legal basis. See @Weiler1997Division.
+
+In the ruling, the ECJ explicitly dispelled with the notion that the internal market has become "unlimited" [@Barents1993Internal], thereby responding to objections against extending the harmonization competence to other domains [@Close1978Harmonisation]:
+
+> 83. \[...\] To construe \[Article 100A\] as meaning that it vests in the Community legislature a general power to regulate the internal market would not only be contrary to the express wording of the provisions cited above but would also be incompatible with the principle embodied in Article 3b of the EC Treaty (now Article 5 EC) that the powers of the Community are limited to those specifically conferred on it.
+>
+> <!-- -->
+>
+> 86. \[...\] recourse to Article 100a as a legal basis is possible if the aim is to prevent the emergence of future obstacles to trade resulting from multifarious development of national laws. However, the emergence of such obstacles must be likely and the measure in question must be designed to prevent them.
+>
+> <!-- -->
+>
+> 106. In examining the lawfulness of a directive adopted on the basis of Article 100a of the Treaty, the Court is required to verify whether the distortion of competition which the measure purports to eliminate is appreciable.
+
+This was the first time the ECJ attempted to demarcate the applicability of Article 100A (today Article 114 TFEU) in a principled manner rather than on a case-by-case basis. Following *Tobacco Advertising,* the internal market competence could only be used for measures aiming to prevent or remove obstacles to trade "resulting from multifarious development of national laws". Moreover, the trade obstacles must be threatening a distortion of competition which is "appreciable". While the criteria are certainly vague enough that actors are able to argue their way around them, this doctrinal development remains to date the most significant court-engineered constraint on any EU competence.
+
+The Court ultimately found in favour of the applicant (Germany). The existing competitive distortion resulting from differential tobacco advertising regulation in the Member States was not sufficient to justify an outright prohibition of such activities. As a matter of principle, however, the ECJ held that the prohibition of harmonization in the health sector mentioned in Article 129 could not prevent legislation adopted on other legal bases from incidentally contributing to a high standard of health protection. In other words, measures contributing to the protection of health could still be adopted pursuant to competences other than the specific health policy legal basis.
+
+Reviewing *Tobacco Advertising* and other EU legislation affecting health policy, Hervey concluded that a hierarchy of legal bases was being cemented in place[^institutions-61] as a result of the judgment:
+
+[^institutions-61]: See @Hervey2001Smoke and @Usher2001Case \[1543\]. Peter previously regarded a hierarchy of rules as necessary to prevent the cumulation of procedural disputes. See @Peter1994La. The ECJ ultimately acknowledged that the *lex specialis* principle applied to the choice of legal basis. See case C-338/01 *Commission v Council* [2004] ECLI:EU:C:2004:253, para 60; case C-533/03 *Commission v Council* \[2006\] ECLI:EU:C:2006:64, para 45.
+
+> *Tobacco Advertising* confirms that Article \[100A\] is not a general legal basis provision in the sense of Article \[235\]. It appears then that there is a continuum of generality of legal basis provisions in the Treaty, with Article \[235\] as the most general, Article \[100A\] being more specific, but not as specific as other legal bases.
+
+Previously it had been alleged by Shaw that the Court
+
+> has paid greater attention to delineating the distinction between Article 235 and the other more specific powers under the Treaty, in order to limit recourse to this relatively restrictive legal basis, than it has to restricting the incremental growth of Community competence through the gradual adoption of novel measures based on this Article.[^institutions-62]
+
+[^institutions-62]: @Shaw1993European [91].
+
+Emiliou claimed that this development was also partly fed by the Commission which was "anxious" to divert legislation towards more specific legal bases [@Emiliou1994Opening]. In any case, rulings such as *Waste Directive* and *Tobacco Advertising* marked a shift in focus from the demarcation of the reservoir power from the rest of the Treaty to delineating the potency of internal market harmonization under Article 100A.[^institutions-63] The willingness of the ECJ to place any constraints on EU competences surprised several scholars, given its presumed federalist preferences [@Nicola2005Constitutionalizing; @Howells2002Federalism; @Weatherill2002Commissions]. If institutionalized competence contestation was "diplomacy by other means", most legal scholars around this time considered the Court to be removed from the political game played by the legislators [@Cullen1999Diplomacy, p. 1268].
+
+[^institutions-63]: For all their differences, the US Supreme Court, like the ECJ, also began to define the limits of the inter-state commerce clause -- a legal basis of federal legislation in the US equivalent to Article 100A -- in the 1990s. See @Luif2014Division.
+
+Although the Amsterdam, Nice and later Lisbon Treaties mixed and chopped legal bases and procedures, the doctrine of the ECJ developed precious little compared to the early 1990s. The 2000s simply produced new contexts in which the maturing doctrine could be applied, rather than fundamentally altering how the Court has gone about deciding competence disputes. In a handful of cases the Court adopted the constitutional terminology some observers had ascribed to it previously,[^institutions-64] but there was no appreciable difference in the treatment of the dispute. Nonetheless, most legal scholarship continued to follow and comment on the Court's judgments and legislative files. The common commercial policy had proven to be particularly resilient as a subject of legal basis disputes [@Koutrakos2003I; @Koutrakos2008Legal; @Cremona2010Balancing; @Larik2015No], both due to amendments to the Treaty provision (now Article 207 TFEU) and changes in the structure of global trade and the economies of industrialized countries.[^institutions-65] In the wake of opinions 1/94 and 2/00, Koutrakos interpreted the Commission's approach to the trade competence as "maximalistic", the Council's as "minimalistic" and lauded the Court for striking a balance between them [@Koutrakos2003I].
+
+[^institutions-64]: See, for example, Opinion 2/00 \[2001\] ECLI:EU:C:2001:664, para 5: "The choice of the appropriate legal basis has constitutional significance."
+
+[^institutions-65]: Technological change is more generally capable of generating new situations susceptible to legal basis question marks. See @Mueller2013Legal.
+
+External competences more generally have seemingly drawn more litigation and scholarly attention in the 2000s than in the preceding decade. Broberg considered that Regulation 1257/96 on humanitarian aid was illegally adopted under Article 179 TEC -- arguing that this legal basis did not extend to humanitarian aid for non-developing countries -- but that this illegality did not matter in practice, as no EU actor was willing to challenge the legal basis before the ECJ [@Broberg2009Undue]. Heliskoski [@Heliskoski2011Case] discussed the problem of selecting a legal basis for an EU position in relation to the Convention on International Trade in Endangered Species of Wild Fauna and Flora (CITES), which the Council attempted to "resolve" by returning to its old trick of making no specific reference to a Treaty provision.[^institutions-66] The existence of several pillars of competences was initially seen as a contributor to legal basis disputes [@Wasmeier2004battle; @Ooik2008Cross], but the abolition of the pillar system was received as no panacea [@Klamert2010Conflicts; @Elsuwege2010EU]. The retention of the Common Foreign and Security Policy (CFSP) in a separate treaty (TEU) in any case indicated that not all EU competences were made equal and more friction could be expected [@Matera2014Context; @SanchezTabernero2017choice]. In contrast, the EU's 'other' Treaties -- the Treaty establishing the European Coal and Steel Community (expired in 2002) and the Euratom Treaty -- came to be a source of competence disputes only sporadically [@True2003Legislative].
+
+[^institutions-66]: The ECJ annulled the act in Case C-370/07 *Commission of the European Communities v Council of the European Union* \[2009\] ECLI:EU:C:2009:590.
+
+Occasionally, the ECJ would acknowledge it has run into a case which could not be easily settled by applying its legal basis doctrine. In case C-155/07 the contested act -- a decision to grant a guarantee to the European Investment Bank against losses under loans for external projects -- was based on Article 181A TEC. The competence provided for the consultation of the Parliament, whereas the alternative (Article 179 TEC), advanced by the EP but opposed by the Commission,[^institutions-67] entailed the use of the codecision procedure. Both legal bases had the Council decide by QMV. The Court found that, exceptionally, the contested decision should have been based on a dual legal basis:
+
+[^institutions-67]: The Commission was thus siding with the Council in the case. See also @Corthaut2011Case.
+
+> 36. With regard to a measure that simultaneously pursues a number of objectives, or that has several components, which are inseparably linked without one being incidental to the other, the Court has held that, where various provisions of the Treaty are therefore applicable, such a measure will have to be founded, exceptionally, on the various corresponding legal bases \[...\]
+>
+> <!-- -->
+>
+> 37. None the less, the Court has previously held, in particular in paragraphs 17 to 21 of the judgment in Titanium dioxide, that recourse to a dual legal basis is not possible where the procedures laid down for each legal basis are incompatible with each other \[...\]
+>
+> <!-- -->
+>
+> 72. \[...\] from the point of view of its content and aim, the contested decision has components which are inseparably linked, falling, first, under Article 179 EC and, second, under Article 181a EC, without it being possible to identify a main or predominant aim or component.
+>
+> <!-- -->
+>
+> 79. \[...\] in contrast to the situation in Titanium dioxide, in the circumstances of the present case the use of a dual legal basis consisting of Articles 179 EC and 181a EC would not encroach upon the Parliament's rights. The use of Article 179 EC involves greater participation by the Parliament since it provides for the adoption of the measure by the 'co-decision' procedure.
+
+What makes this decision particularly interesting is that in *Titanium Dioxide*, the Court justified its rejection of a dual legal basis on the grounds that the procedures were incompatible. The two procedures at stake in that case were cooperation (QMV) and consultation (unanimity). As far as the Council was concerned, it was standard practice dating back to the 1950s that if multiple legal bases were present with different decision rules, the most onerous procedure – typically unanimity – applied. By the same token, the Parliament's involvement had to equal the maximum from any set of legal bases. As a result, the combination in *Titanium Dioxide* would have to yield cooperation (unanimity), but such a procedure would be virtually identical to consultation (unanimity), as the Council could in any case reject the EP's legislative opinion by unanimity. In contrast, there was no issue with the Council decision rule in case C-155/07 (it would be QMV either way), so the Parliament's role could be upgraded.
+
+Randazzo welcomed the annulment of the act on the ground that a "narrow interpretation of the 'incompatible procedures' requirement \[...\] represents a good choice of judicial policy" [@Randazzo2009Case]. On the contrary, Advocate General Kokott was not keen on the interpretation adopted by the Court. The democratic legitimacy argument notwithstanding, the Court could be seen as displaying institutional favouritism towards greater EP involvement. Similar supranational proclivities arguably later motivated the ECJ to find that the designation "special" as opposed to "ordinary" in the TFEU warranted a narrow interpretation of a legal basis entailing the former.[^institutions-68] However, the charge of favouritism is not levied against the Court for sanctioning the use of the most onerous decision rule in the Council in the presence of alternatives (unanimity takes precedence over QMV).
+
+[^institutions-68]: Case C-5/16 *Republic of Poland v European Parliament and Council of the European Union* \[2018\] ECLI:EU:C:2018:483, para 44.
+
+All in all, the legal basis doctrine has been remarkably stable since its creation in the late 1980s. Even following the entry into force of the Lisbon Treaty, the ECJ has repeatedly applied the same basic formula to new legal basis conflicts. The Court has even explicitly refused expanding the analysis beyond a measure's "aim and content" when it evaluates the appropriateness of a choice of legal basis. For example, in case C-5/16, the ECJ rejected the idea that the effects of an EU measure on Member States' energy policy is a valid consideration for the determination of the legal basis:
+
+> 41. Given that, in order to know the real and specific effects of a legislative measure, it is necessary to analyse those effects after its entry into force, the legislature’s choice would have to be based on assumptions as to the likely impact of that measure, which, by their nature, are speculative and are in no way objective factors amenable to judicial review \[...\]
+
+Despite its stability, it remains open to question how much legal certainty the Court's doctrine has contributed. After reviewing much of the case law, Engel concluded that
+
+> The 'centre of gravity' theory can be considered as the most commonly applied criteria in legal basis litigation, which may also render recourse to other principles unnecessary if a legal basis can be found therewith. Nevertheless, it also appears from the above that the 'centre of gravity' theory provides a rather flexible approach as regards the choice of the correct legal basis.[^institutions-69]
+
+[^institutions-69]: @Engel2018Choice [140].
+
+The same sentiment is echoed by Van Vooren:
+
+> Aim and content may be conceptually objective, but the methodologies involved in sorting out which supports the final decision on legal basis are generally quite arbitrary.[^institutions-70]
+
+[^institutions-70]: @Vooren2012EU [144]. See also @Kraemer1988Single.
+
+Judicialization unmistakeably changed how competence contestation plays out in the EU. It curbed the Council's power to alter legal bases on the grounds of sheer political expediency, and it turbocharged the legalization of the disputes even outside the Court, as lawyers were given criteria and precedents to work with in disputes. But the introduction of a judicial doctrine has certainly not removed conflicts from the political system, and by most accounts the doctrine leaves matters sufficiently indeterminate to accommodate in many cases a broad array of competence uses and interpretations. The corollary of such legal indeterminacy is that it remains possible for actors to continue bargaining over legal bases and procedures in the course of political negotiations on EU legislation, even if this comes with a much thicker veneer of legal arguments than prior to 1990. There is in any case no guarantee of judicial review: if all relevant players agree on a political resolution of a competence conflict, the ECJ likely never gets to assess the legality of that instance of competence use.
+
+The light-touch regulation of the legal basis game by the Court may reflect a strategic equilibrium in which each institutional actor pursues its preferred outcomes within the constraints set by the others. Political bargaining is capable of accommodating a wide range of preferences and resolve conflicts without too much escalation. However, the flexibility and potentially unpredictable nature of the system becomes more of a problem once outsiders start questioning the way competences are exercised in some instances. Not only might the public perceive in liminal cases adopted measures as illegitimate – e.g. the EU is 'overreaching' – but also various private actors might complain about the adequacy of the legal basis of measures liable to be impinging on their interests. This was the case in the aforementioned *Massey-Ferguson* case where the company affected by the contested EEC measure argued – plausibly but unsuccessfully – that Article 235 TEEC represented an incorrect legal basis.[^institutions-71] More recently the ECJ annulled an EU law following a challenge of its legal basis through the preliminary reference procedure. In case C-61/22, the Court recognized that there was a specific legal basis (Article 77(3) TFEU) covering the contested legislation which should have been used by the legislators and which would have resulted in the use of the consultation-unanimity procedure instead of codecision.[^institutions-72]
+
+[^institutions-71]: See case 8/73 *Hauptzollamt Bremerhaven v Massey-Ferguson GmbH* \[1973\] ECLI:EU:C:1973:90.
+
+[^institutions-72]: Case C-61/22 *RL v Landeshauptstadt Wiesbaden* ECLI:EU:C:2024:251. The ECJ did not immediately invalidate the law but instead gave the legislators nearly three years to replace it using the correct legal basis and procedure. The outcome of this case was unusual in multiple respects: the Court ruled against the advice of the AG; the chosen legal basis and procedure were less supranational; and the decision resulted in the annulment of existing EU legislation.
+
+In light of the above it should be no surprise that the Court's legal basis doctrine and the EU's system of competences more generally have been on the receiving end of considerable normative criticism. Garben advocates for replacing it with a general EU legislative competence on the ground that "\[t\]he current Treaty scheme is deeply flawed as it is ineffective, misleading, and counter-productive to the values it purports to protect" [@Garben2015Confronting]. Drawing on Weatherill,[^institutions-73] she finds the existing competence constellation and the ECJ's decision-making to continuously enable "competence creep". Others have suggested that the Court should simply take a much stricter approach to the Commission, Parliament and Council playing competence games and subject contested measures to a more demanding standard of judicial review for the benefit of EU legitimacy.[^institutions-74]
+
+[^institutions-73]: See @Weatherill2004Competence.
+
+[^institutions-74]: See, among others, @Davies2015Democracy and @Oeberg2017Rise.
+
+## Actors and preferences
+
+Institutional theorists posit that a political system containing institutional alternatives will incentivize actors to contest not only policy substance but also institutional choices about how policies and decisions are made [@Jupille2004Procedural; @King1997Turf]. For example, in many parliaments – from the US Congress to the European Parliament – members wage 'turf wars' over which committee should be competent to oversee a legislative file. The institutional structure of the EU legislative system sketched out above clearly shows that institutional alternatives are frequently available. Moreover, the case law of the ECJ invites the Commission, the Parliament and the Council to strategically frame their positions with respect to the legal basis of EU legislation by aligning the preamble with their preferred Treaty provision.
+
+As long as actors believe the choice of institutions to matter, "preferences over policies \[transform\] into preferences over institutions" [@Tsebelis1990Nested, p. 98]. Or, as Jupille puts it:
+
+> Since institutions matter, actors should have derived preferences over them as a function of their preferences for the “goods” (budgets, policies, level of integration, etc.) that they produce. The qualifier “derived” suggests that actors place no intrinsic value on rules, valuing instead institutionally conditioned outcomes.[^institutions-75]
+
+[^institutions-75]: See @Jupille2004Procedural [p. 17].
+
+And as long as actors' preferences over policy outcomes differ, preferences over available procedural alternatives should as well. The individual pursuance of each actor's preferences thus ultimately results in conflict not only over policy substance, but also over institutions, insofar as alternative procedural pathways for realizing the desired policies exist.
+
+Assuming actors have distinct policy interests, we would expect them to pursue procedures that give them as much influence over law-making as possible [@Jupille2004Procedural, p. 24]. Maximizing one's own power provides the best chance of achieving policy objectives. The incentive to engage in procedural politics should therefore grow in step with the attractiveness of the procedural alternative. For example, relative to having no influence at all, the codecision procedure should constitute more of an incentive for the European Parliament than the possibility of being consulted on legislation.
+
+Given the existence of (time-varying) institutional alternatives and under the assumption that actors seek to maximize their decision-making influence, we can establish a hierarchy of procedural preferences for the Commission, the Parliament and the Council. Although none of these three actors is truly unitary, when it comes to competences and procedural preferences, the heterogeneity of the Member States in the Council is much more consequential than the internal divisions in the Commission and the Parliament. The ultimate reason, as Jupille succinctly summarized it, is that for the two supranational actors, EU competences are "the only game in town", which usually pushes aside whatever heterogeneity there is within for when more influence can be secured.[^institutions-76]
+
+[^institutions-76]: See @Jupille2004Procedural [p. 26]. In addition, the underlying distribution of institutional preferences among both the political and bureaucratic staff of the Commission and the Parliament is likely more concentrated around their respective (relatively pro-supranational) averages than in the Council.
+
+```{r prochierarchy}
+#| label: tbl-proc-hierarchy
+#| tbl-cap: "Procedural alternatives ranked by actor."
+
+proc_rank_theory_renamed <- proc_rank_theory |>
+  mutate(procedure = str_replace(procedure, "vote", "QMV"),
+         procedure = str_replace(procedure, "consult", "consultation")) |> 
+  arrange(procedure) |> 
+  rename(`Procedure (EP-Council)` = procedure,
+         `Commission rank` = proc_rank_com,
+         `Parliament rank` = proc_rank_ep,
+         `Council rank` = proc_rank_council)
+
+proc_rank_theory_renamed |>
+  kable(align = c("l","c","c","c"))
+```
+
+@tbl-proc-hierarchy ranks the procedural preferences found in the Treaties over the entire period of EU integration according to how much influence the three main actors have under them. The ranking mirrors Jupille's work[^institutions-77] with the addition of the consent-QMV procedure. The main difference between the Commission and the EP is that while the latter tries to always maximize its involvement ($codecision > cooperation > consent > consultation > none$) and maximize the win sets in the Council ($QMV > unanimity$), the Commission draws more influence from legislating without the EP if possible, while still seeking Council majority voting rules [@Tsebelis1997Agenda]. Unanimous decision-making in the Council is in any case undesirable for both the Commission and the EP, as it enables in principle even a single Member State to preserve the status quo. As for the Council, the ranking reflects a stylized position whereby the Member States always favour the most intergovernmental procedure possible, which is obviously an oversimplification. However, I compensate for the simplicity of this ranking with an empirical estimation of the actors' ideal procedural points later in the book (see chapter 9). The advantage of that approach is that the relative preferences of most Member States and the Court will be revealed as well.
+
+[^institutions-77]: See @Jupille2004Procedural [p. 62].
+
+The actors' external preferences are amenable to analogous theorization. Debates around whether the EU can act alone on the international stage are virtually as old as European integration. Such debates manifested most frequently in the question of whether the EU can conclude treaties with third countries by itself or whether the Member States also needed to become signatories alongside the EU in a situation known as "mixed agreement" [@Hillion2010Mixed]. From a legal perspective, the answer to that question depends on whether the EU has exclusive or shared competence over the issues covered by the international agreement at stake.[^institutions-78] This external exclusivity therefore represents another possible dimension of conflict related to the choice of EU competences. The central procedural implication of the choice along this dimension concerns the ratification of the international agreement. Treaties signed by only the EU are subject to the EU ratification process as per Article 218 TFEU. While the procedural alternatives within this legal basis fall within the scope of the previous theorization, the exclusivity issue raises the prospect of additional ratification at the national level when the international agreement is concluded as mixed (with concurrent participation of the Member States). Analogous to the hypothesized rankings over legislative procedures, we would expect the Commission and the Parliament to prefer exclusive over shared competences and therefore EU-only over mixed agreements, as the former allow for a larger win set. In contrast, Member States should prefer more national control over the outcomes of international negotiations conducted by the EU (primarily the Commission), implying a preference for shared over exclusive competences and therefore the conclusion of mixed over EU-only agreements. The domestic ratification processes[^institutions-79] required by mixed agreements reduce the available win-set and make it easier for individual Member States to frustrate the negotiation and conclusion of international agreements by the EU.
+
+[^institutions-78]: See Articles 3 and 4 TFEU.
+
+[^institutions-79]: How onerous the domestic ratification procedure is will vary by Member State – the EU has no direct say or control over this part of the mixed agreement process.
+
+The institutional incentives hypothesis extends organically to coalition behaviour. When actors' procedural preferences align, we should expect them to form coalitions, subject to a collective action problem constraint [@Jupille2004Procedural, p. 32]. As opposed to a purely ideological motivation that would always pit the Commission and the EP against the Council, the theory of procedural politics anticipates that in some cases the Commission would side with the Member States against the EP. Member States, although on the whole less procedurally supranational than EU institutions, are not uniform in their preferences over EU integration and therefore also law-making procedures. However, due to their greater number and relative diversity of interests (the EU is not the only game in town for them), their coalition behaviour in competence disputes can plausibly be subject to also other influences, such as regional groupings or economic interests.
+
+Before moving to a more granular discussion of the main protagonists of this book, it is worth adding three caveats to the theoretical framework. First, we are assuming that actors' preferences over EU integration in particular – as the primary political "good" in competence discussions – are broadly stable over time. This assumption is plausible for the reasons outlined above: the Commission's and the EP's power is solely dependent on the EU system. At the same time, we are assuming actors are responsive to changes in the institutional structure: specific preferences are adjusted as new institutional alternatives are introduced and old ones drop out of the system. Second, departing from the purely rational choice framework of Jupille, we treat the actors as boundedly rational and selective when it comes to political entrepreneurship. While the Parliament and the Commission might in theory always seek to maximize their influence, they cannot afford to push for more supranationalism at all times [@Pollack1994Creeping]. Supranational entrepreneurship is liable to antagonize the Council, and it is likely to be most effective when at least some Member States support or are not hostile to the supranational position [@Hodson2013Little]. Third, the rankings in @tbl-proc-hierarchy do not tell us about one of the most important procedural innovations of the last two decades: the proliferation of the so-called 'trilogues' [@Farrell2003Formal]. Trilogues are negotiations between representatives of the Commission, the Council and the Parliament, the outcomes of which are subsequently rubber-stamped in the formal, usually codecision, process [@Bressanelli2015impact, p. 92]. This practice has been criticized on the grounds of reducing democratic legitimacy [@Farrell2004Interorganizational; @Reh2014Is] and it is effectively part of a trade-off "in which speed is prioritized over open decision making" [@Brandsma2015Co].
+
+### European Commission
+
+The Commission's original role in European integration as the High Authority of the European Coal and Steel Community was more executive than what it became after the Treaty of Rome. The ambition of the Schuman Plan and much of the Treaty of Paris was to take powers from the nation states and give them to a genuinely supranational organization [@Goormaghtigh1955European]. The High Authority was granted competences to directly regulate markets, set tariffs, distribute subsidies and even levy fees from coal and steel producers [@Bebr1953European; @Gillingham1991Coal]. However, between 1952 and 1956, the Member States evaluated the experience of executive supranational decision-making as largely negative [@Gillingham1991Coal; @Sanderson1958Five; @Mikesell1958Lessons]. The High Authority was perceived as too intrusive and autonomous from Member State control. Simultaneously, the political mood in Member States regarding European integration more generally began souring – most notably, the French parliament rejected the European Defence Community in 1954. As a result, the Spaak Report of 21 April 1956, which laid the foundations of the subsequent Treaty of Rome, proposed a fundamental institutional shift in the European architecture. Most policy and regulatory decisions would be taken by the Council rather than the Commission. The role of the Commission would shift to agenda-setting. The ingenuity of this so-called 'Community method' was that the Commission and the Council were made co-dependent. The Commission could not make most decisions by itself, and so was forced to draft proposals that would be acceptable to the Council. Conversely, the Council could not act without the Commission first proposing an act, which protected the EEC from being dominated by big Member States.
+
+As discussed above, the EU has historically seen a wealth of decision-making procedures govern its law-making. Prior to the Single European Act, the Council adopted legislation on a proposal of the Commission either by unanimity or by qualified majority, and either with or without consulting the Parliament. The rule that the Council could only amend the Commission proposal by unanimity meant that procedures with QMV constituted a distinctly tantalizing prospect for the Commission. Under QMV, the Commission could propose legislation that would split the Council and achieve outcomes closer to its ideal point. At the same time, this agenda-setting power depends on the ability of decision-makers to actually agree on some change to the status quo [@Tsebelis2002Veto]. Hence the expansion of the EP's role in law-making brought about a decrease in the Commission's power by constraining the space for winning proposals. Most authors agree that the Commission's role declined further as the cooperation procedure became gradually replaced by the codecision procedure [@Tsebelis2001Legislative].
+
+One omission in the rationalist analyses of power distribution under the various EU procedures is the potential role of democratic legitimacy. As seen in @tbl-proc-hierarchy, from a strict rationalist perspective the Commission prefers less involvement of the Parliament given the same voting rule in the Council. The reason is that adding the Parliament to the legislative process narrows the scope of possible win-sets in the Council. In other words, the Commission's proposal manoeuvring space is constrained more when the Parliament is involved than when it is not. However, in some circumstances the Commission might prefer the Parliament to be a part of the decision-making for legitimacy reasons. With the increased politicization of the EU since the 1990s [@Hooghe2009Postfunctionalist], the Commission is vulnerable to the critique that the EU lacks democratic legitimacy [@Follesdal2006Why; @Norris1997Representation]. The Parliament's involvement in law-making dampens this line of criticism and as such is useful to the Commission as the most visible 'face' of the EU. Since the empirical implications of the legitimacy hypothesis clearly differ from the purely procedural view of the Commission's institutional preferences, the results of our observational analyses will help us adjudicate their relative importance in practice.
+
+The Commission is also seen as the primary driver of European integration [@Pollack1997Delegation]. It acts as a supranational entrepreneur: it advocates for initiatives that would lead to the enlargement of the scope of integration and decision-making modes which shift power from the Member States to EU institutions.[^institutions-80] In the specific context of competence contestation, the Commission's entrepreneurship is often a key determinant of whether the EU is granted a new competence – either through the reinterpretation of existing rules or the creation of new rules or practices – or whether a competence is exercised pursuant to a more or less supranational procedure. The Commission's entrepreneurial behaviour may depend on a number of factors ranging from the ideology and resourcefulness of Commissioners and high-level civil servants[^institutions-81] to opportunities arising from the external environment. Regarding the latter, major events such as the Eurozone crisis [@Jones2016Failing; @Jones2021Failing] the coronavirus pandemic [@Bulmer2022Germany; @Abels2024Failing] and the invasion of Ukraine [@Fiott2023Every] have emerged in the literature as repeatedly opening windows of opportunities for the Commission to successfully advocate an expansion in the EU's competences. That integration is crisis-driven is consistent with the idea that the Commission picks its opportunities to contest the institutional status quo carefully and as a function of expected Member State response [@Pollack1994Creeping; @Hodson2013Little]. Member States are more likely to be divided on whether 'more Europe' is needed during a crisis.
+
+[^institutions-80]: For a broader exposition of policy entrepreneurship see @Mintrom1997Policy.
+
+[^institutions-81]: Jacques Delors' Commission has been frequently credited for being an effective entrepreneur thanks to the political skill of its leadership. See @Ross1995Jacques.
+
+### Council of the EU
+
+By most accounts, the Council is the most powerful actor in the EU political system [@Thomson2006Who]. As a consequence, from the very outset of European integration, one of the key institutional questions has concerned the mode of decision-making in the Council. Typical for international diplomacy and multilateralism is the notion of state consent and the right to autonomously decide on what international commitments a state takes on. Under this internationally prevailing mode of decision-making, participating states can usually veto decisions in international institutions.
+
+While the Treaty of Rome began with the same decision-making principle – Member States should enact laws by unanimity – it also envisaged the gradual introduction of QMV in the Council. Between 1958 and 1969, the idea of majority voting had a vocal and formidable opponent in the French President De Gaulle. The "empty chair crisis", in particular, showcased the persistence of considerable resistance to QMV on the part of France, regardless of the formal commitments made in the Treaty [@Heathcote1966Crisis]. In practice, formal rules prescribing majority voting seemed to always have lived alongside a 'culture of consensus' [@Kleine2013Informal, p. 95; @Finke2017Underneath]. Tsebelis talks about a mode of decision-making lying at the intersection of QMV and unanimity which he calls 'q-unanimity' [@Tsebelis2013Bridging]. The weakly centralized nature of EU federalism means that Member States are almost solely responsible for the implementation of EU law. As such, consensus seeking in the Council fulfils the function of preventing defection. When a Member State is outvoted in the Council, it has incentive to duck or even publicly oppose implementation if the issue is salient. The main arm of the EU's sanctioning mechanism – infringement actions brought by the Commission – has at its disposal only a limited deterrent (fining) and in any case affords the offending Member State additional time to remedy non-compliance.
+
+The question of how important a culture of consensus is within the Council has been the subject of some debate [@Naurin2008Unveiling]. Consensus-seeking and unanimity rules come at a cost. It is more difficult to make decisions if everyone must agree than if only a (qualified) majority of actors does. In more rational choice terminology, the choice of decision rule affects the size of the win-set which can beat the status quo [@Tsebelis2000Legislative]. As a result, not only have EU actors sought to downplay the Luxembourg compromise from the 1970s onwards to unblock decision-making,[^institutions-82] majority voting took place, albeit sporadically, even at the height of the supposed consensus moment [@Kleine2013Informal, p. 96]. Even when formal votes were not taken, the shadow of the vote loomed large over consensus-seeking if the Treaty prescribed QMV.[^institutions-83]
+
+[^institutions-82]: For its part, the Commission has always pushed for the proper use of voting in the Council, as consensus-seeking diminished the Commission's agenda-setting power. See @Esch1973Legal and @Noel1973Commissions.
+
+[^institutions-83]: See @Sasse1975Regierungen; @Golub1999Shadow. Ehlermann was seemingly less receptive to the idea that the mere (formal) possibility of voting could have influenced bargaining, but this position is poorly evidenced. See @Ehlermann1992Second [p. 222].
+
+Votes were increasingly taken in the Council following de Gaulle's departure from French presidency in 1969. Recently discovered archival evidence shows that previous scholarship significantly underestimated the extent to which voting took place after the Luxembourg compromise. An internal Commission analysis from 1974 documented 30 votes between 1966 and 1974.[^institutions-84] The frequency of Council votes only increased thereafter to the point of becoming relatively routine in the 1990s [@Dewost1987Le; @Jupille2004Procedural], which is also related to the fact that more legal bases than ever before call for QMV [@Sieberson2010Inching]. Still, the tendency to avoid explicit votes – even if bargaining took place in the shadow of one – is the dominant behaviour of the Member States in the Council even as their number increased substantially in the 2000s [@Mattila2001Why; @Hayes2006When; @Mattila2009Roll; @Thomson2011Resolving; @Novak2013Silence]. It has been argued that the most common way of achieving consensus among Member States is through package deals (logrolling), so that national concessions which could have resulted in votes against are compensated away [@Koenig2009Why]. Hix and Høyland talk about politics in the Council being 'Janus-faced': on the one hand, there is a high level of agreement among the Member States, while on the other, bargaining outcomes are characterized by winners and losers [@Hix2022Political].
+
+[^institutions-84]: Commission Secretariat General, 'Preparation Sommet Paris – Les modalites de vote’, Brussels, 4 December 1974, in European University Institute Historical Archives of the European Union, file FXO-125.
+
+### European Parliament
+
+As opposed to the Council, whose central role in European integration was clearly spelled out from the outset, the role of the European Parliament evolved greatly over time. Prior to 1987, the Parliament was not a formally equal co-creator of legislation in any area of EU competence. Its influence, both strictly procedural and more broadly political, developed incrementally through a series of formal and informal changes. The EP was pressing for a boost to its powers all along.
+
+Early on, the EP was composed of delegates from national parliaments, and it had at best a consultative role in law-making. Even this limited role, however, was regularly disregarded by the Council [@AltingvonGeusau1964European, p. 129]. This is not to say that discussions about increasing the powers of the EP were not ongoing. The most concrete early proposal to this effect related to budgetary control and was floated by the Commission (with the backing of some Member States) at the outset of the empty chair crisis in 1965. The crisis delayed the reform but in 1970 and 1975 the Parliament was elevated to being able to negotiate the non-compulsory part of budgetary expenditure [@Gojat1974Levolution; @Ehlermann1975Applying; @Sopwith1980Legal; @Ehlermann1982Financing].
+
+Arguments against granting the EP more powers were not only ideological (resistance to supranationalism) but also, at least on their face, practical. More actors involved in law-making implied more hassle for the status quo actors. Proponents of the Parliament were thus keen to drum up the latter's possible contribution to the legislative process. For example, writing in 1972, Kapteyn drew an optimistic outlook for the potential of co-decision-making:
+
+> The main objection likely to be raised to such a right of co-decision is that it will considerably increase the risk of a deadlock in the decision-making process. It may be doubted, however, whether this risk is really so great. If a real share of power is given to the Parliament, this institution may be expected to act as a serious partner in the decision-making process and it will endeavour to propose solutions to problems which divide the members of the Council.[^institutions-85]
+
+[^institutions-85]: See @Kapteyn1972European.
+
+Alongside the pursuit of greater procedural powers, the EP had a long-standing interest in being directly elected. Although Member States were wary of granting the Parliament more democratic legitimacy, the possibility of direct elections was legally foreseen by the Rome Treaty. Article 138(3) TEEC stipulated that:
+
+> The Assembly shall draw up proposals for elections by direct universal suffrage in accordance with a uniform procedure in all Member States.
+>
+> The Council shall, acting unanimously, lay down the appropriate provisions, which it shall recommend to Member States for adoption in accordance with their respective constitutional requirements.
+
+There was widespread recognition in the Parliament that the increased democratic legitimacy derived from direct elections would boost its *de facto* power vis-a-vis the other institutions. Not everyone saw that promise materialize after the first elections took place in 1979 [@Corbett1998European, p. 123], but the enhanced democratic mandate arguably made a difference soon after in the *Isoglucose* judgments.[^institutions-86] The ECJ decided that where a legal basis provided for parliamentary consultation, the Council could not adopt acts without undertaking this procedural step first. This declaration gave the EP the power to delay Council decisions in order to extract concessions [@Jacobs1992European, p. 182; @Baziadoly1992Le; @Nicoll1988Le; @Kardasheva2009Power]. The Court, deliberating only a year after the first EP elections, justified its judgment in lofty terms it was unlikely to have used before MEPs obtained a direct mandate:
+
+[^institutions-86]: Case 138/79 *SA Roquette Frères v Council of the European Communities* ECLI:EU:C:1980:249; Case 139/79 *Maizena GmbH v Council of the European Communities* ECLI:EU:C:1980:250
+
+> Although limited, EP consultation reflects at Community level the fundamental democratic principle that the people should take part in the exercise of power through the intermediary of a representative assembly.
+
+The *Isoglucose* cases also served to affirm the EP's right to intervene in annulment proceedings without having to prove an interest. At this point in time the Parliament was not mentioned as a possible applicant or defendant in what is today Article 263 TFEU. Due to its importance for the trajectory of competence contestation in the EU more generally, the saga leading to the EP's acquisition of standing in annulment cases is documented in detail in the section below.
+
+Although the Parliament typically aimed for legally binding enhancement of its powers – notably through Treaty revision – it worked through informal channels where possible as well. This was certainly the case when it came to political control over the Commission. Moury describes the process by which the EP assumed an ever greater role in the appointment and investiture of the Commission [@Moury2007Explaining]. Some changes that were at first informal arrangements – such as the vote on the investiture of the Commission – became later codified in the Maastricht Treaty.
+
+Nonetheless, from a procedural and legislative perspective, the Single European Act was the real breakthrough for the EP. In the words of Westlake,
+
+> the introduction of the cooperation procedure was as much of a watershed moment as the first direct elections in 1979 or the granting of budgetary powers in 1970. It marked the end of the old, bipolar, Commission-Council legislative procedure and the beginning of a new, triangular relationship in which the Parliament enjoyed true, if limited, legislative input and could hope for further increases to its role and powers.[^institutions-87]
+
+[^institutions-87]: See @Westlake1994Modern [p. 137].
+
+The cooperation procedure gave the Parliament a real say in the making of EU legislation, even if it may have taken some time for MEPs to fully exploit the new powers [@Earnshaw1995Cooperation]. The procedure essentially added a second reading to the existing consultation procedure. After the EP submitted its opinion containing amendments to the Council, the latter was no longer free to disregard them but had to adopt a common position on the EP's opinion. The Parliament then had the option of accepting, rejecting or again proposing amendments to the Council position. If the Commission accepted the EP's amendments, the Council could finally adopt the revised draft by qualified majority, otherwise it would have to act by unanimity.[^institutions-88]
+
+[^institutions-88]: For a comprehensive diagram of the procedure, see @Tsebelis1994Power.
+
+The role of the EP under the cooperation procedure was famously labelled as that of a 'conditional agenda setter' [@Tsebelis1994Power]. Whereas traditional agenda-setting power derives from the difficulty of modifying the initial proposal – which is the logic behind the standard unanimity rule governing the amendment of Commission proposals by the Council – conditional agenda-setting power is contingent on additional factors. In the cooperation procedure, the EP was an agenda setter only if the Commission first proposed an act in the first place *and* subsequently agreed to the Parliament's amendments in the second reading. Although charges of under-specification followed [@Moser1996European], Tsebelis's account – illustrated on a car emission standards file – offered an alternative to the narrative that the EP's impact on law-making in the EU was weak [@Steunenberg1994Decision].
+
+In the meanwhile, the Maastricht Treaty introduced the codecision procedure. Despite its commonly used name and the fact that acts adopted through it bore the names of both the EP and the Council, it was not immediately obvious to everyone that the codecision procedure empowered the Parliament more than the cooperation procedure. Garrett interpreted codecision as transferring agenda-setting power from the Commission to the Council and transforming the EP's conditional agenda-setting power under cooperation to a veto [@Garrett1995Luxembourg]. Tsebelis and Garrett argued, contrary to Scully,[^institutions-89] that this change was in practice detrimental not only to the Commission's power, but also to the EP's:
+
+[^institutions-89]: See @Scully1997European.
+
+> \[the Parliament's codecision\] veto power is worth little so long as the Council is located between the Parliament and the status quo. As a result, winning Council proposals under co-decision are likely frequently to be less integrationist than winning Commission/EP proposals under co-operation.[^institutions-90]
+
+[^institutions-90]: See @Tsebelis1997Agenda [p. 79].
+
+Steunenberg reached the same negative conclusion about the EP's power under the codecision procedure relative to cooperation [@Steunenberg1994Decision]. In contrast, Crombez and Jupille believed that the codecision procedure offered the EP more than the veto power under cooperation [@Crombez1996Legislative; @Crombez1997Co; @Jupille2004Procedural, p. 53]. Ultimately, @tbl-proc-hierarchy reflects Jupille's conclusion that "the EP could never do worse under codecision than under cooperation, and it could sometimes do better" [@Jupille2004Procedural, p. 52]. The Amsterdam Treaty slightly modified the codecision procedure, making it more efficient by enabling the conclusion of early agreements [@Shackleton2000Politics], which was by most accounts more favourable to the EP [@Jupille2004Procedural, p. 52].
+
+Finally, the EP can also be involved through the consent procedure, which has become of greater importance since the Lisbon revision due to the expansion of situations in which the Parliament is asked to consent to an international agreement. As elsewhere, the Parliament has pushed against the boundary of the formal veto power conferred in the consent procedure to achieve an informal right to be involved in international negotiations [@Servent2014Role, p. 583; @Roederer2017Parliamentary]. Although the EP's empowerment under the consent procedure has tangibly affected the content of agreements concluded by the EU, its influence has not been uniform across all negotiations [@Vandenputte2015European; @Monar2010Rejection; @Meissner2019Paradox; @Bardou2024Quiet].
+
+#### The Parliament's judicial empowerment
+
+Article 173 of the Treaty of Rome specified that only the Member States, the Commission and the Council could request the annulment of EEC legislation without needing to fulfil the standing conditions required of natural and legal persons.[^institutions-91] Conspicuous by its absence, the Parliament was given no privileged standing, in keeping with the largely consultative role it was given at the outset of European integration. On the contrary, the Member States were endowed with the power to request annulment both individually and ensemble through the institution of the Council. The obvious ramification of this legal situation was less interinstitutional litigation in the first decades of European integration, including less competence contestation in general, as the EP could not even threaten the Commission and the Council with legal action. As long as the Commission and the Member States found agreement, there was no one to directly challenge their actions before the ECJ, regardless of their legality.
+
+[^institutions-91]: Famous for their strict interpretation in Case 25/62 *Plaumann & Co. v Commission of the European Economic Community* \[1963\] ECLI:EU:C:1963:17.
+
+The Parliament's position before the Court began improving after its first direct election in 1979 [@Stacey2003Dynamics; @Farrell2007Codecision]. In 1980, the ECJ ruled in the *Isoglucose* judgments that where the Treaty provided for EP consultation, the Council could not disregard this procedural step when adopting a legislative act.[^institutions-92] The judgment also contained an important point of judicial procedure. The case was brought against the Council by Roquette Frères and Maizena, a French and German agricultural company respectively. The restrictive rules on standing would not have allowed the EP to bring the lawsuit even if it wanted to. The Parliament therefore resorted to at least intervening in support of the companies' annulment applications. The Council disputed the admissibility of the EP's intervention. It claimed that "a power to intervene of this kind is to be equated with a right of action which the Parliament does not have under the Treaty". As a subsidiary point the Council sought to condition the EP's right to intervene on demonstrating a legal interest in the case. The Council argued the EP had no interest in the outcome of the *Isoglucose* cases. The ECJ rejected all of the Council's arguments. The relevant article of the Court's Statute stipulated that "Member States and Institutions of the Community may intervene in cases before the Court". The lack of enumeration of the eligible institutions in the Statute, in contrast to Article 173 TEEC, was interpreted by the ECJ expansively as including the Parliament. The Court also refused to condition the EP's right of intervention on demonstrating legal interest in a case.
+
+[^institutions-92]: Case 138/79 *SA Roquette Frères v Council of the European Communities* \[1980\] ECLI:EU:C:1980:249; Case 139/79 *Maizena GmbH v Council of the European Communities* \[1980\] ECLI:EU:C:1980:250.
+
+Despite the political transformation of the Parliament in the wake of the introduction of direct elections and the Court-led recognition of its consultation and intervention rights, Member States decided against extending to the EP the right to request annulments during the SEA IGC in 1985. The question was considered, but there was not sufficient agreement or willingness to invest political capital [@Bieber1986Implications]. The EP tried to force the issue anyway in light of the heightened importance of legal bases brought about by the SEA institutional amendments. On 2 October 1987, three months after the entry into force of the Treaty revision, the Parliament attempted to bring an annulment action against Council Decision 87/373/EEC laying down the procedures for the exercise of implementing powers conferred on the Commission (case 302/87). The Parliament was trying to build on a case it happily lost just a year prior. In *Les Verts* the ECJ accepted that the decisions of the EP could be challenged in annulment proceedings despite the fact that Article 173 TEEC only mentioned the Commission and the Council as potential defendants. The Court famously proclaimed that in "a Community based on the rule of law \[...\] institutions can \[not\] avoid a review of the question whether the measures adopted by them are in conformity with the basic constitutional charter, the Treaty".[^institutions-93]
+
+[^institutions-93]: Case 294/83 *Parti écologiste "Les Verts" v European Parliament* \[1986\] ECLI:EU:C:1986:166, para 23.
+
+Consistent with the EP's position, Advocate General (AG) Darmon partially relied on *Les Verts* to justify why the EP's action in case 302/87 should be declared admissible. He also drew attention to the growing political role of the Parliament, in particular following its direct election, and its already existing power to bring actions for failure to act (Article 175 TEEC). AG Darmon suggested that the EP should not be granted the same general right of action as the actors expressly mentioned in Article 173 TEEC, but it should be able to bring annulment cases in order to "ensure that its own prerogatives are respected" (para 33). As might be expected, the Council was dismissive of the idea that any further powers could be inferred from the Parliament's "passive legitimation" in *Les Verts* or its ability to bring an action for failure to act. The Council argued that the case was inadmissible for the simple but powerful reason that Article 173 TEEC did not list the EP among privileged litigants [@Bradley1988Variable].
+
+The ECJ disagreed with the opinion of AG Darmon. On 27 September 1988 it refused the application to proceed to the examination of the merits.[^institutions-94] The EP was not included in Article 173 TEEC and none of the arguments put forward could change that fact. The only solace the Court had to offer was the recognition that the Commission was responsible for defending the prerogatives of the EP in its stead and that any breach could be remedied in the course of other proceedings (especially preliminary references) if necessary. It is not difficult to guess why the ECJ was reticent to widen access to annulment actions. In its reasoning, the Court explicitly mentioned that the SEA expanded the powers of the Parliament "but without any changes having been made to Article 173 of the Treaty" (para 26). The Member States' implicit decision against[^institutions-95] extending the litigation rights of the Parliament was simply too recent and the ECJ was clearly not ready to provoke the Member States by effectively rewriting Article 173 TEEC of the just revised and ratified Treaty.
+
+[^institutions-94]: Case 302/87 *European Parliament v Council* \[1988\] ECLI:EU:C:1988:461.
+
+[^institutions-95]: According to a statement made by the Commission before the European Parliament on 26 October 1988, the Commission tabled an amendment during the SEA IGC that would have added the EP to the list of privileged litigants. The Commission stated that the proposal was not considered by the Member States.
+
+In the meanwhile, however, the Parliament had already brought another lawsuit. In case 70/88, also known as *Chernobyl*, it sought the annulment of Council Regulation No 3954/87 laying down maximum permitted levels of radioactive contamination of foodstuffs on the ground that the law should have been adopted under Article 100A TEEC following the cooperation procedure. Curiously, the EP brought its action even before AG Darmon delivered his opinion in case 302/87 and therefore it could not have been spurred on by the favourable conclusion about admissibility reached therein. It rather appears that the Parliament sought to 'diversify its portfolio' by bringing into play another action before the Court established a firm precedent in the matter of its litigation powers.
+
+Especially after its first case failed, the EP tried to distinguish the facts of the *Chernobyl* annulment request. The Parliament argued that the Commission could not have defended its prerogatives in this case, as the two institutions held different positions regarding the choice of legal basis. The EP also asked the Commission to state its position on the question of admissibility, having intervened in support of the Council. The Commission recalled its statement from 26 October 1988 in which it pledged to support the EP's litigation rights – despite opposing the Parliament on the merits – and described unsuccessfully advocating to this effect during the SEA IGC. We should note that the extent to which the Commission's support for the Parliament's litigation could be explained by institutional self-interest is up for debate. On the one hand, endowing the EP with access to litigation would help the Commission spread the reputational and bureaucratic costs of challenging the Council, and the Commission knew the EP's position would be more often than not closer to its own. On the other hand, whenever the Commission's position laid closer to the Council's, the threat of an EP annulment action would have been an undesired institutional development for the Commission.[^institutions-96] As far as the Council was concerned, its rejection of the Parliament's position in *Chernobyl* seemed decisively reinforced by the judgment in the first EP case (302/87). In the Council's view, there was little more left to do but for the Court to apply its textually well-grounded finding of inadmissibility. AG Van Gerven reiterated the case for conferring a limited right of action on the Parliament, insofar as the latter needs to be able to protect its prerogatives. The AG stressed the importance of the principle of judicial protection which should have applied not only to individuals but also institutions.
+
+[^institutions-96]: Perhaps more practically, the Commission's support for EP litigation rights could be explained by a wish to avoid situations whereby the Commission needed to bring an annulment action on behalf of the Parliament – following the ECJ's ruling in case 302/87 – but against its own interests. See Opinion of AG Van Gerven in case 70/88, para 13.
+
+The Court, in a smaller formation and with a new President compared to case 302/87,[^institutions-97] performed a near-complete U-turn on 22 May 1990 [@Bebr1991Case]. The Court declared the application admissible after finding that other legal remedies, including an action being brought by the Commission for the EP's benefit, would have been impossible – the Commission could not be ordered to bring lawsuits against its own interests – or uncertain. The ECJ emphasized the idea of 'institutional balance':
+
+[^institutions-97]: Whereas case 302/87 was decided by 13 judges led by President Mackenzie Stuart and judge-rapporteur Joliet, case 70/88 was decided by 9 judges with the Danish judge Ole Due as President and Zuleeg as judge-rapporteur.
+
+> The absence in the Treaties of any provision giving the Parliament the right to bring an action for annulment may constitute a procedural gap, but it cannot prevail over the fundamental interest in the maintenance and observance of the institutional balance laid down in the Treaties establishing the European Communities.[^institutions-98]
+
+[^institutions-98]: Case C-70/88 *European Parliament v Council of the European Communities* \[1990\] ECLI:EU:C:1990:217, para 26.
+
+Political circumstances are likely to have again played a role, in addition to the support of the Commission and the now two AG opinions. Following the Court's rejection of the EP's first application in September 1988, Commission President Delors revealed publicly to the Parliament that during the SEA IGC the Council was divided on the proposal extending litigation rights to the EP. Moreover, he reported that some national delegations rallied behind the sentiment that
+
+> the Community institutions were subject to an evolving constitution and that one day the case law would *de facto* grant this right to the Parliament.[^institutions-99]
+
+[^institutions-99]: Quoted in Opinion of Advocate General Van Gerven in case 70/88. Translated from the French by the author.
+
+Delors' report to the EP on the SEA negotiations must have emboldened the Court to revise its conservative position in the then pending application in case 70/88. It offered confirmation of the fact that the Council was split and that the Member States supporting a privileged *locus standi* for the Parliament were in fact happy for the Court to interpret the Treaty expansively.[^institutions-100] A split Council meant that the ECJ would not have to fear reprisal from the 'Masters of the Treaty'.[^institutions-101]
+
+[^institutions-100]: This interpretation of the ECJ's decision would be consistent with realist theories of judicial behaviour. See @Ovadek2021Supranationalism; @Ovadek2022making.
+
+[^institutions-101]: This constraint on judicial decision-making is missing from the account offered by McCown who focused solely on the shrewdness of the ECJ and the EP in advancing supranationalism. See @McCown2003European.
+
+The broader circumstances were also favourable to a reversal of the Court's previous position. SEA committed Member States to another IGC by 1992 but the preparations were accelerated by the fall of the Berlin Wall in November 1989 and the resulting geopolitical paradigm shift in Europe (and Germany in particular). Germany and France announced their intentions to revise the Treaty again in the first quarter of 1990. One of the motifs of their proposals – at German insistence – was the further enhancement of democratic legitimacy of European integration by giving a greater role to the Parliament.[^institutions-102] The new momentum made it easier to "forget" that the Member States failed to agree on EP litigation rights as recently as February 1986 when SEA was signed. Time was on the side of the ECJ here, as it was slowly creating distance from the SEA non-amendment of Article 173 TEEC, and it is notable that whereas the first application (302/87) took less than 12 months to adjudicate, the Court took 26 months to rule on the nearly identical question in the second case (70/88). By the time the ECJ finally got around to deciding case 70/88, the wheels were already in motion towards convening what would be the Maastricht IGC.
+
+[^institutions-102]: Despite British opposition, it was agreed at the Dublin European Council meeting in April 1990 that foreign ministers would review the possibility of Treaty amendments. By this point Germany and France already circulated a letter suggesting, among others, that "democratic legitimization of the Union" should be strengthened at a governmental conference on political union. See @Loth2013Negotiating [p. 74].
+
+The EP lost case 70/88 on the merits – the Chernobyl legislation was validly based on Article 31 of the Euratom Treaty – but the ruling on admissibility was an undeniable victory.[^institutions-103] The new position of the Court – by now anticipated by a number of Member States – was quickly integrated into ongoing preparatory work on the next Treaty revision. The Maastricht Treaty added a new paragraph to Article 173 TEEC[^institutions-104]:
+
+[^institutions-103]: The ECJ was not going to backtrack twice. Soon after the *Chernobyl* admissibility ruling, the Court dismissed opposition to the admissibility of EP actions in case 65/90 (argued by the Council) and case 295/90 (argued by the UK).
+
+[^institutions-104]: The revised provision also acknowledged the "passive legitimation" of the EP established by the ECJ in the *Les Verts* line of case law.
+
+> The Court shall have jurisdiction under the same conditions in actions brought by the European Parliament and by the ECB for the purpose of protecting their prerogatives.
+
+The Maastricht IGC therefore did not go beyond what the Court granted the Parliament in *Chernobyl*. Extending privileged standing in annulment cases was not a decision taken lightly. The subsequent Amsterdam Treaty revision added the previously omitted Court of Auditors to the list of 'semi-privileged' institutions who could sue to protect their prerogatives. It was only in 2003, when the Nice Treaty came into force, that the Parliament was given equal standing rights in annulment proceedings as the Commission, the Council and the Member States.[^institutions-105] @fig-ep-litigation shows the timeline of the evolution of the Parliament's standing rights.
+
+[^institutions-105]: The right to request opinions on international agreements was also extended to the EP in the Nice Treaty.
+
+```{r epstandingtimeline}
+#| label: fig-ep-litigation
+#| fig-cap: "Evolution of the European Parliament's litigation powers."
+
+litigrights <- tibble(right = factor(c("Action for failure to act","+ Intervene in annulment cases","+ Defend own powers", "+ Right to request annulment", "+ Right to request annulment"), ordered = T),
+                      period_start = c(key_dates$date_event[key_dates$event_short=="Rome Treaty into force"],"1980-10-29","1990-05-22", key_dates$date_event[key_dates$event_short=="Nice force"],"2012-01-01"),
+                      period_end = c("1980-10-28","1990-05-21","2003-01-31","2021-01-01","2021-01-01"))
+
+ep_lit_plot1 <- litigrights |>
+  mutate(hj = c(-0.8,0.1,-0.15,-0.03,-2)) |> 
+  ggplot(aes(x = as.Date(period_start), y = as.integer(fct_inorder(right)))) +
+  geom_vline(xintercept = as.Date("1987-07-01"), lty = 2, color = "grey80") +
+  annotate("text",label = "SEA in force", x = as.Date("1987-06-05"), y = 3.54, size = 3, fontface = "italic") + 
+  annotate("text",label = "1987", x = as.Date("1987-01-01"), y = 3.74, size = 3, fontface = "italic") +
+  annotate("rect",fill = "grey60", alpha = 0.2,
+           xmin = as.Date("1987-10-02"), xmax = as.Date("1988-09-27"),
+           ymin = -Inf, ymax = Inf) +
+  annotate("rect",fill = "grey40", alpha = 0.1,
+           xmin = as.Date("1988-03-02"), xmax = as.Date("1990-05-22"),
+           ymin = -Inf, ymax = Inf) +
+  geom_vline(xintercept = as.Date("1958-01-01"), lty = 2, color = "grey80") +
+  annotate("text",label = "Rome Treaty", x = as.Date("1959-01-01"), y = 1.46, size = 3, fontface = "italic") +
+  annotate("text",label = "1958", x = as.Date("1958-01-01"), y = 1.66, size = 3, fontface = "italic") +
+  geom_vline(xintercept = as.Date("1979-06-10"), lty = 2, color = "grey80") +
+  annotate("text",label = "1979", x = as.Date("1979-06-10"), y = 2.73, size = 3, fontface = "italic") +
+  annotate("text",label = "First EP elections", x = as.Date("1979-06-10"), y = 2.53, size = 3, fontface = "italic") +
+  geom_vline(xintercept = as.Date("2003-02-01"), lty = 2, color = "grey80") +
+  annotate("text",label = "2003", x = as.Date("2003-02-01"), y = 2, size = 3, fontface = "italic") +
+  annotate("text",label = "Nice Treaty", x = as.Date("2003-02-01"), y = 1.8, size = 3, fontface = "italic") +
+  geom_step(group = "a", color = "grey70", show.legend = F, linewidth = 1.8) +
+  geom_text(aes(label = right, hjust = hj), size = 2.5, fontface = "bold", vjust = -1, check_overlap = TRUE) +
+  labs(x = NULL, y = NULL) +
+  scale_y_continuous(limits = c(1,4.25)) +
+  scale_x_date(position = "top",
+               expand = c(0.06,0.1)) +
+  scale_color_brewer(type = "qual", palette = 4) +
+  theme_bw() +
+  theme(axis.text = element_blank(),
+        axis.ticks = element_blank(),
+        panel.grid = element_blank())
+
+ep_lit_plot2 <- litigrights |>
+  mutate(hj = c(-0.3,0.72,0.16,0.45,-2),
+         period_start = as.Date(period_start),
+         period_end = as.Date(period_end)) |> 
+  ggplot(aes(x = as.Date(period_start), y = as.integer(fct_inorder(right)))) +
+  geom_vline(xintercept = as.Date("1987-07-01"), lty = 2, color = "grey80") +
+  annotate("text",label = "SEA in force", x = as.Date("1987-06-12"), y = 2.3, size = 3, fontface = "italic") +
+  annotate("text",label = "1987-07", x = as.Date("1987-06-05"), y = 2.5, size = 3, fontface = "italic") +
+  geom_vline(xintercept = as.Date("1988-05-26"), lty = 2, color = "grey80") +
+  annotate("text",label = "AG Darmon", x = as.Date("1988-05-26"), y = 2.4, size = 3, fontface = "italic") +
+  annotate("text",label = "1988-05", x = as.Date("1988-05-26"), y = 2.6, size = 3, fontface = "italic") +
+  annotate("rect",fill = "grey60", alpha = 0.2,
+           xmin = as.Date("1987-10-02"), xmax = as.Date("1988-09-27"),
+           ymin = -Inf, ymax = Inf) +
+  annotate("label", label = "Case 302/87", fontface = "italic", y = 4.1, size = 3, x = as.Date("1988-02-01")) +
+  annotate("label", label = "Case 70/88", fontface = "italic", y = 4.1, size = 3, x = as.Date("1989-05-01")) +
+  annotate("rect",fill = "grey40", alpha = 0.1,
+           xmin = as.Date("1988-03-02"), xmax = as.Date("1990-05-22"),
+           ymin = -Inf, ymax = Inf) +
+  geom_vline(xintercept = as.Date("1988-09-27"), lty = 2, color = "grey80") +
+  annotate("text", label = "ECJ rejects standing", fontface = "italic", y = 3.7, size = 3, x = as.Date("1988-09-27")) +
+  annotate("text", label = "1988-09", fontface = "italic", y = 3.9, size = 3, x = as.Date("1988-09-27")) +
+  geom_vline(xintercept = as.Date("1988-10-26"), lty = 2, color = "grey80") +
+  annotate("text", label = "Delors speech", fontface = "italic", y = 1.4, size = 3, x = as.Date("1988-11-20")) +
+  annotate("text", label = "1988-10", fontface = "italic", y = 1.6, size = 3, x = as.Date("1988-11-05")) +
+  geom_vline(xintercept = as.Date("1989-11-09"), lty = 2, color = "grey80") +
+  annotate("text", label = "Berlin Wall falls", fontface = "italic", y = 2.4, size = 3, x = as.Date("1989-10-20")) +
+  annotate("text", label = "1989-11", fontface = "italic", y = 2.6, size = 3, x = as.Date("1989-11-01")) +
+  geom_vline(xintercept = as.Date("1990-05-22"), lty = 2, color = "grey80") +
+  annotate("text", label = "1990-05", fontface = "italic", y = 3.9, size = 3, x = as.Date("1990-06-22")) +
+  annotate("text", label = "ECJ accepts standing", fontface = "italic", y = 3.7, size = 3, x = as.Date("1990-06-22")) +
+  geom_vline(xintercept = as.Date("1990-04-28"), lty = 2, color = "grey80") +
+  annotate("text", label = "1990-04", fontface = "italic", y = 1.6, size = 3, x = as.Date("1990-03-28")) +
+  annotate("text", label = "Dublin Summit", fontface = "italic", y = 1.4, size = 3, x = as.Date("1990-03-28")) +
+  labs(x = NULL, y = NULL) +
+  scale_y_continuous(limits = c(1,4.3)) +
+  scale_x_date(position = "top",
+               expand = c(0.17,0.13)) +
+  scale_color_brewer(type = "qual", palette = 4) +
+  theme_bw() +
+  theme(axis.text = element_blank(),
+        axis.ticks = element_blank(),
+        panel.grid = element_blank())
+
+library(patchwork)
+
+ep_lit_plot1 + ep_lit_plot2 + plot_layout(ncol = 1)
+```
+
+The evolution of the EP's standing represents one of the most important developments for competence contestation in the EU, even though from a purely quantitative standpoint, the number of actors able to unconditionally bring annulment actions extended far beyond the Parliament through successive rounds of enlargement. The number of Council veto players under unanimity increased from 6 in 1958 to 28 in 2013. By virtue of Article 173 TEEC (now Article 263 TFEU), Member States are, automatically upon accession, privileged applicants in annulment cases and requests for opinions on international agreements. Yet, as we shall see in later chapters, the Parliament's hard-fought litigation powers were put to greater and more unique use than that of any one Member State.
+
+### Court of Justice
+
+Although the role of the ECJ in the EU political system differs substantially from those of the Commission, the Council and the Parliament, our theoretical discussion would be incomplete without considering it.[^institutions-106] Conflicts between actors about how gaps in incomplete contracts should be filled could at limits lead to institutional breakdown. Incomplete institutions therefore require a resolution mechanism which can (re-)impose a common understanding of the rules among the relevant actors, either at the original or a new equilibrium [@Jupille2004Procedural]. The actor in charge of establishing authoritative interpretations and resolving inter-organizational disputes has what the original incomplete contracts literature terms 'residual control rights' [@Grossman1986Costs].
+
+[^institutions-106]: This section draws on @Ovadek2021Supranationalism.
+
+Since conferring the residual control rights on one of the legislative actors would destroy the original equilibrium – as the empowered actor would resolve all ambiguities in its favour – residual control rights are often allocated to a third-party actor. In the case of treaties, this would be an international court or arbitration tribunal. A court is supposed to be impartial when exercising residual control rights, but modern theory of judicial behaviour tells us it will have its own preferences with respect to the development of disputed rules [@Dyevre2010Unifying]. Such a resolution mechanism is thus likely to produce more or less biased outcomes, making the court a potentially critical actor in the process of interstitial institutional change [@Farrell2007Introduction]. However, the involvement of courts in inter-organizational disputes is not automatic.[^institutions-107] As all other aspects of institutional entrepreneurship, decisions to bring a dispute before a court – where this avenue exists – depend on a cost-benefit calculation by the relevant actors. Escalation of disputes to judicial proceedings is costly and therefore not always pursued.
+
+[^institutions-107]: In addition, when actors enact informal changes to rules, courts' residual control rights are liable to be sidelined. See @Farrell2007Introduction.
+
+Even short of judicial action, the arbiter position of the ECJ sets the terms of procedural politics. The Court defines the choice rule guiding the selection of competence[^institutions-108] and gives the players indication about what moves are acceptable in legal basis games, especially when it comes to manipulating the preamble to fit preferred competences. The legislators take up the ECJ's guidance because the Court is the final enforcer of procedural rules, and failure to abide by its decisions will lose players cases. In other words, procedural politics takes place in the shadow of judicial action. The choices actors make when legislating are affected by what they think the Court might do if a case is brought. Legislative actors are mindful of the preferences of the Court based on how it ruled in the past and who sits on the bench. Nonetheless, the information they have about judges' preferences and willingness to enact them is imperfect, which means there is always at least some uncertainty about how the ECJ will decide a competence dispute brought before it. An actor may wrongly assume during the drafting stage that the Court would support its position, only to find itself on the losing side once litigating. The development of a judicial doctrine should in theory also gradually (and interstitially) reduce ambiguity [@Jupille2004Procedural, p. 84], but whether the ECJ's decisions truly have such an effect requires empirical verification (see chapter 8).
+
+[^institutions-108]: Case C-300/89 *Commission of the European Communities v Council of the European Communities* \[1991\] ECLI:EU:C:1991:244: "10. \[...\] in the context of the organization of the powers of the Community the choice of the legal basis for a measure may not depend simply on an institution's conviction as to the objective pursued but must be based on objective factors which are amenable to judicial review \[...\] Those factors include in particular the aim and content of the measure."
+
+Seeing the potential for courts to shape political outcomes, other institutional players seek to constrain judicial decision-making to preserve their own power. The extent to which courts' discretion has been effectively contained by political actors has fuelled considerable debate in the EU context. Whereas some scholars see few to no political constraints on the ECJ [@Pollack1997Delegation, p. 118; @Mattli1998Revisiting; @Sweet2012European; @Scharpf2012Perpetual; @Hoepner2012Embeddedness; @Kelemen2012Political; @Davies2016European], others found the threat of override, by legislative or Treaty revision means, and non-compliance, to constitute effective limits on judicial behaviour in the EU [@Garrett1998European; @Carrubba2008Judicial; @Carrubba2012Understanding; @Larsson2016Judicial; @Dederke2018Friends; @CastroMontero2018Court; @Ovadek2021Supranationalism]. Martinsen says that "judicial influence is not a question of whether but a question of degree".[^institutions-109]
+
+[^institutions-109]: See @Martinsen2015Ever [p. 236].
+
+Assuming the Court is interested in increasing its influence over policy,[^institutions-110] we should expect it to prefer outcomes shaped by legislative procedures which are more supranational than intergovernmental, meaning those involving the Parliament and/or majority voting in the Council. There are two main reasons for such a preference that are consistent with Jupille's influence maximization hypothesis. First, under the comparatively most supranational, and by now ubiquitous, codecision procedure, the ECJ needs to be aligned with only one of the three main players to prevent legislative override [@Dyevre2010Unifying, p. 309] or modification [@Martinsen2015Judicial, p. 1631] of its case law. Second, legislative outcomes that deepen and widen the reach of EU law -- which are more likely under more supranational procedures -- also extend the influence of the Court. Where EU legislation leaves a larger regulatory imprint, the ECJ is more likely to be called upon for interpretation through the preliminary reference system where the Court exercises the bulk of its judicial influence [@Weiler1994Quiet; @Sweet2004Judicial]. Note that this second motivation of supranational institutional preferences is highly consistent with established (neofunctionalist) accounts of "integration through law" and the constitutionalization of EU law [@Stein1981Lawyers; @Weiler1991Transformation; @Burley1993Europe; @Sweet1998Constructing; @Sweet2012European; @Rasmussen2014Revolutionizing]. Although proponents of override and neofunctionalism have clashed over the credibility of the former [@Carrubba2008Judicial; @Carrubba2012Understanding; @Sweet2012European], the two mechanisms explaining judicial pro-supranationalism are complementary rather than competing at the level of institutional preferences.
+
+[^institutions-110]: At first sight, judges' general preference to work on fewer rather than many cases militates against a power-maximizing construal. However, judges also recognize which cases are important -- for policy influence -- and which are not. In the context of the ECJ, this is concretely manifested in the Court's propensity to dispose of cases through orders or even remove them entirely from the docket. Whereas such efficiency measures are relatively common in the preliminary reference procedure, they are virtually unheard of in legal basis cases, attesting to judges' awareness of the importance of the latter. See @Ovadek2020Which.
+
+Apart from institutional motivations, the ECJ might also hold a relatively supranational ideal point because its judges are ideologically more pro-European than the average member of the EU establishment. On the one hand, governments appointing ECJ judges are constrained in their selection by the availability of legal professionals interested in EU law, which likely biases the eligible sample of candidates.[^institutions-111] This soft constraint has become more rigid with the entry into force of the Lisbon Treaty which set up a special panel tasked with vetting judicial candidates [@Dumbrovsky2014Judicial]. On the other hand, governments should have an incentive to appoint judges who are close to their integration ideal point [@Kenney1998Members, p. 128]. Regardless of nominations, Vauchez has argued that socialization processes at the ECJ promote a constitutional outlook on EU law, as well as judicial independence [@Vauchez2012Keeping]. The retention and transmission of institutional norms is also supported by a caste of largely pro-European legal clerks [@Kenney1998Members; @Kenney2000Principals; @Zhang2016Faceless].
+
+[^institutions-111]: Nonetheless, we know that variation along the EU integration dimension exists among ECJ judges. See @Malecki2012Do.
+
+Taken together, we should expect the Court to rule more often than not in favour of the relatively more supranational position in a competence dispute. At the same time, the ECJ is sensitive to political actors' preferences over the outcome of the dispute. In particular, the Court cares about the Member States' opinions. When they signal their positions through interventions, we should expect the Court to listen and evaluate the overall balance of Member States' interests. For example, a large coalition of Member States[^institutions-112] opposing the expansion of EU competences should make it less likely that the ECJ chooses that interpretation. However, when Member States are divided – with some supporting the plaintiff and others the defendant – systemic backlash is unlikely and the Court should be more likely to rule in line with its pro-supranational preferences [@Ovadek2022making].
+
+[^institutions-112]: The relative importance of the Member States – weighted by their population in the QMV setting – matters to the Court as well. See @Ovadek2021Supranationalism.
+
+Having described the institutional structure, its evolution, and actors' varying preferences over procedures, the next chapter turns to the application of these rules for the enactment of legislation. It is the everyday exercise of competences which provides a regular site for institutional choices and conflicts between EU actors to play out.

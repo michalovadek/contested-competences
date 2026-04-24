@@ -1,0 +1,705 @@
+# Positions and Coalitions {#sec-coalitions}
+
+Much of this book is premised on the assumption that actors within institutional systems such as the EU might have different preferences about the parameters – the rules and procedures – of that system. We have discussed the incentives actors face when it comes to pursuing their institutional preferences and how that pursuit can lead to conflict. And we have already seen some tangible anecdotes of how key actors positioned themselves at historical junctures of European integration. In this chapter, we turn to the fundamental questions of what different EU actors' positions are and who cooperates with whom in the pursuit of institutional preferences.
+
+In order to estimate actors' positions and explore coalition patterns, I will be again relying primarily on the previously introduced database of court disputes concerning institutional choice. Court cases contain a rare, systematic record of all relevant actors' positions on competence issues in the EU. Unlike discussions in the Council, court records are more public and not restricted to the Member States, while spanning almost the entire history of the EU. After identifying the relevant subset of cases, I coded for each case the applicant(s) and defendant(s), the intervening parties and which side they support, the position of the advocate-general (AG) and the Court, as well as a number of other variables capturing the characteristics of each case, such as the choice of which (if any) legislative procedures was at stake in the competence dispute.
+
+There are naturally also drawbacks to relying on court cases. Perhaps the most important one is that actors can become involved in litigation concerning competence issues for different reasons. Because court disputes are concrete rather than abstract, disagreements about competences in any given case are likely to be tied to a substantive issue of varying interest to the actors. An actor could therefore take a position on a competence question as a function of their substantive preference – such as the passage of a specific law or conclusion of an international agreement. If the two – substantive and competence preferences – were systematically disconnected, court cases would not tell us much about variation in actors' positions on supranationalization. In aggregate, however, they are likely to be indicative of the institutional choices actors support on average.
+
+Most of the cases in the data concern the selection of a legal basis whereby the two sides of the dispute disagree about which legal provisions should have been used to enact legislation. These choices are rarely innocuous and normally have different procedural consequences. A smaller subset of cases can be described as allegations of a lack of competence. In such disputes, one side alleges that the other adopted an act without having the power to do so, but does not advance an alternative competence as in choice-of-legal-basis cases. In most cases, litigation questions an existing act through the annulment procedure (Article 263 TFEU), but an important minority of competence conflicts plays out through the opinion procedure. Under Article 218(11) TFEU, the Member States, the Parliament, the Council or the Commission “may obtain the opinion of the Court of Justice as to whether an \[international\] agreement envisaged is compatible with the Treaties”. This procedure is frequently invoked to settle disagreements over the source and nature of the EU's external competences, which also form a part of the dataset.
+
+```{r loadideal}
+
+source(here::here("code/globals.R"))
+
+load(file = here::here("data/cases_ideal_points.RData"))
+
+votes_points_items <- cases_pos_data_covs |>
+  left_join(actor_estimates, by = "actor") |>
+  left_join(item_cut_points, by = "celex_case")
+
+cases_procedures <- readxl::read_excel(here::here("data/manual/court-disputes-procedures.xlsx")) |>
+  mutate(across(where(is.character), str_squish)) |> 
+  mutate(across(where(is.character), ~na_if(., ""))) |> 
+  mutate(across(where(is.character), ~na_if(., "NA"))) |> 
+  rename(celex_case = CELEX) |> 
+  arrange(celex_case)
+```
+
+## Actors' positions
+
+In order to construct an overall picture of the actors' positions from disputes, we first need to reshape the dataset to reflect the shift of focus from court cases to individual preferences.[^coalitions-1] The dataset contains `r nrow(cases_pos_data_covs)` individual positions across `r length(unique(cases_pos_data_covs$celex_case))` court cases. Their breakdown by whether they come from applicants, defendants or interveners (excluding AG and ECJ positions) is shown in @tbl-votes-desc.
+
+[^coalitions-1]: This section builds on previously published work. See @Ovadek2021Supranationalism. Nonetheless, the estimates presented below rely on more data and are generally more accurate.
+
+```{r votesdesctable}
+#| label: tbl-votes-desc
+#| tbl-cap: "Number of positions by actor and role in the dataset of court cases."
+
+votes_points_items |>
+  select(actor, role) |> 
+  filter(!role %in% "arbiter") |>
+  mutate(actor = fct_drop(actor)) |> 
+  tbl_summary(by = role) |> 
+  modify_header(label = "") |> 
+  modify_footnote(update = everything() ~ NA)
+```
+
+We can see that there is considerable variation in the number of actions taken by each actor, as well as between the categories of activity. By far the most positions are expressed through interventions whereby an actor supports the position of either the applicant or the defendant.[^coalitions-2] The Commission and the Parliament are the most active litigators.[^coalitions-3] It is also remarkable how active the UK was when it came to suing on competence grounds – it remains in the first spot among Member States despite the fact that it exited the EU in 2020.[^coalitions-4]
+
+[^coalitions-2]: For the sake of simplicity I refer to observations submitted in the course of the opinion procedure also as 'interventions'. They are comparable to what is in other jurisdictions called (amicus curiae) briefs.
+
+[^coalitions-3]: The Council is dropped from the analysis as it rarely intervenes in cases in its own right, as the Member States have the necessary means to represent themselves and might advocate for different positions.
+
+[^coalitions-4]: I group Member States with fewer than ten positions under "Rest".
+
+Each observation captures whether the actor agrees with the applicant (1) or the defendant (0). The position of the Court and the AG in a case is determined by reference to the resolution of the specific competence issue in question, not the overall result (such as annulment).[^coalitions-5] For example, the Court might agree with the defendant's choice of legal basis and end up annulling the disputed act anyway on the basis of a procedural irregularity, as happened, for example, in case 68/86.[^coalitions-6]
+
+[^coalitions-5]: Admittedly, under a realist model of judicial decision-making, the various issues which might be present in a single case are not treated independently and legalistically by the Court but instead depend on the overall conclusion to the case.
+
+[^coalitions-6]: The Court endorsed the Commission's and Council's choice of legal basis (Article 43 TFEU) against UK allegations of an established practice in the Council of adding Article 100 TEEC, which would have conferred a right of veto on each Member State. Nonetheless, the directive in question was annulled due to a non-consensual use of the written procedure for its adoption.
+
+To make sense of the hundreds of votes across many different cases, we will use a popular method called ideal point item-response theory (IRT) modelling. Ideal point models are a type of spatial model[^coalitions-7] used for reducing the dimensionality of actors' legislative or judicial behaviour [@Clinton2004Statistical; @Bafumi2005Practical; @Kubinec2019Generalized]. These models assume – reasonably – that the votes cast by actors on a given (competence) issue are at least to some degree an expression of their desired (*ideal*) state of the world. We can think of each legal basis dispute in our dataset as an opportunity for actors to cast a vote on a given competence issue. For example, in the well-known *ERTA* case, the Commission sued the Council because it wished for EU commercial policy to operate in a more supranational way, while the Council advocated for a more intergovernmental approach [@Winter1971Annotation]. This opposition does not surprise us, because we already possess the intuition that the Commission prefers in general more supranational and the Council more intergovernmental decision-making. Their ideal points are located fairly apart on the supranationalism to intergovernmentalism spectrum. In *ERTA*, the Commission "voted" for creating an implied external power on the basis of the transport policy (then Article 75 TEEC) because of its overall preference for supranationalism, while the Council opposed this interpretation because it had a contrary, intergovernmental ideal point [@Norton1973Treaty]. Consistent with the IRT literature, we will refer to court cases in which votes are embedded as “items”. Items effectively elicit responses (votes) from actors that enable us to measure their behaviour [@Hanretty2012Dissent].
+
+[^coalitions-7]: A classic description of spatial scaling is given by MacRae: “one way to try to account for political choices is to imagine that each chooser occupies a fixed position in a space of one or more dimensions, and to suppose that every choice presented to him is a choice between two or more points in that space". See @MacRae1958Dimensions.
+
+An ideal point IRT model takes as input actors’ responses to a set of items from which it can estimate the ideal position of each actor on a latent dimension. Because competence cases offer a well-defined set of items where actors respond to a relatively consistent type of issues – e.g. what degree of supranationalization should pertain to a given legislative area? – my focus is on a unidimensional ideal point model along a latent supranational-intergovernmental continuum [@Hix2005Extracting]. Compared to most existing efforts in EU studies, which have scaled the voting behaviour in the EP or the Council but not both together [@Thomson2004Actor; @Hagemann2007Applying; @Hix2009Voting; @Lo2018Dynamic], a major contribution of my ideal point model is that it estimates the positions of all relevant institutional actors at once and locates them in a common space, including the elusive ECJ [@Ovadek2021Supranationalism].
+
+What makes the ideal point model particularly apposite for our use case is that it is capable of dealing with situations where a vote in favour can be associated with both poles on the latent dimension.[^coalitions-8] When a Member State brings an annulment action against the Council in a legal basis dispute it is most often because it was outvoted by other Member States. In such circumstances the plaintiff seeks a more intergovernmental procedure (one that would confer a veto) than the status quo. On the contrary, actions brought by the Parliament typically seek the imposition of a procedure on the opposite (supranational) end of the integration dimension. Unlike traditional IRT, ideal point models allow the same outcome (annulment) to be associated with diametrically different points on the latent scale. For the model to be identifiable, we must choose one actor on each end of the latent scale – we use the UK for the intergovernmental pole and the Parliament for the supranational one (see below).
+
+[^coalitions-8]: This is the main difference from the standard two-parameter IRT model used widely in psychometrics. When estimating ability (as opposed to ideology) from test scores, a higher score on a test is associated with more ability. That type of directionality usually does not exist in legislative and judicial data. The technical term is 'breaking reflection invariance'. See @Bafumi2005Practical [p. 178].
+
+Another advantage of the ideal point model over simpler models is that it accounts for item heterogeneity. Cases present actors with different and sometimes complex issues, so taking a position can be more or less "difficult". Some issues are going to discriminate effectively between actors, while others are uncontroversial for everyone. Where simpler models might frequently treat cases as carrying the same weight, the ideal point model captures items' differential informational value. The model is fitted using Bayesian inference and Stan's Markov chain Monte Carlo sampler [@Gelman2013Bayesian].
+
+```{r idealplot}
+#| label: fig-ideal-points
+#| fig-cap: "Actors' estimated ideal points with uncertainty intervals."
+
+actor_estimates |>
+  ggplot(aes(x = idea_mid, y = reorder(actor, idea_mid))) +
+  geom_linerange(aes(xmin = idea_low, xmax = idea_high)) +
+  geom_label(aes(label = actor), size = 2.5) +
+  scale_x_continuous(n.breaks = 10) +
+  theme_custom() +
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank()) +
+  theme(panel.grid.major.y = element_line(colour = "grey92", linetype = 4)) +
+  labs(y = "Actors", x = "Estimated position on latent dimension")
+```
+
+@fig-ideal-points visualizes the positions of all actors on the latent dimension, which I argue represents left-to-right a continuum from "more intergovernmentalism" to "more supranationalism". Immediately obvious in the results is an intuitively understandable separation between the ideal points of three groups: the Member States, the Court and the AG, and the Commission and the Parliament. The much greater support for integration in the Parliament and the Commission than the Council is broadly in line with previous scaling efforts using different data [@Thomson2004Actor, p. 250; @Kaeding2005Mapping, p. 283; @Costello2008Political].
+
+The Commission’s ideal point, while relatively supranational, is closer to the Member States than the EP’s. This is a reflection of the Commission’s occasional ambivalence towards increasing the powers of the Parliament, which on the one hand bolsters supranationalism and democratic legitimacy, but on the other constrains legislative win-sets and the ability of the Commission to realize its preferences. Although in most cases the Commission and the EP have similar procedural goals – and thus litigate on the same side – there are examples of the Commission intervening against the Parliament. For example, in joined Cases C-164/97 and C-165/97 concerning the choice between the agricultural and environmental legal bases, the Commission intervened in support of the Council to the detriment of the Parliament which sought the use of the cooperation instead of the opinion procedure.
+
+Even though the credible intervals are largely overlapping for most Member States, it would be an oversimplification to say their positions are all equally intergovernmental. The only sovereign country to exit the EU has one of the most intergovernmental ideal points, but so do Poland and Hungary after periods of radical-right government in the 2010s and 2020s. A distinguishing feature of the countries on the opposite end of the scale – Italy, Spain, Belgium, the Netherlands – is that they occasionally defend pro-supranational positions in Court. In contrast, Poland, Slovakia and Austria have never supported the Commission or the Parliament in a dispute.
+
+The ECJ, including the AG,[^coalitions-9] is located between the Member States and the Commission, but leaning more towards supranational rather than intergovernmental preferences, which conforms to the consensus in the literature [@Pollack2013New, p. 1265]. Nonetheless, previous work on the Court has shown that its decisions respond strategically to Member States' preferences [@Larsson2016Judicial; @CastroMontero2018Court] and that adjusting for them reveals the ECJ to be more supranational than @fig-ideal-points suggests [@Ovadek2021Supranationalism].
+
+[^coalitions-9]: The ideal point of the AG represents the average of all individual AGs in the sample, each weighted by their frequency.
+
+One limitation of the estimates presented in @fig-ideal-points is that they are static. From a practical perspective, there simply aren't enough competence disputes to estimate a dynamic model of EU actors' preferences. Nonetheless, a static model is not wholly inadequate. Preferences over institutions are rather stable. The Parliament, the Commission and the Court – for whom the EU is the only game in town – are broadly speaking long-term supporters of more supranational institutions, even if strategic behaviour and personnel politics introduce variation into their intensity and level of support over time. Member States' preferences are the most volatile as they are subject to domestic electoral politics and the resulting changes in representation in the Council. But even here there is considerable degree of stability, as attitudes and policy towards European integration are enmeshed not only with governmental preferences but also questions of national interest.
+
+So far we have merely assumed that the latent dimension in the ideal point model corresponds roughly to an intergovernmental-supranational scale. While the ordering and separation of actors' positions pass the eye test, we can use additional qualitative information about the positions to validate the dimension more robustly. As a first step, we can approximate the relative polarity of each case by assuming that cases brought by the Parliament and the Commission target on average more supranational procedures, while cases brought by the Member States do the opposite. We can then recode all actors' positions as either supporting the supranational institution or not. Instead of just taking the average of these positions, I estimate the score through linear regression with the addition of case fixed effects which accounts for the different number of "votes" in each case.
+
+```{r idealvalidation}
+#| label: fig-ideal-validation
+#| fig-cap: "Actors' supranationalism score coded from procedural positions in competence cases."
+
+actors_valid_supra <- cases_pos_data_covs |>
+  lm(formula = pos_supra ~ fct_relevel(actor, "Rest") + fct_relevel(celex_case, "61997CJ0269")) |>
+  broom::tidy(conf.int = T) |>
+  mutate(actor = str_remove(str_sub(term, -3, -1), "[:punct:]+"),
+         estimate = as.numeric(scale(estimate, scale = T)),
+         conf.high = as.numeric(scale(conf.high, scale = T)),
+         conf.low = as.numeric(scale(conf.low), scale = T)) |>
+  filter(str_detect(actor, "[:upper:]{2,}"),
+         str_detect(term, "actor"))
+
+ip_estimates <- actors_valid_supra |>
+  select(actor, estimate) |>
+  left_join(actor_estimates)
+
+supra_valid_cor <- ip_estimates |>
+  summarise(cor = round(cor(estimate, idea_mid, method = "pearson"), 2))
+
+actors_valid_supra |>
+  ggplot(aes(x = estimate, y = reorder(actor, estimate))) +
+  geom_linerange(aes(xmin = conf.low, xmax = conf.high)) +
+  geom_label(aes(label = actor), size = 2.5) +
+  scale_x_continuous(n.breaks = 8) +
+  theme_custom() +
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank()) +
+  theme(panel.grid.major.y = element_line(colour = "grey92", linetype = 4)) +
+  labs(y = "Actors", x = "Normalized supranationalism score")
+```
+
+The results from this simple estimation procedure are very similar to the ideal points estimated earlier – the correlation between the two sets of estimates is `r supra_valid_cor$cor`. @fig-ideal-validation shows that the order of actors by their rescaled supranationalism scores resembles the order by the IRT ideal points. The most notable difference is the position of the UK which finds itself to the right of Poland, Slovakia, Hungary, Ireland and even Germany according to the simple scaling model. The Court is also relatively closer to the Commission and the Parliament than in the ideal point model. On the whole, the results here go some way towards validating that the dimension identified (much more flexibly[^coalitions-10]) by the ideal point model captures actors' preference for supranationalism (intergovernmentalism).
+
+[^coalitions-10]: Note that the ideal point model makes fewer assumptions about the relative influence of each item on the ideal points and is therefore more suitable for this type of scaling exercise.
+
+We can go a step further and look specifically at the types of legislative procedures, where available, supported by the different actors. I convert the legal basis options defended by each side in the dispute to procedures and then disaggregate the procedures into the constituent EP and Council components. In a typical legal basis dispute, the provisions defended by the various parties have different procedural consequences. At the most nuanced theoretical level we would expect to see the Commission be more active in defending majority voting in the Council than a stronger role for the Parliament, while the EP should be most interested in pursuing its own prerogatives.
+
+```{r idealvalidproc}
+#| label: fig-ideal-validation-proc
+#| fig-cap: "Frequency of procedural preferences in competence disputes conditional on actor (applicant/defendant/Court) and applicant (COM/EP/MS). The top two rows show procedural preferences of the four different actors plus status quo procedure (disputed act) when the applicant in the case is the Commission or the Parliament. The third row shows the procedural choices when the applicant is one of the Member States. White space signifies no observations."
+
+cases_procedures_toplot <- cases_procedures |>
+  left_join(distinct(cases_pos_data_covs, celex_case, applicant)) |> 
+  select(applicant, applicant_proc,defendant_proc,CJEU_proc,AG_proc, disputed_act_proc) |> 
+  filter(!is.na(applicant), !str_detect(applicant_proc, "executive"),
+         !str_detect(disputed_act_proc, "executive|supporting")) |> 
+  mutate(applicant = case_when(
+    str_detect(applicant, "EP") ~ "Applicant = EP",
+    applicant %in% c("COM") ~ "Applicant = COM",
+    T ~ "Applicant = MS"
+  )) |> 
+  pivot_longer(cols = -c(applicant), names_to = "key", values_to = "value") |> 
+  mutate(key = case_when(key=="applicant_proc" ~ "Applicant",
+                         key=="defendant_proc" ~ "Defendant",
+                         key=="CJEU_proc" ~ "Court",
+                         key=="AG_proc" ~ "Advocate-General",
+                         key=="disputed_act_proc" ~ "Disputed act")) |>  
+  separate_wider_delim(value, delim = "-", names = c("COM","EP","Council"))  |>  
+  mutate(EP = ifelse(EP=="supporting","CNS",EP)) |> 
+  mutate(Council = ifelse(Council == "0", "no power", Council),
+         EP = ifelse(EP == "0", "no power", EP)) |> 
+  mutate(EP = factor(EP, levels = c("no power","CNS","assent","SYN","COD")),
+         Council = factor(Council, levels = c("no power","unanimity","majority")),
+         key = factor(key,levels = c("Disputed act", "Applicant", "Defendant", "Court","Advocate-General"))) |> 
+  filter(!is.na(Council),
+         key!="Advocate-General",
+         !is.na(EP),
+         !str_detect(COM, "executive|supporting"))
+
+cases_procedures_toplot |>
+  ggplot(aes(x = Council, y = EP)) +
+  geom_bin2d(colour = "grey80") +
+  facet_grid(applicant~key) +
+  labs(x = "Council voting rule", y = "EP involvement", fill = "Number of cases") +
+  theme_bw() +
+  theme(legend.position = "bottom",
+        legend.background = element_rect(color = "grey20"),
+        panel.grid = element_blank(),
+        strip.text.x = element_text(face = "italic"),
+        strip.text.y = element_text(face = "bold", size = 8),
+        axis.title.x = element_text(vjust = -0.5),
+        axis.title.y = element_text(vjust = 2),
+        axis.text = element_text(size = 8),
+        panel.background = element_rect(fill = "white")) +
+  scale_fill_gradient(low = "grey90", high = "grey10",
+                      guide = guide_legend(title.position = "left",direction = "horizontal"))
+```
+
+@fig-ideal-validation-proc visualizes the frequencies of procedural preferences revealed by the various actors in court proceedings, conditional on actor (including status quo set by procedure used to enact the disputed act) and who the applicant was (grouped under “MS” if the applicant was a Member State). Moving up and/or to the right, the legislative procedures become more supranational. The bottom-left starting point signifies no competence on both the EP and Council axes. In the top-right corner is the most supranational of the standard legislative procedures, the codecision (or ordinary legislative) procedure. Recall that there is a theoretical ranking to actors' preferences over procedures. For the Parliament regarding its own role, it is *codecision (COD) \> cooperation (SYN) \> consent (assent) \> consultation (CNS) \> no power*. For the Commission regarding the Council's role, the order is *majority \> unanimity \> no power*.
+
+We can see that the inter-institutional litigation dynamics play out largely as expected. When a Member State challenged legislation, the law had been overwhelmingly adopted by (qualified) majority in the Council, typically following the codecision procedure, and the litigating Member State consistently argued that there was either no power for the EU to adopt such legislation or that unanimity in the Council was required. Conversely, when the Commission or the EP are on the offensive, it is usually because a more intergovernmental alternative was chosen, and the defendant (the Council) stands up for that original choice. The Court appears to balance the interests of the EU players and the Member States, albeit with a discernible preference for more supranational modes of decision-making – it is rare for a Member State to succeed with their procedural argument before the Court after previously losing the argument and the vote in the Council. The legal explanation for this pattern of judicial behaviour would be that the losing Member State simply almost always argues "against the law" as it is. While it is probable that the predominant legal view in many of these cases does not favour the challenging Member State, the Court is also more likely to rule against them due to strategic reasons. The passage of an act through the Council constitutes a strong political signal regarding the distribution of preferences among the Member States, and the ECJ has every reason to align its judgments with the majority [@Ovadek2022making]. The probability of the Court ruling in favour of that majority decreases the more Member States line up against it and signal their dissatisfaction through case interventions [@Ovadek2021Supranationalism].
+
+The data on legal bases and procedures therefore supports our interpretation of the latent dimension behind competence disputes as preference for supranationalism. Actors are shown to choose procedures in a largely self-interested and strategic manner as predicted by the theory [@Jupille2004Procedural]. Even the more nuanced expectation concerning the difference between the Commission and the Parliament is borne out: the Commission argues exclusively for majority voting in the Council but is more willing to compromise on the level of EP involvement whose increase might be beneficial from a democratic legitimacy standpoint but is liable to reduce the Commission’s own power in law-making [@Jupille2004Procedural, p. 62; @Tsebelis2001Institutional, p. 374].
+
+Finally, we can compare the estimated ideal points to a wholly external source of data on government ideology. I combine data on party manifestos [@Volkens2019Manifesto], parliamentary seats and cabinet presence [@Doering2019Parliaments] to create an approximate measure of how pro-EU and right-wing a Member State's government was at any point in time.[^coalitions-11] Merged with the estimated ideal points at the case level and aggregated across all cases thereafter, we can use this comparison to understand whether position-taking on procedures and competences inside the EU institutional system corresponds to political parties' declared preferences about EU integration. It is reasonable to expect that governments formed by parties with a positive attitude to the EU should also support more supranational positions before the ECJ and vice versa.
+
+[^coalitions-11]: More specifically, the measure uses the difference in the number of positive and negative quasi-sentences concerning EU integration – and right- and left-wing coded quasi-sentences for the left-right score – found in the manifestos of each political party in government, weighted by their share of seats in parliament.
+
+```{r cmpcompare}
+#| label: fig-ideal-cmp
+#| fig-cap: "Ideal points and mean ideological positions on the left-right and pro-EU scales based on party manifesto data."
+
+load(here::here("data/cmp_parlgov_daily.RData"))
+
+cmp_ideal <- votes_points_items |>
+  select(celex_case, date_lodged, actor, idea_mid) |> 
+  filter(!actor %in% c("ECJ","AG","EP","COM", "Rest")) |> 
+  drop_na() |> 
+  mutate(day = as.Date(lubridate::dmy(date_lodged))) |> 
+  mutate(countryname = countrycode::countrycode(actor, origin = "iso3c", destination = "country.name"),
+         countryname = case_when(
+           actor == "DEN" ~ "Denmark",
+           actor == "GER" ~ "Germany",
+           actor == "GRE" ~ "Greece",
+           actor == "NED" ~ "Netherlands",
+           actor == "POR" ~ "Portugal",
+           actor == "CZE" ~ "Czech Republic",
+           T ~ countryname
+         )) |> 
+  left_join(mean_day_eugov)
+
+cmp_ideal_sum <- cmp_ideal |>
+  summarise(
+    rile = mean(rile_weighted, na.rm = T),
+    proeu = mean(proeu_weighted, na.rm = T),
+    idea_mid = mean(idea_mid, na.rm = T),
+    .by = actor
+  )
+
+cmp_ideal_cor <- cmp_ideal_sum |>
+  select(-actor) |>
+  cor() |>
+  round(2)
+
+p_lr <- cmp_ideal_sum |>
+  ggplot(aes(x = rile, y = idea_mid)) +
+  geom_smooth(method = "lm", fill = "grey87", color = "grey10") +
+  geom_text_repel(aes(label = actor), min.segment.length = 5, size = 3) +
+  scale_y_continuous(n.breaks = 6) +
+  scale_x_continuous(n.breaks = 6) +
+  theme_custom() +
+  labs(x = "Left-right score", y = "Estimated ideal point")
+
+p_eu <- cmp_ideal_sum |> 
+  ggplot(aes(x = proeu, y = idea_mid)) +
+  geom_smooth(method = "lm", fill = "grey87", color = "grey10") +
+  geom_text_repel(aes(label = actor), min.segment.length = 5, size = 3) +
+  scale_y_continuous(n.breaks = 6) +
+  scale_x_continuous(n.breaks = 6) +
+  theme_custom() +
+  labs(x = "Pro-EU score", y = "Estimated ideal point")
+
+p_eu + p_lr +
+  plot_layout(axis_titles = "collect", guides = "collect")
+```
+
+@fig-ideal-cmp shows the bivariate relationship between the estimated median ideal point and governments' average left-right and pro-anti-EU positions. Interestingly, the magnitude of the correlation (`r cmp_ideal_cor[3,2]`) is exactly the same for both comparisons, just in opposite directions. As we expected, more pro-EU governments support more supranational procedures before the Court, as do more left-wing ones, on average. However, it is clear from the magnitude of the correlations that these are far from exhaustive associations. There are a number of possible reasons why ideologies measured using manifesto data are not more predictive of aggregate positions on EU competences. Most trivially, the ideological measures are noisy and capture the true degree to which governments are left-wing and pro-EU only imperfectly. More generally, it is not unreasonable to see drift between preferences declared during political campaigns and those revealed in relatively insulated institutional arenas such as courtrooms. Given the limited public oversight of the positions defended by governments at the ECJ, there is plenty of room for declared and revealed preferences to diverge. By being grounded in government actions rather than statements, the ideal point estimates are therefore a useful contribution to our broader understanding of Member State preferences over European integration.
+
+## Case examples
+
+Because the IRT model estimates not only the actors' ideal points but also the items' location in the latent space, we can compare the estimated parameters and actual votes in any court case. The idea is that the item "mid-point" (location) should in most cases successfully discriminate between actors' votes. Item mid-points which overlap with an actor's ideal point indicate that the actor should be agnostic about the direction of the vote in that case.[^coalitions-12] To exemplify these results, I first examine the ideal points, item mid-point and votes cast in case C-440/05 concerning legislation regulating the enforcement of sanctions against ship pollution.
+
+[^coalitions-12]: Just like with ideal points, there is uncertainty about the location of item mid-points. They are dropped from the visualizations below for the sake of simplicity.
+
+```{r idealplotitem1}
+#| label: fig-ideal-ships
+#| fig-cap: "Ideal points, item mid-point and 'votes' cast in case C-440/05."
+
+votes_points_items |>
+  filter(celex_case=="62005CJ0440") |>
+  ggplot(aes(x = idea_mid, y = reorder(actor, idea_mid))) +
+  geom_linerange(aes(xmin = idea_low, xmax = idea_high),
+                 colour = "grey70") +
+  geom_vline(aes(xintercept = item_mid),
+             lty = 2,
+             colour = "grey40") +
+  geom_text(aes(label = position), size = 3, vjust = 0.4, fontface = "bold") +
+  geom_text(aes(label = "Item mid-point", x = item_mid+0.3), y = 4,
+            fontface = "italic", size = 3.1, angle = -90,
+            check_overlap = TRUE) +
+  scale_x_continuous(n.breaks = 10) +
+  theme_custom() +
+  theme(panel.grid.major.y = element_line(colour = "grey92", linetype = 4)) +
+  labs(x = "Position on latent dimension", y = NULL,
+       title = "Case C-440/05 (Ship pollution)")
+```
+
+The Commission sued the Council for adopting Framework Decision 2005/667/JHA on the wrong legal basis. The Commission wanted the law to be adopted on the basis of the transport competence (Article 80(2) TEC), while the Council adopted it under provisions on criminal cooperation (which were then still part of the TEU rather than the TEC). These legal basis choices had a crucial procedural consequence: the Commission’s preference would have entailed the codecision procedure – meaning QMV in the Council and maximum involvement of the Parliament – while the Member States’ choice led to adoption by unanimity without the EP. A simple way of viewing the case is as an instance of Member States protecting their procedural control in a traditional area of national competence (criminal law).
+
+@fig-ideal-ships shows both the estimated ideal positions and votes of all actors involved in the judicial dispute whose mid-point is displayed as a vertical dashed line. We can see that the actual alignment of actors in the case is a good expression of their estimated ideal positions along the latent dimension: all EU actors supported the more supranational interpretation of the Treaties, while all Member States supported the more intergovernmental position. The perfect separation between EU and Member State actors on this item makes it an archetypal example of the kind of dynamics that Jupille put at the core of his procedural political theory [@Jupille2004Procedural].
+
+In the second example I look at *Parliament v Council* (sanctions). The Parliament was dissatisfied with the choice of legal basis for implementing certain United Nations sanctions directed against the Taliban and Al-Qaeda. It was merely informed under Article 215 TFEU, whereas it claimed the ordinary legislative procedure under Article 75 TFEU should have applied to enacting sanctions concerning terrorism.
+
+```{r idealplotitem2}
+#| label: fig-ideal-sanctions
+#| fig-cap: "Ideal points, item mid-point and 'votes' cast in case C-130/10."
+
+votes_points_items |>
+  filter(celex_case=="62010CJ0130") |>
+  ggplot(aes(x = idea_mid, y = reorder(actor, idea_mid))) +
+  geom_linerange(aes(xmin = idea_low, xmax = idea_high),
+                 colour = "grey70") +
+  geom_vline(aes(xintercept = item_mid),
+             lty = 2,
+             colour = "grey40") +
+  geom_text(aes(label = position), size = 3, vjust = 0.4, fontface = "bold") +
+  geom_text(aes(label = "Item mid-point", x = item_mid+0.3), y = 2,
+            fontface = "italic", size = 3.1, angle = -90,
+            check_overlap = TRUE) +
+  scale_x_continuous(n.breaks = 10) +
+  theme_custom() +
+  theme(panel.grid.major.y = element_line(colour = "grey92", linetype = 4)) +
+  labs(x = "Position on latent dimension", y = NULL,
+       title = "Case C-130/10 (sanctions)")
+
+# approximate share of positions misclassified by the model
+prop_mispredicted <- votes_points_items |>
+  mutate(left = idea_mid < item_mid, 1, 0) |>
+  count(celex_case, left, position) |>
+  add_count(celex_case, name = "n_case") |>
+  mutate(total_positions = sum(n), .by = celex_case) |>
+  mutate(prop = n / total_positions) |>
+  arrange(-prop, -n_case) |>
+  mutate(median_prop = median(prop),
+         below_median = prop <= median_prop,
+         .by = celex_case) |>
+  slice_min(n = 1, order_by = prop, by = celex_case) |>
+  filter((n_case > 2)) |>
+  summarise(sum = round((sum(n) + 10) / nrow(votes_points_items), 3))
+```
+
+In this case all actors other than the EP opposed the lawsuit. This case can be interpreted as the EP trying to push the balance of competences beyond the preferences of all other actors, ultimately leading to the demise of its annulment action.[^coalitions-13] In line with veto player theory, we might expect even the Commission to oppose the Parliament’s action, because the status quo option used by the Council already entailed QMV rather than a unanimous decision of the Member States. The involvement of the Parliament would thus not have any beneficial side-effects for the Commission from a strictly procedural perspective, as may be the case in other legal basis disputes. We can more or less observe this hypothesized pattern of behaviour in @fig-ideal-sanctions. The Commission is on the “wrong” side of the item division given that it actually opposed EP competence entrepreneurship in this case. The results here therefore illustrate that the IRT model does not correctly predict all votes on all items. Overall, the one-dimensional model predicts correctly around `r (1 - prop_mispredicted$sum)*100` % of all votes cast by all actors.[^coalitions-14]
+
+[^coalitions-13]: Note that the action was linked to the new opportunity structure offered by the Lisbon Treaty, which partially revamped the EU’s sanctions and criminal competences: the EP was acting as an entrepreneur when it brought this case against one of the first acts adopted following the entry into force of the Lisbon Treaty in December 2009, while the Council and the Commission may have been protecting a status quo from the previous Treaty regime by legislating so early under new rules but using their preferred procedure.
+
+[^coalitions-14]: This calculation looks only at the difference between the ideal and item mid-points without taking account of uncertainty estimates.
+
+As a third example, I show separation between the Commission and the Court, on the one hand, and three dissatisfied Member States, on the other (@fig-ideal-otif). In a Grand Chamber judgment in case C-600/14, the ECJ ruled against Germany, supported by France and the UK, by affirming the choice of Article 91 TFEU (transport competence) as the appropriate legal basis of a common EU position adopted with respect to the Convention concerning International Carriage by Rail (OTIF).
+
+```{r idealplotitem3}
+#| label: fig-ideal-otif
+#| fig-cap: "Ideal points, item mid-point and 'votes' cast in case C-600/14."
+
+votes_points_items |>
+  filter(celex_case=="62014CJ0600") |>
+  ggplot(aes(x = idea_mid, y = reorder(actor, idea_mid))) +
+  geom_linerange(aes(xmin = idea_low, xmax = idea_high),
+                 colour = "grey70") +
+  geom_vline(aes(xintercept = item_mid),
+             lty = 2,
+             colour = "grey40") +
+  geom_text(aes(label = position), size = 3, vjust = 0.4, fontface = "bold") +
+  geom_text(aes(label = "Item mid-point", x = item_mid+0.3), y = 2,
+            fontface = "italic", size = 3.1, angle = -90,
+            check_overlap = TRUE) +
+  scale_x_continuous(n.breaks = 10) +
+  theme_custom() +
+  theme(panel.grid.major.y = element_line(colour = "grey92", linetype = 4)) +
+  labs(x = "Position on latent dimension", y = NULL,
+       title = "Case C-600/14 (OTIF)")
+```
+
+By its own admission, Germany had voted against the common position in a secret vote in the Council and it even appended a unilateral declaration barring the Commission from speaking on its behalf at the OTIF conference. Although there is no information on how the UK and France had voted in the Council, under the QMV rules applicable at the time[^coalitions-15] if all three countries had voted against, the act could not have been adopted (though it is possible that they abstained).[^coalitions-16] Their decision to subsequently join the German action for annulment was therefore at least in part at odds with their position during adoption. This case illustrates that the latent dimension is capable of correctly discriminating between actors both when the number of interventions is high (as in the ship pollution case) and when it is small but involves the most powerful Member States.
+
+[^coalitions-15]: The weighting of votes in the Council changed in November 2014 but the disputed decision was adopted in June 2014.
+
+[^coalitions-16]: Under the new QMV rules the opposition of the three largest countries is not sufficient for a blocking minority.
+
+## Coalitions
+
+One corollary of our theoretical framework is that we expect actors to cooperate in the pursuit of their individual institutional preferences as a function of their overlap [@Kaeding2005Mapping]. Put simply, actors preferring relatively supranational institutions should support each other's actions before the Court and vice versa. However, there are other potential drivers of coalition formation. For one, competences and procedures are rarely the only issue at stake, and actors might be building coalitions around their substantive rather than institutional interests. Second, the network of inter-state support might go beyond specific substantive and institutional preferences and be shaped by more deep-seated economic and cultural ties. Coalition formation in competence disputes and its possible drivers are the subjects of this section.
+
+Observing a set of actors assemble themselves repeatedly into coalitions enables us to analyse the resulting network patterns [@Mastrandrea2024Coalitions]. In our case, a network emerges out of the support Member States and EU institutions lend to the litigants in court disputes. For example, when Greece intervened in support of Portugal in case C-268/94 concerning the EC's development cooperation with India, I encode this observation as a directed edge from Greece to Portugal. Having already intervened earlier in support of Spain in case C-350/92, we observe the formation of a network whereby Spain and Portugal are implicitly connected through the actions of Greece. As with the example of Greece, not all actors are going to be equally pivotal in the formation of coalitions. Either way, our hypothesis leads us to believe that the coalition networks are not random but explainable by reference to actors' institutional preferences or other factors.
+
+I begin by aggregating all the direct interventions made by Member States in support of each other in all competence disputes. @fig-network-directms visualizes the resulting network of directed relationships. In our set of cases, Member States can only be directly supported when they are acting as applicants. Because these interventions tend to express support for the minority position in the Council following the adoption of an act by the majority, they constitute a salient and relatively costly signal (from the perspective of reputation).
+
+```{r plotdirnetwork}
+#| label: fig-network-directms
+#| fig-cap: "Directed network of support among Member States in competence disputes. Darker and thicker edges indicate more frequent support."
+
+library(tidygraph)
+library(ggraph)
+
+load(file = "data/cases_tbl_graph.RData")
+
+cases_tbl_graph_w |>
+  filter(!actor %in% c("Council", "EP", "COM")) |> 
+  filter(!node_is_isolated()) |> 
+  ggraph(layout = "igraph", algorithm = "fr", weights = n) +
+  geom_edge_fan(aes(edge_width = n,
+                    alpha = n,
+                    start_cap = circle(5, 'mm'),
+                    end_cap = circle(5, 'mm')),
+                arrow = arrow(length = unit(2, 'mm')),
+                show.legend = FALSE) +
+  geom_node_label(aes(label = actor),
+                  label.padding = unit(0.14,"lines"),
+                  size = 3) +
+  scale_edge_width(range = c(0.7, 1.3), name = 'Weight') +
+  scale_edge_alpha(range = c(0.3, 0.85), name = 'Weight') +
+  theme(legend.position = "bottom",
+        legend.box = "horizontal",
+        legend.key.width = unit(4,"mm"),
+        legend.text = element_text(size = 8),
+        legend.background = element_rect(color = "black"),
+        panel.background = element_blank())
+```
+
+The network which emerges from the web of interventions between Member States is intuitively understandable. There are two subgraphs connected through the occasional mutual support between France and Germany. On the "French" side of the graph, Portugal, Spain and Greece form a small cluster linked only through the activity of the latter. Italy connects France and the Netherlands but is otherwise curiously disconnected from the other southern Member States. Similarly, there are no direct links between Belgium and the Netherlands. The sparsity of the network in this subgraph suggests that there is limited appetite among its members for coalition formation in support of challenges to the majority Council position.
+
+The "German" subgraph is noticeably denser and features many more interventions overall. Germany is linked to the Member States on its side of the graph through the UK and Czechia, each of which is a part of an even smaller cluster. Czechia is a part of an Eastern European subgraph dominated by the mutual sympathy between Poland and Hungary nurtured primarily between 2015 and 2022 during which time the governing Polish Law and Justice party shared Viktor Orbán's brand of Euroskepticism. Romania, Czechia and Slovakia are also connected to this duo, although it is notable that Czechia and Slovakia have not supported either Poland or Hungary in their various competence disputes. In contrast, Slovakia and to a lesser extent Poland emerged as relatively strong supporters of the UK, the most active plaintiff in institutional conflicts, which is how the Eastern cluster connects to the British one. This latter cluster is notable for the consistent support provided by Ireland and Denmark to the UK. These three Member States joined the EEC together in 1973 and maintained the highest number of opt-outs from EU rules. The network suggests that they kept up an ideologically highly cohesive coalition since their accession up until the UK's exit in 2020.[^coalitions-17] More generally, it is notable that the three biggest countries only support each other – although the UK and France never did so – and never intervene for the benefit of smaller Member States. Twelve Member States are missing from this network entirely.
+
+[^coalitions-17]: The consistently Euroskeptic lean of the British-Irish-Danish coalition could be said to precede their accession to the EEC, as one of the reasons why they found themselves initially on the outside was their perception of the emerging Communities of the 1950s as overly integrationist.
+
+We can broaden our insight into coalition behaviour by considering not only direct support from one Member State to another but more generally whether two actors find themselves on the same or opposite sides of a dispute. Coalitions are coded pairwise as +1 for any two actors appearing in a case on the same side – as applicants or interveners[^coalitions-18] – and as -1 when actors appear on opposite sides. These values are subsequently aggregated which yields a net pairwise coalition rating. The rating indicates how often actors take the same side in a dispute, net of mutual opposition.
+
+[^coalitions-18]: Defendants are excluded, because their involvement in annulment actions is to some extent involuntary.
+
+```{r msnetmatrix}
+#| label: fig-network-netmatrix
+#| fig-cap: "Net pairwise coalition rating. Positive values indicate the pair more often supports the same position than opposing positions."
+
+load(file = "data/coalitions_undirected.RData")
+
+net_coalitions |>
+  filter(!is.na(net) & as.numeric(actor_1) > as.numeric(actor_2)) |> 
+  ggplot(aes(x = actor_1, y = actor_2)) +
+  geom_tile(aes(fill = net), show.legend = F) +
+  geom_text(aes(label = net), size = 2, color = "grey10") +
+  scale_fill_gradient(low = "grey35", high = "grey95") +
+  scale_y_discrete(position = "right") +
+  theme(axis.ticks = element_blank(),
+        axis.text = element_text(size = 6, color = "grey30"),
+        panel.background = element_blank()) +
+  labs(x = NULL, y = NULL)
+```
+
+@fig-network-netmatrix reveals interesting patterns which were not visible in the smaller network of only direct country-to-country support. Despite the fact that France and the UK never supported each other directly, they have the highest positive coalition rating. In other words, when a coalition of Member States defends a cause before the Court, France and the UK were most likely to be on the same side. But when either of them acts as an applicant in a competence case, it never happened that the other would directly support it. This apparent paradox says something about the heterogeneity of competence conflicts and coalition behaviour. Many conflicts pitch a supranational actor like the EP or the Commission against a vanguard of Member States. The latter coalition, defending intergovernmentalist positions, would relatively often include both the UK and France (as well as countries like Ireland, Denmark or Czechia).[^coalitions-19] But when either the UK or France found itself challenging a majority Council position or a Commission decision, they never formed a coalition together.
+
+[^coalitions-19]: Less frequently, there are also instances when both the UK and France defended the majority Council position against a complaining Member State. See, for example, case C-358/14 *Poland v Parliament and Council* \[2016\] ECLI:EU:C:2016:323.
+
+Net negative coalition ratings – more pairwise opposition than agreement – are almost exclusively reserved to the Commission and the Parliament. This fact again underlines that the primary conflict in competence disputes is between supranational actors, on the one hand, and the Member States, on the other, with some heterogeneity in each camp. The net coalition rating between the Commission and the UK is a staggering -42, by far the highest absolute value of any pair. The UK and the Commission were virtually never aligned when it came to litigating EU competences. In fact, only Belgium and Luxembourg have a non-negative rating vis-à-vis the Commission and only Croatia does with respect to the Parliament (likely on account of Croatia's overall very low activity). If we account for countries' different levels of coalition activity, the rating between the EU institutions and Member States can be interpreted as a proxy for Member States' tolerance of supranational positions. In addition to the UK and Ireland, the persistent opposition of the Visegrad Four countries (Poland, Czechia, Hungary and Slovakia) stands out. We have already noted the lasting coalition between the UK, Ireland and Denmark, but Sweden and Germany, and Denmark and Belgium also frequently coalesce together on the same side.
+
+We can learn more about the relative importance of the Member States for coalitions by visualizing the pairwise ratings as an undirected, weighted network. Compared to @fig-network-directms, the network in @fig-network-netundir is built from a broader gamut of indirect relationships of two actors appearing on the same (opposite) side of a dispute. How close Member States appear in the network is affected by the strength of the edges between them and the broader shared pattern of relationships.
+
+```{r msundirectednet}
+#| label: fig-network-netundir
+#| fig-cap: "Undirected network of Member State coalitions. The thickness of the edge represents the net coalition rating. Actors with few edges were removed for visual clarity."
+
+library(ggforce)
+
+net_coalitions_ready <- net_coalitions_graph |>
+  filter(!actor %in% c("Council", "EP", "COM", "CRO")) |> 
+  activate(edges) |> 
+  filter(net > 0) |> 
+  activate(nodes) |> 
+  mutate(cent_degree = centrality_degree(weights = net, mode = "all"),
+         cent_eigen = round(centrality_eigen(directed = FALSE, weights = net), 2)) |> 
+  filter(rank(cent_degree) > 10) |> 
+  filter(!node_is_isolated()) |> 
+  mutate(community_leiden = as.character(group_fast_greedy(weights = net, n_groups = 2)))
+
+c_eigen <- net_coalitions_ready |>
+  as_tibble()
+
+net_coalitions_ready |>
+  ggraph(weights = net, layout = "stress") +
+  geom_edge_diagonal0(aes(edge_width = net,
+                          alpha = net),
+                      show.legend = FALSE) +
+  geom_node_label(aes(label = actor),
+                  label.padding = unit(0.14,"lines"),
+                  size = 3) +
+  scale_edge_width(range = c(0.05, 1), name = 'Weight') +
+  scale_edge_alpha(range = c(0.05, 0.95), name = 'Weight') +
+  scale_color_manual(values = c("grey50", "grey10")) +
+  scale_linetype_manual(values = c(2, 3)) +
+  theme(legend.position = "bottom",
+        legend.box = "horizontal",
+        legend.key.width = unit(4,"mm"),
+        legend.text = element_text(size = 8),
+        legend.background = element_rect(color = "black"),
+        panel.background = element_blank())
+```
+
+We can see that the densest part of the network is formed by coalition relationships between France, the UK and Denmark. This loosely defined cluster is at the heart of the network – these actors are most 'central' to it – and if we were to draw concentric circles around the core, each successive group of Member States could be said to be decreasingly central to coalition formation in competence cases. Ireland, Czechia, Sweden, Finland and Germany are still a part of the dense web of relationships but are already less central. On the outskirts of the coalitions (in aggregate) are Austria, Slovakia, Hungary and Poland. Those Member States omitted for visual clarity are even more marginal and would be located even further away from the French-UK core.
+
+The idea of node centrality in networks has been formalized in many types of centrality measures. We can therefore check our visual interpretation against a mathematically formulated concept of centrality. Eigenvector centrality is particularly useful for this purpose, as it captures not only the (weighted) number of a country's connections but also how well connected the connections are. The basic idea is that the most influential nodes will be those which have ties with other influential nodes. In our case, France has the highest eigenvector centrality (1), followed by the UK (`r c_eigen$cent_eigen[c_eigen$actor=="GBR"]`), Denmark (`r c_eigen$cent_eigen[c_eigen$actor=="DEN"]`), Czechia (`r c_eigen$cent_eigen[c_eigen$actor=="CZE"]`), Germany (`r c_eigen$cent_eigen[c_eigen$actor=="GER"]`) and Greece (`r c_eigen$cent_eigen[c_eigen$actor=="GRE"]`). On the contrary, Poland (`r c_eigen$cent_eigen[c_eigen$actor=="POL"]`), Hungary (`r c_eigen$cent_eigen[c_eigen$actor=="HUN"]`), Slovakia (`r c_eigen$cent_eigen[c_eigen$actor=="SVK"]`) and Austria (`r c_eigen$cent_eigen[c_eigen$actor=="AUT"]`) are the least influential coalition builders (having omitted the remaining, even more marginal, Member States).
+
+What explains these coalitions patterns? It would be difficult to establish causal links in the presence of endogeneity. Variables such as bilateral trade and geographic region can influence both institutional preferences and coalition behaviour, and the influence can flow in the other direction as well. But we can look at correlations between the variables to gain at least some understanding of the possible drivers of coalition patterns.
+
+```{r explaincoal}
+#| label: fig-coal-corr
+#| fig-cap: "Scatterplot of pairwise net coalition ratings and potential explanatory variables. Each dot represents a Member State pair."
+
+load(file = "data/ms_gdp.RData")
+
+actor_activity <- cases_pos_data |>
+  filter(role != "defendant", role != "arbiter") |> 
+  distinct(celex_case, actor) |> 
+  count(actor, name = "activity")
+
+ms_gdp_mean <- ms_gdp |>
+  group_by(ms_iso3) |> 
+  filter(year > 2000) |> 
+  summarise(
+    mean_year_gdp = mean(gdp, na.rm = T)
+  )
+
+net_actors <- net_coalitions_graph |>
+  left_join(ip_estimates) |> 
+  as_tibble() |> 
+  rowid_to_column() |> 
+  left_join(actor_activity) |> 
+  left_join(ms_gdp_mean, by = c("actor"="ms_iso3"))
+
+pairs_net_vars <- net_coalitions_graph |>
+  activate(edges) |> 
+  as_tibble() |> 
+  left_join(net_actors |> rename_with(.fn = ~str_c(.,"_1")),
+            by = c("from"="rowid_1")) |> 
+  left_join(net_actors |> rename_with(.fn = ~str_c(.,"_2")),
+            by = c("to"="rowid_2")) |> 
+  rowid_to_column(var = "pair_id") |> 
+  transmute(
+    pair_id, actor_1, actor_2, net,
+    diff_irt = abs(idea_mid_1 - idea_mid_2),
+    diff_proc_ideal = abs(estimate_1 - estimate_2),
+    diff_eigen = abs(cent_eigen_1 - cent_eigen_2),
+    diff_activity = abs(activity_1 - activity_2),
+    region_kmeans_same = as.integer(cluster_kmeans_1 == cluster_kmeans_2),
+    region_manual_same = as.integer(cluster_manual_1 == cluster_manual_2),
+    year_acc_same = as.integer(year_accession_1 == year_accession_2),
+    diff_year_acc = abs(year_accession_1 - year_accession_2),
+    diff_gdp = log(abs(mean_year_gdp_1 - mean_year_gdp_2))
+  )
+
+load(file = "data/ms_geodata.RData")
+load(file = "data/eu_trade_total.RData")
+
+pairs_net_vars <- pairs_net_vars |>
+  left_join(eu_trade_total |> select(reporter, partner, mean_year_trade),
+            by = c("actor_1" = "reporter",
+                   "actor_2" = "partner")) |> 
+  mutate(log_trade = log(mean_year_trade)) |> 
+  left_join(ms_pair_geodist,
+            by = c("actor_1" = "country_1",
+                   "actor_2" = "country_2"))
+
+pairs_net_vars |>
+  filter(!actor_1 %in% c("Council", "EP", "COM"),
+         !actor_2 %in% c("Council", "EP", "COM")) |>
+  ggplot() +
+  geom_autopoint(alpha = 0.12, na.rm = T) +
+  facet_matrix(
+               rows = vars(net, log_trade, geodist),
+               cols = vars(diff_irt, diff_proc_ideal, diff_activity, log_trade, diff_gdp, diff_year_acc),
+               flip.rows = TRUE, switch = "both",
+               labeller = as_labeller(c(`net` = "Net Coalition",
+                                        `log_trade` = "Log Trade",
+                                        `geodist` = "Geo Distance",
+                                        `diff_irt` = "Δ IRT Points",
+                                        `diff_proc_ideal` = "Δ Procedure Points",
+                                        `diff_activity` = "Δ Activity",
+                                        `diff_gdp` = "Δ Log GDP",
+                                        `diff_year_acc` = "Δ Accession Year"))) +
+  theme_custom() +
+  theme(strip.background = element_blank(),
+        strip.placement = 'outside',
+        strip.text = element_text(size = 9),
+        axis.text = element_text(size = 7),
+        axis.ticks = element_line(linewidth = 0.01),
+        axis.ticks.length = unit(1, "mm"),
+        panel.grid.major = element_line(colour = "grey93"))
+
+pairs_net_cors <- pairs_net_vars |>
+  filter(!actor_1 %in% c("Council", "EP", "COM"),
+         !actor_2 %in% c("Council", "EP", "COM")) |> 
+  select(-1,-2,-3) |> 
+  cor(use = "pairwise") |> 
+  round(2)
+```
+
+Our main hypothesis is that coalition behaviour is related to institutional preferences. We have previously measured the latter using an ideal point IRT model and by scaling the procedural consequences of legal basis arguments in competence disputes.[^coalitions-20] We expect the net coalition rating to be negatively correlated with the distance between two Member States' ideal points. Member States with similar institutional preferences (small distance) should have a high coalition rating and vice versa. As visible in @fig-coal-corr, this is largely the case, especially for the ideal points based on scaled procedures with a correlation coefficient of `r pairs_net_cors["diff_proc_ideal","net"]`. Nonetheless, the magnitude of the correlation between net coalition rating and average yearly bilateral trade flows (log-transformed) is even higher (`r pairs_net_cors["log_trade","net"]`). If we think of trade as a broader proxy for Member States' shared interests, the results suggest that they play an important role in coalition formation alongside similar institutional preferences. Given that trade and ideal points are uncorrelated (`r pairs_net_cors["diff_proc_ideal","log_trade"]`), it is likely that economic and institutional interests are two relatively independent drivers of coalition behaviour.[^coalitions-21]
+
+[^coalitions-20]: Ideally, we would be able to derive measures of institutional preferences from a separate data source. Nonetheless, the scaled procedural consequences come from a similar sample of cases but a different source of data than the variable underlying coalition membership (intervention for applicant or defendant).
+
+[^coalitions-21]: In ongoing research there is emerging evidence that Member States' cooperation before the ECJ also correlate with patterns of cooperation in the Council.
+
+Equally interesting are variables which are *not* correlated with coalition-making. Despite the apparent importance of trade – which is influenced by countries' geographic proximity under the standard gravity model of international trade [@Chaney2018Gravity] – geographic distance does not significantly correlate with coalition behaviour (`r pairs_net_cors["geodist","net"]`).[^coalitions-22] Similarly, the coalitions in competence disputes are on the whole not strongly correlated with the year of accession to the EU (`r pairs_net_cors["year_acc_same","net"]`), even though the 1973 cohort of the UK, Ireland and Denmark maintained a high level of cohesion. Coalitions are also not an artefact of differences in litigation activity (`r pairs_net_cors["diff_activity","net"]`), but these do explain differences between Member States' centrality in the network (large differences in activity coincide with large differences in centrality). Finally, coalition ratings are to some extent (`r pairs_net_cors["diff_gdp","net"]`) correlated with differences in (log-transformed) GDP between Member States, but the magnitude of this association is smaller than both trade and institutional preferences, and it also merely reflects the fact that larger countries tend to be supported by smaller ones. Although we cannot make a causal statement to this effect with the available data, the proximity of institutional preferences and the strength of bilateral economic relations are the most probable explanations for the formation of litigation coalitions between Member States in competence disputes.
+
+[^coalitions-22]: Correlation remains low regardless of whether we measure geographic proximity as distance between country centroids or as membership of the same 'region', variously defined.
+
+### Winning coalitions
+
+Forming coalitions signals to the Court and other supranational actors that the Member States are serious about the issue at stake and capable of coordinating. That can be in and of itself a sufficient reason to invest resources into coordination, and Member States might be satisfied even with long-term concessions resulting from coalition pressure. Nonetheless, it is more likely that coalitions primarily serve the more immediate purpose of signalling to the ECJ that it should think twice before ruling against them in a given case. In this section I try to answer the question: does coalition formation contribute to winning competence disputes?
+
+```{r coalitionwinning}
+#| label: fig-coal-wins
+#| fig-cap: "Probability of the plaintiff winning conditional on the net coalition size in favour weighted by each Member State's GDP (logged)."
+
+library(marginaleffects)
+
+load(here::here("data/ms_gdp.RData"))
+load(here::here("data/ms_years_panel.RData"))
+
+cases_actors_wide <- votes_points_items |>
+  filter(actor != "Rest") |>
+  mutate(position = case_when(
+    position == 0 ~ -1,
+    is.na(position) ~ 0,
+    T ~ 1
+  )) |>
+  pivot_wider(id_cols = celex_case, names_from = actor, values_from = position, values_fill = 0) |>
+  filter(ECJ != 0) |>
+  mutate(ECJ = ifelse(as.numeric(ECJ) < 0, 0, 1)) |>
+  mutate(across(.cols = c(-celex_case, -ECJ), .fns = ~factor(., ordered = T)))
+
+ms_coal_size <- votes_points_items |>
+  mutate(position = as.integer(as.character(position))) |> 
+  left_join(ms_gdp, by = c("year" = "year", "actor" = "ms_iso3")) |> 
+  left_join(ms_years_panel, by = "year") |> 
+  group_by(celex_case) |> 
+  summarise(type = unique(action_type),
+            year = unique(year),
+            app = unique(ifelse(str_detect(applicant, "EP|COM"), "COM/EP", "MS")),
+            chamber = unique(as.integer(str_extract(court_formation, "[:digit:]+"))),
+            ms_n = length(position[!actor %in% c("ECJ","AG","COM","EP")]),
+            ms_support = sum(position[!actor %in% c("ECJ","AG","COM","EP")]),
+            ms_support_gdp = sum(gdp[!actor %in% c("ECJ","AG","COM","EP") & position == 1], na.rm = T),
+            ms_support_prop = ms_support / unique(n_ms),
+            ms_against = ms_n - ms_support,
+            ms_against_gdp = sum(gdp[!actor %in% c("ECJ","AG","COM","EP") & position == 0], na.rm = T),
+            ms_against_prop = ms_against / unique(n_ms),
+            ms_net = ms_support - ms_against,
+            ms_net_gdp = log(ms_support_gdp+1) - log(ms_against_gdp+1),
+            ms_net_prop = ms_support_prop - ms_against_prop)
+
+ms_coal_size <- ms_coal_size |>
+  left_join(
+    cases_actors_wide |>
+      distinct(celex_case, ECJ, AG, COM, EP)
+  )
+
+ms_coal_size |>
+  glm(
+    formula = ECJ ~ type + chamber + year + ms_net_gdp + app,
+    family = binomial()
+  ) |>
+  plot_predictions(condition = c("ms_net_gdp", "app"),
+                   gray = TRUE,
+                   draw = FALSE) |> 
+  ggplot(aes(y = estimate, x = ms_net_gdp)) +
+  geom_ribbon(aes(fill = app, ymin = conf.low, ymax = conf.high), alpha = 0.2) +
+  geom_line(aes(lty = app)) +
+  scale_fill_grey() +
+  scale_x_continuous(n.breaks = 10) +
+  theme_custom() +
+  labs(x = "Net support weighted by log GDP", y = "Probability of the plaintiff winning",
+       fill = "Applicant", lty = "Applicant")
+```
+
+Based on @fig-coal-wins we are able to conclude that Member State coalitions affect the probability of the plaintiff winning the case. Controlling for the type of court procedure (annulment or opinion), the year when the case was lodged, the size of the deciding chamber and whether the applicant is a Member State or the Commission/Parliament, increasing the strength of the net supportive coalition[^coalitions-23] makes it more likely that the ECJ rules in favour of the application. Member States' interventions in favour or against the plaintiff are weighted by their GDP (at the time of the case), because the Court is more likely to care about the opinion of large and powerful states. The effect of net coalition strength is more pronounced (steeper slope) in cases brought by the Commission and the Parliament than those brought by the Member States, even though it comes with the caveat of a large confidence interval.
+
+[^coalitions-23]: The measure is calculated as the difference between the log sums of GDP of all the Member States supporting the court action and all the Member States opposing it.
+
+We can try to unpack the dynamics of winning coalitions further. Specifically, it would be useful to know whether some Member States play consistently a more important role in coalitions that prevail before the ECJ and vice versa. Due to the limited number of observations, it is not trivial to answer this question. I resort to a network approach. The data is first partitioned into two networks: one consisting only of undirected edges of winning coalitions and the other of losing coalitions. Each edge represents a connection between two actors on the same side of a dispute in a single case. Subsequently, two centrality measures are calculated for each actor in each of the two networks separately. Eigen centrality captures whether the actor is frequently connected to other influential actors (nodes themselves connected with others), while betweenness centrality captures whether the node acts as a shortest connection between other nodes. Finally, I take the difference between the centralities in the winning and losing coalitions for each actor. If the resulting value is negative it means the actor is more central to losing coalitions; if it is positive it means the actor is more central to winning.
+
+```{r wincentral}
+#| label: fig-win-central
+#| fig-cap: "Difference between the centrality in the winning and losing coalition graph. Betweenness centrality captures an actor's importance in connecting/bridging to others. Eigenvector centrality measures the influence of a node by the number and importance of its connections."
+
+cent_win <- win_coalitions_graph |>
+  as_tibble() |> 
+  select(actor, starts_with("cent_")) |> 
+  arrange(-cent_eigen, -cent_between, -cent_degree) |> 
+  select(-cent_alpha, -cent_walk)
+
+cent_loss <- loss_coalitions_graph |> 
+  as_tibble() |> 
+  select(actor, starts_with("cent_")) |> 
+  arrange(-cent_eigen, -cent_between, -cent_degree) |> 
+  select(-cent_alpha, -cent_walk)
+
+cent_loss |>
+  left_join(cent_win, by = "actor", suffix = c(".l", ".w")) |> 
+  mutate(between_diff = cent_between.w - cent_between.l,
+         degree_diff = cent_degree.w - cent_degree.l,
+         eigen_diff = cent_eigen.w - cent_eigen.l) |> 
+  ggplot(aes(x = between_diff, y = eigen_diff)) +
+  geom_vline(lty = 2, color = "grey90", xintercept = 0) +
+  geom_hline(lty = 2, color = "grey90", yintercept = 0) +
+  geom_text_repel(aes(label = actor)) +
+  theme_custom() +
+  labs(x = "Δ Betweenness centrality", y = "Δ Eigen centrality")
+```
+
+@fig-win-central visualizes the differences as a bivariate plot with betweenness centrality on the x-axis and eigenvector centrality on the y-axis. There is a strong correlation between both measures, which is not surprising given the similarity between the target concepts. In the bottom left quadrant we can see those Member States who are more central to losing than winning coalitions on both measures. Other Member States are central on one measure only. The UK, for example, used to be pivotal for connecting a diverse set of Member States, but it often has not been surrounded by other influential states. It is important to keep in mind that the location of the Member States is driven to a large extent by the perceived (by the Court) quality of the cases they bring or support. Countries like Hungary, Poland and Austria are relatively frequent supporters of competence interpretations which find no traction with the judges. As discussed previously, there is a multitude of factors influencing the probability of winning a case, with the composition of the coalition being only one (and not the most important one).
+
+When it comes to forming winning coalitions, the Commission stands out as the most central actor from the perspective of linking up with other significant influencers. The Commission is notably much more pivotal than the Parliament according to both centrality measures. Its influence on winning competence cases is even higher than that of large Member States. More generally, we can say that smaller and medium-sized countries tend to be more central in losing coalitions, whereas coalescing around larger Member States and/or the Commission, and to a lesser extent the EP, is more often the winning formula. In the final, concluding chapter, I will place these findings in the context of the broader lessons implied by the analysis in the rest of this book.
